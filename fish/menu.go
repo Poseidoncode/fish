@@ -207,12 +207,12 @@ func menuRow(gtx layout.Context, th *Theme, c *widget.Clickable, it MenuItem) la
 		cg := gtx
 		cg.Constraints = layout.Constraints{Min: image.Pt(w-2*padX, 0), Max: image.Pt(w-2*padX, h)}
 		m := op.Record(gtx.Ops)
-		d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+		d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				if it.Icon == nil && !it.Checked {
 					return layout.Dimensions{}
 				}
-				return layout.Inset{Right: 10}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return startInset(gtx, layout.Inset{Right: 10}).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					if it.Checked {
 						return Glyph(GlyphCheck, 18, sc.Primary.Base)(gtx)
 					}
@@ -228,7 +228,7 @@ func menuRow(gtx layout.Context, th *Theme, c *widget.Clickable, it MenuItem) la
 				if it.Shortcut == "" {
 					return layout.Dimensions{}
 				}
-				return layout.Inset{Left: 16}.Layout(gtx, Text(th, Caption, it.Shortcut).Layout)
+				return startInset(gtx, layout.Inset{Left: 16}).Layout(gtx, Text(th, Caption, it.Shortcut).Layout)
 			}),
 		)
 		call := m.Stop()
@@ -333,7 +333,7 @@ func (s SelectStyle) field(gtx layout.Context) layout.Dimensions {
 		cg := gtx
 		cg.Constraints = layout.Constraints{Min: image.Pt(w-2*padX, 0), Max: image.Pt(w-2*padX, h)}
 		m := op.Record(gtx.Ops)
-		d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+		d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				l := Text(th, Body, txt)
 				l.MaxLines = 1

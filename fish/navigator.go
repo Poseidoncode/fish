@@ -260,17 +260,17 @@ func (s ScaffoldStyle) Layout(gtx layout.Context) layout.Dimensions {
 			layout.Rigid(NavigationBar(th, s.State, s.Destinations...).Layout),
 		)
 	case MediumWindow:
-		return layout.Flex{}.Layout(gtx,
+		return flexRow(gtx, layout.Flex{},
 			layout.Rigid(NavigationRail(th, s.State, s.Destinations...).Layout),
 			layout.Flexed(1, main),
 		)
 	}
-	return layout.Flex{}.Layout(gtx,
+	return flexRow(gtx, layout.Flex{},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			w := gtx.Dp(s.SidebarWidth)
 			h := gtx.Constraints.Max.Y
 			paint.FillShape(gtx.Ops, sc.Surface, clip.Rect{Max: image.Pt(w, h)}.Op())
-			paint.FillShape(gtx.Ops, sc.Border, clip.Rect{Min: image.Pt(w-max(1, gtx.Dp(1)), 0), Max: image.Pt(w, h)}.Op())
+			paint.FillShape(gtx.Ops, sc.Border, endLine(gtx, w, h).Op())
 			s.State.update(gtx, len(s.Destinations))
 			cg := gtx
 			cg.Constraints = layout.Constraints{Min: image.Pt(w, 0), Max: image.Pt(w, h)}
@@ -278,7 +278,7 @@ func (s ScaffoldStyle) Layout(gtx layout.Context) layout.Dimensions {
 				var rows []layout.Widget
 				if s.Title != "" {
 					rows = append(rows, func(gtx layout.Context) layout.Dimensions {
-						return layout.Inset{Left: 8, Top: 6, Bottom: 14}.Layout(gtx, Text(th, Heading, s.Title).Layout)
+						return startInset(gtx, layout.Inset{Left: 8, Top: 6, Bottom: 14}).Layout(gtx, Text(th, Heading, s.Title).Layout)
 					})
 				}
 				for i, d := range s.Destinations {

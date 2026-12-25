@@ -4,6 +4,7 @@ package fish
 
 import (
 	"image"
+	"slices"
 
 	"gioui.org/layout"
 	"gioui.org/op"
@@ -176,6 +177,39 @@ func Start(gtx layout.Context, w layout.Widget) layout.Dimensions {
 		d = layout.E
 	}
 	return d.Layout(gtx, w)
+}
+
+// flexRow is layout.Flex for a row whose children follow the reading
+// direction. It may reorder children.
+func flexRow(gtx layout.Context, f layout.Flex, children ...layout.FlexChild) layout.Dimensions {
+	if isRTL(gtx) {
+		slices.Reverse(children)
+		switch f.Spacing {
+		case layout.SpaceStart:
+			f.Spacing = layout.SpaceEnd
+		case layout.SpaceEnd:
+			f.Spacing = layout.SpaceStart
+		}
+	}
+	return f.Layout(gtx, children...)
+}
+
+// startInset returns in with Left meaning the start of the reading
+// direction and Right its end.
+func startInset(gtx layout.Context, in layout.Inset) layout.Inset {
+	if isRTL(gtx) {
+		in.Left, in.Right = in.Right, in.Left
+	}
+	return in
+}
+
+// startX returns the left edge of a part that is w wide and starts x from
+// the start edge of an area total wide.
+func startX(gtx layout.Context, total, x, w int) int {
+	if isRTL(gtx) {
+		return total - x - w
+	}
+	return x
 }
 
 // Pad surrounds w with uniform padding.

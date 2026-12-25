@@ -52,12 +52,12 @@ func (l ListItemStyle) layout(gtx layout.Context, st interaction, selected bool)
 	m := op.Record(gtx.Ops)
 	cgtx := gtx
 	cgtx.Constraints = layout.Constraints{Min: image.Pt(w-2*padX, 0), Max: image.Pt(w-2*padX, gtx.Constraints.Max.Y)}
-	dims := layout.Flex{Alignment: layout.Middle}.Layout(cgtx,
+	dims := flexRow(cgtx, layout.Flex{Alignment: layout.Middle},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			if l.Leading == nil {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Right: 12}.Layout(gtx, l.Leading)
+			return startInset(gtx, layout.Inset{Right: 12}).Layout(gtx, l.Leading)
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 			return Column(gtx, 1,
@@ -83,7 +83,7 @@ func (l ListItemStyle) layout(gtx layout.Context, st interaction, selected bool)
 			if l.Trailing == nil {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 12}.Layout(gtx, l.Trailing)
+			return startInset(gtx, layout.Inset{Left: 12}).Layout(gtx, l.Trailing)
 		}),
 	)
 	call := m.Stop()
@@ -133,13 +133,13 @@ func (n NavItemStyle) Layout(gtx layout.Context) layout.Dimensions {
 		m := op.Record(gtx.Ops)
 		cgtx := gtx
 		cgtx.Constraints = layout.Constraints{Min: image.Pt(w-2*padX, 0), Max: image.Pt(w-2*padX, h)}
-		dims := layout.Flex{Alignment: layout.Middle}.Layout(cgtx,
+		dims := flexRow(cgtx, layout.Flex{Alignment: layout.Middle},
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				ic := iconWidget(n.Icon, 18, fg)
 				if ic == nil {
 					return layout.Dimensions{}
 				}
-				return layout.Inset{Right: 10}.Layout(gtx, ic)
+				return startInset(gtx, layout.Inset{Right: 10}).Layout(gtx, ic)
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				l := Text(th, LabelText, n.Label)
@@ -167,7 +167,8 @@ func (n NavItemStyle) Layout(gtx layout.Context) layout.Dimensions {
 		// Accent bar on the leading edge of the selected item.
 		bh := int(float32(gtx.Dp(16)) * sel)
 		if bh > 0 {
-			fillRRect(gtx, image.Rect(0, (h-bh)/2, gtx.Dp(3), (h+bh)/2), gtx.Dp(1.5), sc.Primary.Base)
+			x := startX(gtx, w, 0, gtx.Dp(3))
+			fillRRect(gtx, image.Rect(x, (h-bh)/2, x+gtx.Dp(3), (h+bh)/2), gtx.Dp(1.5), sc.Primary.Base)
 		}
 		off := op.Offset(image.Pt(padX, (h-dims.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)

@@ -92,13 +92,13 @@ func (t TextFieldStyle) box(gtx layout.Context) layout.Dimensions {
 		Min: image.Pt(width-2*padX, 0),
 		Max: image.Pt(width-2*padX, gtx.Constraints.Max.Y),
 	}
-	cdims := layout.Flex{Alignment: layout.Middle}.Layout(cgtx,
+	cdims := flexRow(cgtx, layout.Flex{Alignment: layout.Middle},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			w := iconWidget(t.Leading, 18, sc.TextSubtle)
 			if w == nil {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Right: 8}.Layout(gtx, w)
+			return startInset(gtx, layout.Inset{Right: 8}).Layout(gtx, w)
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 			return t.editor(gtx)
@@ -107,7 +107,7 @@ func (t TextFieldStyle) box(gtx layout.Context) layout.Dimensions {
 			if t.Trailing == nil {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 8}.Layout(gtx, t.Trailing)
+			return startInset(gtx, layout.Inset{Left: 8}).Layout(gtx, t.Trailing)
 		}),
 	)
 	content := m.Stop()

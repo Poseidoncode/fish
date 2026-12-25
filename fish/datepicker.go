@@ -114,6 +114,9 @@ func (s DatePickerStyle) update(gtx layout.Context, first time.Time) {
 			switch {
 			case m.X != 0:
 				delta = m.X
+				if isRTL(gtx) {
+					delta = -delta
+				}
 			case m.Y != 0:
 				delta = 7 * m.Y
 			case m.Page != 0:
@@ -190,14 +193,18 @@ func (s DatePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 	gtx.Constraints = layout.Exact(image.Pt(w, gtx.Constraints.Max.Y))
 	gtx.Constraints.Min.Y = 0
 	start, end := dayOf(d.Start), dayOf(d.End)
+	back, forward := GlyphChevronLeft, GlyphChevronRight
+	if isRTL(gtx) {
+		back, forward = forward, back
+	}
 	return Column(gtx, 4,
 		func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+			return flexRow(gtx, layout.Flex{Alignment: layout.Middle},
 				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-					return layout.Inset{Left: 8}.Layout(gtx, Text(th, Subheading, s.monthTitle()).Layout)
+					return startInset(gtx, layout.Inset{Left: 8}).Layout(gtx, Text(th, Subheading, s.monthTitle()).Layout)
 				}),
-				layout.Rigid(glyphButton(th, &d.prev, GlyphChevronLeft, cmp.Or(th.Strings.PreviousMonth, EnglishStrings.PreviousMonth))),
-				layout.Rigid(glyphButton(th, &d.next, GlyphChevronRight, cmp.Or(th.Strings.NextMonth, EnglishStrings.NextMonth))),
+				layout.Rigid(glyphButton(th, &d.prev, back, cmp.Or(th.Strings.PreviousMonth, EnglishStrings.PreviousMonth))),
+				layout.Rigid(glyphButton(th, &d.next, forward, cmp.Or(th.Strings.NextMonth, EnglishStrings.NextMonth))),
 			)
 		},
 		func(gtx layout.Context) layout.Dimensions {
@@ -209,7 +216,7 @@ func (s DatePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 				lg.Constraints.Min = image.Point{}
 				ld := l.Layout(lg)
 				c := m.Stop()
-				st := op.Offset(image.Pt(i*cell+(cell-ld.Size.X)/2, 0)).Push(gtx.Ops)
+				st := op.Offset(image.Pt(startX(gtx, w, i*cell, cell)+(cell-ld.Size.X)/2, 0)).Push(gtx.Ops)
 				c.Add(gtx.Ops)
 				st.Pop()
 			}
@@ -223,14 +230,14 @@ func (s DatePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 				isStart := !start.IsZero() && day.Equal(start)
 				isEnd := !end.IsZero() && day.Equal(end)
 				between := !start.IsZero() && !end.IsZero() && day.After(start) && day.Before(end)
-				st := op.Offset(image.Pt(c*cell, r*cell)).Push(gtx.Ops)
+				st := op.Offset(image.Pt(startX(gtx, w, c*cell, cell), r*cell)).Push(gtx.Ops)
 				// Range band behind the days.
 				if (between || (isStart && !end.IsZero()) || isEnd) && !start.Equal(end) {
 					band := image.Rect(0, gtx.Dp(4), cell, cell-gtx.Dp(4))
-					if isStart {
+					// The band runs from the first day toward the last.
+					if isStart && !isRTL(gtx) || isEnd && isRTL(gtx) {
 						band.Min.X = cell / 2
-					}
-					if isEnd {
+					} else if isStart || isEnd {
 						band.Max.X = cell / 2
 					}
 					fillRRect(gtx, band, 0, sc.Primary.Soft)
@@ -422,9 +429,9 @@ func triggerField(gtx layout.Context, th *Theme, c *widget.Clickable, txt, place
 		cg := gtx
 		cg.Constraints = layout.Constraints{Min: image.Pt(w-2*padX, 0), Max: image.Pt(w-2*padX, h)}
 		m := op.Record(gtx.Ops)
-		d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+		d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return layout.Inset{Right: 8}.Layout(gtx, Glyph(g, 18, sc.TextSubtle))
+				return startInset(gtx, layout.Inset{Right: 8}).Layout(gtx, Glyph(g, 18, sc.TextSubtle))
 			}),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				l := Text(th, Body, txt)

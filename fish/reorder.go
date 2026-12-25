@@ -256,7 +256,8 @@ func (s ReorderListStyle) drawItem(gtx layout.Context, i int, call op.CallOp, y,
 	strokeRRect(gtx, rect, rr, float32(max(1, gtx.Dp(1))), Mix(sc.Border, WithAlpha(sc.Primary.Base, 0.5), lift))
 	// Handle.
 	hd := &r.handles[i]
-	hr := image.Rect(0, 0, handleW, h)
+	hx := startX(gtx, w, 0, handleW)
+	hr := image.Rect(hx, 0, hx+handleW, h)
 	area := clip.Rect(hr).Push(gtx.Ops)
 	hd.drag.Add(gtx.Ops)
 	{
@@ -271,11 +272,11 @@ func (s ReorderListStyle) drawItem(gtx layout.Context, i int, call op.CallOp, y,
 	semantic.DescriptionOp(cmp.Or(th.Strings.Reorder, EnglishStrings.Reorder)).Add(gtx.Ops)
 	area.Pop()
 	gs := gtx.Dp(18)
-	o := opOffset(gtx, image.Pt((handleW-gs)/2+gtx.Dp(2), (h-gs)/2))
+	o := opOffset(gtx, image.Pt(startX(gtx, w, (handleW-gs)/2+gtx.Dp(2), gs), (h-gs)/2))
 	Glyph(GlyphDrag, 18, Mix(sc.TextSubtle, sc.Primary.Base, lift))(gtx)
 	o.Pop()
 	focusRing(gtx, th, rect, rr, th.AnimateBool(gtx, hd, slotFocus, th.keyFocus(gtx, hd), th.Motion.Fast))
-	co := opOffset(gtx, image.Pt(handleW, 0))
+	co := opOffset(gtx, image.Pt(startX(gtx, w, handleW, w-handleW), 0))
 	call.Add(gtx.Ops)
 	co.Pop()
 	st.Pop()

@@ -66,7 +66,8 @@ func (p *Popup) update(gtx layout.Context, th *Theme) {
 type popupPlacement struct {
 	// Above places the popup above the anchor instead of below.
 	Above bool
-	// AlignEnd aligns the popup's right edge with the anchor's.
+	// AlignEnd aligns the popup's right edge with the anchor's, or the
+	// left edges in right-to-left layouts.
 	AlignEnd bool
 	// MatchWidth makes the popup at least as wide as the anchor.
 	MatchWidth bool
@@ -76,7 +77,11 @@ type popupPlacement struct {
 	// LiveAnchor lets clicks through to the anchor while the popup is
 	// open, for text fields with suggestions.
 	LiveAnchor bool
-	Gap        unit.Dp
+	// Fixed places the popup at Pos, relative to the anchor's origin. The
+	// caller has already kept it inside the window.
+	Fixed bool
+	Pos   image.Point
+	Gap   unit.Dp
 }
 
 // popupHeight returns the height a scrolling popup may take.
@@ -133,6 +138,9 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	if t <= 0 && !p.open {
 		return
 	}
+	if isRTL(gtx) && !place.Fixed {
+		place.AlignEnd = !place.AlignEnd // from here on, it means right
+	}
 	sc := &th.Scheme
 	m := op.Record(gtx.Ops)
 	// A huge transparent area under the panel catches outside clicks.
@@ -169,7 +177,7 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	dims := content(cg)
 	call := rec.Stop()
 	size := dims.Size
-	if r := th.root; r.active && r.size.X > 0 && (p.at != f32.Point{}) {
+	if r := th.root; !place.Fixed && r.active && r.size.X > 0 && (p.at != f32.Point{}) {
 		// The pointer was inside the anchor when the popup opened, so the
 		// anchor lies within one anchor size of it. Flip to the other
 		// side when the preferred side would leave the window.
@@ -191,6 +199,9 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	}
 	if place.AlignEnd {
 		pos.X = anchor.X - size.X
+	}
+	if place.Fixed {
+		pos = place.Pos
 	}
 	op.Offset(pos).Add(gtx.Ops)
 	// Grow from the anchor edge while fading in.

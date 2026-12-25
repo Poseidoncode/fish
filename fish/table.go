@@ -285,7 +285,7 @@ func (s TableStyle) Layout(gtx layout.Context) layout.Dimensions {
 			x := 0
 			for i, c := range s.Columns {
 				cw := ws[i] + 2*padX
-				st := opOffset(gtx, image.Pt(x, 0))
+				st := opOffset(gtx, image.Pt(startX(gtx, w, x, cw), 0))
 				cg := gtx
 				cg.Constraints = layout.Exact(image.Pt(cw, h))
 				s.header(cg, i, c)
@@ -322,13 +322,20 @@ func (s TableStyle) Layout(gtx layout.Context) layout.Dimensions {
 					x := 0
 					for i := range s.Columns {
 						cw := ws[i]
-						off := opOffset(gtx, image.Pt(x+padX, 0))
+						off := opOffset(gtx, image.Pt(startX(gtx, w, x+padX, cw), 0))
 						cg := gtx
 						cg.Constraints = layout.Constraints{Min: image.Pt(cw, 0), Max: image.Pt(cw, rowH)}
 						m := op.Record(gtx.Ops)
+						if isRTL(gtx) {
+							cg.Constraints.Min.X = 0 // the cell may be narrower
+						}
 						d := s.Cell(cg, row, i)
 						call := m.Stop()
-						op.Offset(image.Pt(0, (rowH-d.Size.Y)/2)).Add(gtx.Ops)
+						cx := 0
+						if isRTL(gtx) {
+							cx = alignedX(s.Columns[i].Align, cw, d.Size.X)
+						}
+						op.Offset(image.Pt(cx, (rowH-d.Size.Y)/2)).Add(gtx.Ops)
 						call.Add(gtx.Ops)
 						off.Pop()
 						x += cw + 2*padX
@@ -357,7 +364,7 @@ func (s TableStyle) header(gtx layout.Context, i int, c TableColumn) layout.Dime
 		cg := gtx
 		cg.Constraints = layout.Constraints{Min: image.Pt(size.X-2*padX, 0), Max: image.Pt(size.X-2*padX, size.Y)}
 		m := op.Record(gtx.Ops)
-		d := layout.Flex{Alignment: layout.Middle, Spacing: spacingFor(c.Align)}.Layout(cg,
+		d := flexRow(cg, layout.Flex{Alignment: layout.Middle, Spacing: spacingFor(c.Align)},
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				l := Text(th, LabelText, c.Title).Muted()
 				l.MaxLines = 1
@@ -377,7 +384,7 @@ func (s TableStyle) header(gtx layout.Context, i int, c TableColumn) layout.Dime
 						kind = GlyphChevronUp
 					}
 				}
-				return layout.Inset{Left: 4}.Layout(gtx, Glyph(kind, 14, col))
+				return startInset(gtx, layout.Inset{Left: 4}).Layout(gtx, Glyph(kind, 14, col))
 			}),
 		)
 		call := m.Stop()
@@ -389,6 +396,17 @@ func (s TableStyle) header(gtx layout.Context, i int, c TableColumn) layout.Dime
 		return draw(gtx)
 	}
 	return t.headers[i].Layout(gtx, draw)
+}
+
+// alignedX returns where content of width w goes in a right-to-left cell.
+func alignedX(a text.Alignment, cell, w int) int {
+	switch a {
+	case text.End:
+		return 0
+	case text.Middle:
+		return (cell - w) / 2
+	}
+	return cell - w
 }
 
 func spacingFor(a text.Alignment) layout.Spacing {

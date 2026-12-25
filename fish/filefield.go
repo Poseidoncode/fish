@@ -52,7 +52,7 @@ func (f FileFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 				m := op.Record(gtx.Ops)
 				cg := gtx
 				cg.Constraints = layout.Constraints{Max: image.Pt(w-gtx.Dp(32), gtx.Constraints.Max.Y)}
-				d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+				d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 						s := gtx.Dp(40)
 						fillRRect(gtx, image.Rectangle{Max: image.Pt(s, s)}, gtx.Dp(th.Radius.Md), sc.Primary.Soft)

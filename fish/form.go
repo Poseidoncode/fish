@@ -14,6 +14,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/io/semantic"
+	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
@@ -407,8 +408,10 @@ func (s AutocompleteStyle) row(gtx layout.Context, c *widget.Clickable, txt stri
 		cg := gtx
 		cg.Constraints = layout.Constraints{Max: image.Pt(w-gtx.Dp(24), h)}
 		var d layout.Dimensions
-		if i, j := foldIndex(txt, q); q != "" && i >= 0 {
-			// Bold the typed part.
+		if i, j := foldIndex(txt, q); q != "" && i >= 0 && !hasRTL(txt) {
+			// Bold the typed part. The pieces are laid out left to right,
+			// which would break words of right-to-left scripts.
+			cg.Locale.Direction = system.LTR
 			d = layout.Flex{}.Layout(cg,
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions { l.Text = txt[:i]; return l.Layout(gtx) }),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -423,9 +426,22 @@ func (s AutocompleteStyle) row(gtx layout.Context, c *widget.Clickable, txt stri
 			d = l.Layout(cg)
 		}
 		call := m.Stop()
-		off := opOffset(gtx, image.Pt(gtx.Dp(12), (h-d.Size.Y)/2))
+		off := opOffset(gtx, image.Pt(startX(gtx, w, gtx.Dp(12), d.Size.X), (h-d.Size.Y)/2))
 		call.Add(gtx.Ops)
 		off.Pop()
 		return layout.Dimensions{Size: size}
 	})
+}
+
+// hasRTL reports whether s has letters of a right-to-left script, such as
+// Hebrew or Arabic.
+func hasRTL(s string) bool {
+	for _, r := range s {
+		switch {
+		case r >= 0x0590 && r <= 0x08ff, r >= 0xfb1d && r <= 0xfdff, r >= 0xfe70 && r <= 0xfeff,
+			r >= 0x10800 && r <= 0x10fff, r >= 0x1e800 && r <= 0x1efff:
+			return true
+		}
+	}
+	return false
 }

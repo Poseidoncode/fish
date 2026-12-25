@@ -14,6 +14,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
+	"gioui.org/unit"
 	"gioui.org/widget"
 )
 
@@ -41,17 +42,28 @@ type MenuBar struct {
 	// sub[l] is the open submenu at level l, or -1.
 	sub []int
 	// hl[l] is the keyboard highlight at level l, or -1.
-	hl       []int
+	hl []int
+	// shown[l] is the highlight that level l last scrolled into view.
+	shown    []int
+	lists    []*layout.List
 	hoverAt  map[int]time.Time
 	hoverIdx map[int]int
 	chosen   string
 	keys     []mbTitle // stable hover keys for the titles
 	sizes    []image.Point
-	has      bool
-	focus    int
-	over     int       // index+1 of the title under the pointer
-	focused  bool      // the open menu has taken focus
-	prev     focusMemo // had focus before the menu
+	at       []image.Point // where each title is in the bar
+	// origin is where the bar is in the window, once a click on a title
+	// has told.
+	origin  image.Point
+	located bool
+	// After a key press the pointer is ignored until it moves: scrolling
+	// moves entries under it. byKey is also the tag for its movement.
+	byKey   bool
+	has     bool
+	focus   int
+	over    int       // index+1 of the title under the pointer
+	focused bool      // the open menu has taken focus
+	prev    focusMemo // had focus before the menu
 }
 
 // titleKey returns the hover key of title i; pointers into m.keys, sized
@@ -91,7 +103,8 @@ func (m *MenuBar) Close() { m.open = 0; m.popup.Close(); m.reset() }
 
 // reset closes the submenus and forgets the highlights.
 func (m *MenuBar) reset() {
-	m.sub, m.hl = m.sub[:0], m.hl[:0]
+	m.sub, m.hl, m.shown = m.sub[:0], m.hl[:0], m.shown[:0]
+	m.byKey = false
 	clear(m.hoverIdx)
 	clear(m.hoverAt)
 }
@@ -104,7 +117,7 @@ func (m *MenuBar) openSub(l, i int) {
 		return
 	}
 	m.sub[l] = i
-	m.sub, m.hl = m.sub[:l+1], m.hl[:l+1]
+	m.sub, m.hl, m.shown = m.sub[:l+1], m.hl[:l+1], m.shown[:l+1]
 	for k := range m.hoverIdx {
 		if k > l {
 			delete(m.hoverIdx, k)
@@ -168,6 +181,28 @@ func (m *MenuBar) level(l int) {
 	for len(m.hl) <= l {
 		m.hl = append(m.hl, -1)
 	}
+	for len(m.shown) <= l {
+		k := len(m.shown)
+		m.shown = append(m.shown, -1)
+		if k == len(m.lists) {
+			m.lists = append(m.lists, new(layout.List))
+		}
+		*m.lists[k] = layout.List{Axis: layout.Vertical} // start at the top
+	}
+}
+
+// locate learns where the bar is in the window from a click on title i.
+func (m *MenuBar) locate(th *Theme, i int) {
+	h := m.titles[i].History()
+	if !th.root.active || len(h) == 0 || i >= len(m.at) {
+		return
+	}
+	p := h[len(h)-1].Position
+	if p == (image.Point{}) {
+		return // clicked with the keyboard
+	}
+	m.origin = th.root.pointer.Round().Sub(p).Sub(m.at[i])
+	m.located = true
 }
 
 func (m *MenuBar) openMenu(i int) {
@@ -224,6 +259,7 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 		if !ok || e.State != key.Press || m.open == 0 {
 			continue
 		}
+		m.byKey = true
 		// The deepest level with a highlight, or the deepest open level.
 		l := 0
 		for l+1 < len(m.sub) && m.sub[l] >= 0 {
@@ -240,12 +276,21 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 			}
 			return from
 		}
-		// Titles and submenus run left to right in every language.
 		first := func(l int) {
 			items = s.items(l)
 			m.hl[l] = next(-1, 1)
 		}
-		switch e.Name {
+		name := e.Name
+		if isRTL(gtx) {
+			// Titles and submenus run the other way.
+			switch name {
+			case key.NameLeftArrow:
+				name = key.NameRightArrow
+			case key.NameRightArrow:
+				name = key.NameLeftArrow
+			}
+		}
+		switch name {
 		case key.NameDownArrow:
 			if len(items) > 0 {
 				m.hl[l] = next(m.hl[l], 1)
@@ -314,6 +359,7 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	over := 0
 	for i := range s.Menus {
 		if m.titles[i].Clicked(gtx) {
+			m.locate(th, i)
 			if m.open == i+1 {
 				m.Close()
 			} else {
@@ -335,6 +381,7 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	m.syncFocus(gtx, th)
 	if m.open != 0 {
 		s.keys(gtx)
+		s.updateRows(gtx)
 	}
 	h := gtx.Dp(th.dense(36))
 	m.sizes = append(m.sizes[:0], make([]image.Point, len(s.Menus))...)
@@ -364,30 +411,36 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: size}
 			})
 			sizes[i] = d.Size
-			if m.open == i+1 {
-				th.layoutPopup(gtx, &m.popup, d.Size, popupPlacement{Gap: 4}, func(gtx layout.Context) layout.Dimensions {
-					return s.panel(gtx, 0, strconv.Itoa(i))
-				})
-			}
 			return d, true
 		}
 	}
 	d := layout.Inset{Top: 3, Bottom: 3, Left: 4, Right: 4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-		// Titles stay left to right, matching the hover areas below.
-		return stackFunc(gtx, layout.Horizontal, layout.Middle, 0, false, len(s.Menus), titles)
+		return stackFunc(gtx, layout.Horizontal, layout.Middle, 0, isRTL(gtx), len(s.Menus), titles)
 	})
+	m.at = m.at[:0]
+	x := gtx.Dp(4)
+	for _, sz := range sizes {
+		m.at = append(m.at, image.Pt(startX(gtx, d.Size.X, x, sz.X), gtx.Dp(3)+(d.Size.Y-gtx.Dp(6)-sz.Y)/2))
+		x += sz.X
+	}
+	if i := m.open - 1; i >= 0 && i < len(s.Menus) {
+		win := s.window(gtx)
+		p, above := s.place(gtx, win, i)
+		place := popupPlacement{Fixed: true, Pos: p.rect.Min, Above: above, AlignEnd: p.left}
+		th.layoutPopup(gtx, &m.popup, d.Size, place, func(gtx layout.Context) layout.Dimensions {
+			return s.panel(gtx, 0, strconv.Itoa(i), p, win)
+		})
+	}
 	if m.open != 0 {
 		s.th.invalidate(gtx, op.InvalidateCmd{At: gtx.Now.Add(130 * time.Millisecond)})
 	}
 	// Hover areas over the titles go above the open menu's outside-click
 	// catcher, so moving across titles switches menus.
 	rec := op.Record(gtx.Ops)
-	x := gtx.Dp(4)
 	for i, sz := range sizes {
-		st := opOffset(gtx, image.Pt(x, gtx.Dp(3)+(d.Size.Y-gtx.Dp(6)-sz.Y)/2))
+		st := opOffset(gtx, m.at[i])
 		th.trackHover(gtx, m.titleKey(i), sz)
 		st.Pop()
-		x += sz.X
 	}
 	op.Defer(gtx.Ops, rec.Stop())
 	area := clip.Rect{Max: d.Size}.Push(gtx.Ops)
@@ -399,50 +452,55 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	return d
 }
 
-// panel draws the entries at level l.
-func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dimensions {
-	th := s.th
-	sc := &th.Scheme
+// updateRows handles clicks on and hovering over the entries of the open
+// panels.
+func (s MenuBarStyle) updateRows(gtx layout.Context) {
 	m := s.State
-	m.level(l)
-	items := s.items(l)
-	w := gtx.Dp(220)
-	gtx.Constraints.Min.X = max(gtx.Constraints.Min.X, w)
-	w = gtx.Constraints.Min.X
 	if m.hoverAt == nil {
 		m.hoverAt, m.hoverIdx = map[int]time.Time{}, map[int]int{}
 	}
-	y := gtx.Dp(6)
-	var subY int
-	hovered := false
-	for i, it := range items {
-		if it.Divider {
-			off := opOffset(gtx, image.Pt(gtx.Dp(6), y+gtx.Dp(4)))
-			cg := gtx
-			cg.Constraints = layout.Exact(image.Pt(w-2*gtx.Dp(6), 1))
-			Divider(th)(cg)
-			off.Pop()
-			y += gtx.Dp(9)
-			continue
+	for {
+		_, ok := gtx.Event(pointer.Filter{Target: &m.byKey, Kinds: pointer.Move})
+		if !ok {
+			break
 		}
-		path := prefix + "/" + strconv.Itoa(i)
-		c := m.row(path)
-		if c.Clicked(gtx) {
-			if len(it.Children) > 0 {
-				m.openSub(l, i)
-			} else {
-				s.choose(it)
-				return layout.Dimensions{Size: image.Pt(w, y)}
+		if m.byKey {
+			m.byKey = false
+			clear(m.hoverIdx) // the entry under the pointer counts again
+		}
+	}
+	prefix := strconv.Itoa(m.open - 1)
+	for l := 0; ; l++ {
+		items := s.items(l)
+		if len(items) == 0 {
+			return
+		}
+		m.level(l)
+		hovered := false
+		for i, it := range items {
+			if it.Divider {
+				continue
 			}
-		}
-		// Hovering an entry for a moment opens its submenu or closes a
-		// sibling's, so moving diagonally toward a submenu doesn't close it.
-		// Each happens once, so a resting pointer leaves the arrow keys
-		// alone.
-		if c.Hovered() {
+			c := m.row(prefix + "/" + strconv.Itoa(i))
+			if c.Clicked(gtx) {
+				if len(it.Children) == 0 {
+					s.choose(it)
+					return
+				}
+				m.openSub(l, i)
+			}
+			if !c.Hovered() {
+				continue
+			}
+			// Hovering an entry for a moment opens its submenu or closes
+			// a sibling's, so moving diagonally toward a submenu doesn't
+			// close it. Each happens once, so a resting pointer leaves the
+			// arrow keys alone.
 			hovered = true
-			if m.hoverIdx[l] != i+1 {
-				m.hl[l] = i
+			if m.byKey {
+				m.hoverIdx[l], m.hoverAt[l] = i+1, time.Time{}
+			} else if m.hoverIdx[l] != i+1 {
+				m.hl[l], m.shown[l] = i, i
 				m.hoverIdx[l], m.hoverAt[l] = i+1, gtx.Now
 			} else if at := m.hoverAt[l]; !at.IsZero() && gtx.Now.Sub(at) > 120*time.Millisecond {
 				m.hoverAt[l] = time.Time{}
@@ -453,55 +511,222 @@ func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dim
 				}
 			}
 		}
-		off := opOffset(gtx, image.Pt(gtx.Dp(6), y))
-		cg := gtx
-		cg.Constraints.Min.X = w - 2*gtx.Dp(6)
-		cg.Constraints.Max.X = cg.Constraints.Min.X
-		if it.Disabled {
-			cg = cg.Disabled()
+		if !hovered {
+			m.hoverIdx[l] = 0
 		}
-		active := m.hl[l] == i || m.sub[l] == i
-		if active {
-			rect := image.Rectangle{Max: image.Pt(cg.Constraints.Min.X, gtx.Dp(36))}
+		prefix += "/" + strconv.Itoa(m.sub[l])
+	}
+}
+
+// Sizes of the panels.
+const (
+	mbWidth   unit.Dp = 220
+	mbRow     unit.Dp = 36
+	mbDivider unit.Dp = 9
+	mbPad     unit.Dp = 6
+	mbMargin  unit.Dp = 4 // to the edges of the window
+)
+
+// mbPanelAt is the place of a panel, relative to the bar.
+type mbPanelAt struct {
+	rect image.Rectangle
+	left bool // submenus open to the left
+}
+
+// rowsHeight returns the height of entries.
+func rowsHeight(gtx layout.Context, items []MenuNode) int {
+	y := 0
+	for _, it := range items {
+		if it.Divider {
+			y += gtx.Dp(mbDivider)
+		} else {
+			y += gtx.Dp(mbRow)
+		}
+	}
+	return y
+}
+
+// window returns the part of the window that panels may use, relative to
+// the bar, or an empty rectangle if it is unknown.
+func (s MenuBarStyle) window(gtx layout.Context) image.Rectangle {
+	r := &s.th.root
+	if !r.active || !s.State.located {
+		return image.Rectangle{}
+	}
+	return image.Rectangle{Max: r.size}.Inset(gtx.Dp(mbMargin)).Sub(s.State.origin)
+}
+
+// fit moves a span of the given size starting at pos into lo to hi.
+func fit(pos, size, lo, hi int) int {
+	return max(lo, min(pos, hi-size))
+}
+
+// place returns where the panel of menu i goes, and whether that is above
+// the bar.
+func (s MenuBarStyle) place(gtx layout.Context, win image.Rectangle, i int) (p mbPanelAt, above bool) {
+	m := s.State
+	title := image.Rectangle{Min: m.at[i], Max: m.at[i].Add(m.sizes[i])}
+	gap := gtx.Dp(4)
+	w, h := gtx.Dp(mbWidth), rowsHeight(gtx, s.Menus[i].Items)+2*gtx.Dp(mbPad)
+	p.left = isRTL(gtx)
+	x, y := title.Min.X, title.Max.Y+gap
+	if p.left {
+		x = title.Max.X - w
+	}
+	if !win.Empty() {
+		x = fit(x, w, win.Min.X, win.Max.X)
+		below, over := win.Max.Y-y, title.Min.Y-gap-win.Min.Y
+		above = h > below && over > below
+		free := below
+		if above {
+			free = over
+		}
+		h = min(h, max(free, gtx.Dp(160)))
+		if above {
+			y = title.Min.Y - gap - h
+		}
+	} else if r := &s.th.root; r.active && r.size.Y > 0 {
+		h = min(h, max(r.size.Y-y, gtx.Dp(160)))
+	}
+	p.rect = image.Rect(x, y, x+w, y+h)
+	return p, above
+}
+
+// placeSub returns where the submenu with items goes. y is the top of its
+// entry's row, relative to the bar.
+func (s MenuBarStyle) placeSub(gtx layout.Context, win image.Rectangle, parent mbPanelAt, y int, items []MenuNode) mbPanelAt {
+	overlap := gtx.Dp(4)
+	w, h := gtx.Dp(mbWidth), rowsHeight(gtx, items)+2*gtx.Dp(mbPad)
+	right, left := parent.rect.Max.X-overlap, parent.rect.Min.X+overlap-w
+	p := mbPanelAt{left: parent.left}
+	y = min(max(y, parent.rect.Min.Y), parent.rect.Max.Y) - gtx.Dp(mbPad)
+	if !win.Empty() {
+		fitsLeft, fitsRight := left >= win.Min.X, right+w <= win.Max.X
+		if p.left && !fitsLeft && fitsRight {
+			p.left = false
+		} else if !p.left && !fitsRight && fitsLeft {
+			p.left = true
+		}
+		h = min(h, max(win.Dy(), gtx.Dp(160)))
+		y = fit(y, h, win.Min.Y, win.Max.Y)
+	} else if r := &s.th.root; r.active && r.size.Y > 0 {
+		h = min(h, max(r.size.Y-2*gtx.Dp(mbMargin), gtx.Dp(160)))
+	}
+	x := right
+	if p.left {
+		x = left
+	}
+	if !win.Empty() {
+		x = fit(x, w, win.Min.X, win.Max.X)
+	}
+	p.rect = image.Rect(x, y, x+w, y+h)
+	return p
+}
+
+// panel draws the entries at level l, and the submenu that is open there.
+func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string, p mbPanelAt, win image.Rectangle) layout.Dimensions {
+	th := s.th
+	sc := &th.Scheme
+	m := s.State
+	m.level(l)
+	items := s.items(l)
+	size := p.rect.Size()
+	pad := gtx.Dp(mbPad)
+	view := size.Sub(image.Pt(2*pad, 2*pad))
+	list := m.lists[l]
+	if h := m.hl[l]; h != m.shown[l] {
+		m.shown[l] = h
+		if h >= 0 && h < len(items) {
+			s.reveal(gtx, list, items, h, view.Y)
+		}
+	}
+	cg := gtx
+	cg.Constraints = layout.Exact(view)
+	off := opOffset(gtx, image.Pt(pad, pad))
+	list.Layout(cg, len(items), func(gtx layout.Context, i int) layout.Dimensions {
+		it := items[i]
+		w := view.X
+		if it.Divider {
+			o := opOffset(gtx, image.Pt(0, gtx.Dp(4)))
+			cg := gtx
+			cg.Constraints = layout.Exact(image.Pt(w, 1))
+			Divider(th)(cg)
+			o.Pop()
+			return layout.Dimensions{Size: image.Pt(w, gtx.Dp(mbDivider))}
+		}
+		if it.Disabled {
+			gtx = gtx.Disabled()
+		}
+		gtx.Constraints = layout.Constraints{Min: image.Pt(w, 0), Max: image.Pt(w, gtx.Constraints.Max.Y)}
+		if m.hl[l] == i || m.sub[l] == i {
+			rect := image.Rectangle{Max: image.Pt(w, gtx.Dp(mbRow))}
 			fillRRect(gtx, rect, gtx.Dp(th.Radius.Sm), WithAlpha(sc.Text, 0.06))
 		}
-		item := it.MenuItem
-		d := menuRow(cg, th, c, item)
+		d := menuRow(gtx, th, m.row(prefix+"/"+strconv.Itoa(i)), it.MenuItem)
 		if len(it.Children) > 0 {
 			gs := gtx.Dp(16)
-			o := opOffset(gtx, image.Pt(d.Size.X-gs-gtx.Dp(8), (d.Size.Y-gs)/2))
-			Glyph(GlyphChevronRight, 16, sc.TextMuted)(gtx)
+			kind := GlyphChevronRight
+			if isRTL(gtx) {
+				kind = GlyphChevronLeft
+			}
+			x := startX(gtx, d.Size.X, d.Size.X-gs-gtx.Dp(8), gs)
+			o := opOffset(gtx, image.Pt(x, (d.Size.Y-gs)/2))
+			Glyph(kind, 16, sc.TextMuted)(gtx)
 			o.Pop()
 		}
-		off.Pop()
-		if m.sub[l] == i {
-			subY = y - gtx.Dp(6)
-		}
-		y += d.Size.Y
-	}
-	if !hovered {
-		m.hoverIdx[l] = 0
-	}
-	y += gtx.Dp(6)
-	size := image.Pt(w, y)
-	if l < len(m.sub) && m.sub[l] >= 0 && m.sub[l] < len(items) && len(items[m.sub[l]].Children) > 0 {
-		subPrefix := prefix + "/" + strconv.Itoa(m.sub[l])
+		return d
+	})
+	off.Pop()
+	// Notice when the pointer moves over the panel.
+	pass := pointer.PassOp{}.Push(gtx.Ops)
+	area := clip.Rect{Max: size}.Push(gtx.Ops)
+	event.Op(gtx.Ops, &m.byKey)
+	area.Pop()
+	pass.Pop()
+	if i := m.sub[l]; i >= 0 && i < len(items) && len(items[i].Children) > 0 {
+		scroll := rowsHeight(gtx, items[:min(list.Position.First, len(items))]) + list.Position.Offset
+		y := p.rect.Min.Y + pad + rowsHeight(gtx, items[:i]) - scroll
+		sub := s.placeSub(gtx, win, p, y, items[i].Children)
 		rec := op.Record(gtx.Ops)
-		op.Offset(image.Pt(w-gtx.Dp(4), subY)).Add(gtx.Ops)
-		s.subPanel(gtx, l+1, subPrefix)
+		op.Offset(sub.rect.Min.Sub(p.rect.Min)).Add(gtx.Ops)
+		s.subPanel(gtx, l+1, prefix+"/"+strconv.Itoa(i), sub, win)
 		op.Defer(gtx.Ops, rec.Stop())
 	}
 	return layout.Dimensions{Size: size}
 }
 
+// reveal scrolls list, which is view pixels tall, so that entry i shows.
+func (s MenuBarStyle) reveal(gtx layout.Context, list *layout.List, items []MenuNode, i, view int) {
+	pos := &list.Position
+	top := rowsHeight(gtx, items[:i])
+	bottom := top + rowsHeight(gtx, items[i:i+1])
+	scroll := rowsHeight(gtx, items[:min(pos.First, len(items))]) + pos.Offset
+	switch {
+	case top < scroll:
+		scroll = top
+	case bottom > scroll+view:
+		scroll = bottom - view
+	default:
+		return
+	}
+	first := 0
+	for first < i {
+		h := rowsHeight(gtx, items[first:first+1])
+		if scroll < h {
+			break
+		}
+		scroll -= h
+		first++
+	}
+	pos.First, pos.Offset, pos.BeforeEnd = first, scroll, true
+}
+
 // subPanel draws a raised submenu panel at the origin.
-func (s MenuBarStyle) subPanel(gtx layout.Context, l int, prefix string) {
+func (s MenuBarStyle) subPanel(gtx layout.Context, l int, prefix string, p mbPanelAt, win image.Rectangle) {
 	th := s.th
 	sc := &th.Scheme
 	rec := op.Record(gtx.Ops)
-	cg := gtx
-	cg.Constraints = layout.Constraints{Max: image.Pt(gtx.Dp(400), gtx.Dp(600))}
-	d := s.panel(cg, l, prefix)
+	d := s.panel(gtx, l, prefix, p, win)
 	call := rec.Stop()
 	rect := image.Rectangle{Max: d.Size}
 	rr := gtx.Dp(th.Radius.Lg)

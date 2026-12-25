@@ -74,14 +74,14 @@ func BottomSheet(th *Theme, s *Sheet, title string) SheetStyle {
 	return SheetStyle{Sheet: s, Title: title, Size: 640, edge: edgeBottom, th: th}
 }
 
-// SideSheet returns a sheet anchored to the right side of the window, with
-// a title and a close button.
+// SideSheet returns a sheet anchored to the right side of the window (the
+// left in right-to-left layouts), with a title and a close button.
 func SideSheet(th *Theme, s *Sheet, title string) SheetStyle {
 	return SheetStyle{Sheet: s, Title: title, Size: 380, edge: edgeEnd, th: th}
 }
 
-// NavigationDrawer returns a modal drawer that slides in from the left,
-// for navigation in narrow windows.
+// NavigationDrawer returns a modal drawer that slides in from the left
+// (the right in right-to-left layouts), for navigation in narrow windows.
 func NavigationDrawer(th *Theme, s *Sheet) SheetStyle {
 	return SheetStyle{Sheet: s, Size: 300, edge: edgeStart, th: th}
 }
@@ -94,8 +94,17 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	s := ss.Sheet
 	s.update(gtx, th)
 	full := gtx.Constraints.Max
+	edge := ss.edge
+	if isRTL(gtx) {
+		switch edge {
+		case edgeEnd:
+			edge = edgeStart
+		case edgeStart:
+			edge = edgeEnd
+		}
+	}
 	// Dragging the bottom sheet down follows the pointer.
-	if ss.edge == edgeBottom {
+	if edge == edgeBottom {
 		for {
 			e, ok := s.drag.Update(gtx.Metric, gtx.Source, gesture.Vertical)
 			if !ok {
@@ -129,7 +138,8 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	var panel image.Rectangle
 	var k corners
 	r := gtx.Dp(th.Radius.XL)
-	switch ss.edge {
+	// From here on, edgeStart is the left edge and edgeEnd the right one.
+	switch edge {
 	case edgeBottom:
 		w := min(gtx.Dp(ss.Size), full.X)
 		panel = image.Rect((full.X-w)/2, 0, (full.X+w)/2, 0)
@@ -147,7 +157,7 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	// Lay out the body.
 	inner := panel.Dx() - 2*pad
 	handle, tallest := 0, full.Y
-	if ss.edge == edgeBottom {
+	if edge == edgeBottom {
 		handle, tallest = gtx.Dp(22), full.Y*9/10
 	}
 	bg := gtx
@@ -157,14 +167,14 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 		return Column(gtx, S4, ss.header, content)
 	})
 	call := m.Stop()
-	if ss.edge == edgeBottom {
+	if edge == edgeBottom {
 		h := min(body.Size.Y+2*pad+handle, tallest)
 		panel.Min.Y, panel.Max.Y = full.Y-h, full.Y
 	}
 
 	// Slide in from the edge.
 	var off image.Point
-	switch ss.edge {
+	switch edge {
 	case edgeBottom:
 		off.Y = int((1 - t) * float32(panel.Dy()))
 	case edgeEnd:
@@ -177,7 +187,7 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	}
 	rect := image.Rectangle{Max: panel.Size()}
 	base := panel.Min.Add(off)
-	if ss.edge == edgeBottom {
+	if edge == edgeBottom {
 		// A sheet that was dragged out slides on from where it was let go.
 		off.Y += int(s.dragged * t)
 	}
@@ -188,7 +198,7 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	event.Op(gtx.Ops, &s.panel)
 	pointer.CursorDefault.Add(gtx.Ops)
 	area.Pop()
-	if ss.edge == edgeBottom {
+	if edge == edgeBottom {
 		// Drag handle.
 		hw, hh := gtx.Dp(36), gtx.Dp(4)
 		hr := image.Rect((rect.Dx()-hw)/2, gtx.Dp(10), (rect.Dx()+hw)/2, gtx.Dp(10)+hh)
@@ -203,7 +213,7 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 		blockInput(gtx, rect, &s.closing)
 	}
 	st.Pop()
-	if ss.edge == edgeBottom && s.visible && !s.Persistent {
+	if edge == edgeBottom && s.visible && !s.Persistent {
 		// The drag area stays put while dragging, so pointer positions
 		// are not affected by the sheet following them.
 		da := op.Offset(base).Push(gtx.Ops)
@@ -221,7 +231,7 @@ func (ss SheetStyle) header(gtx layout.Context) layout.Dimensions {
 	if ss.Title == "" {
 		return layout.Dimensions{}
 	}
-	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+	return flexRow(gtx, layout.Flex{Alignment: layout.Middle},
 		layout.Flexed(1, Text(th, Heading, ss.Title).Layout),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			if ss.edge != edgeEnd {

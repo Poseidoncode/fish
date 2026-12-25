@@ -86,13 +86,13 @@ func (a AppBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	row := gtx
 	row.Constraints = layout.Exact(image.Pt(w-2*pad, rowH))
 	st := op.Offset(image.Pt(pad, 0)).Push(gtx.Ops)
-	layout.Flex{Alignment: layout.Middle}.Layout(row,
+	flexRow(row, layout.Flex{Alignment: layout.Middle},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min = image.Point{}
 			if a.Navigation == nil {
 				return layout.Dimensions{Size: image.Pt(gtx.Dp(4), 0)}
 			}
-			return layout.Inset{Right: 8}.Layout(gtx, a.Navigation)
+			return startInset(gtx, layout.Inset{Right: 8}).Layout(gtx, a.Navigation)
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min.Y = 0
@@ -120,7 +120,7 @@ func (a AppBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 		tg.Constraints = layout.Constraints{Max: image.Pt(w-2*pad-gtx.Dp(8), h)}
 		d := title(tg, role)
 		call := m.Stop()
-		o := op.Offset(image.Pt(pad+gtx.Dp(8), h-d.Size.Y-gtx.Dp(18))).Push(gtx.Ops)
+		o := op.Offset(image.Pt(startX(gtx, w, pad+gtx.Dp(8), d.Size.X), h-d.Size.Y-gtx.Dp(18))).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		o.Pop()
 	}
@@ -159,7 +159,7 @@ func (t ToolbarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	m := op.Record(gtx.Ops)
 	cg := gtx
 	cg.Constraints.Min = image.Point{}
-	d := stackFunc(cg, axis, layout.Middle, 4, false, len(t.Items), func(gtx layout.Context, i int) (layout.Dimensions, bool) {
+	d := stackFunc(cg, axis, layout.Middle, 4, isRTL(gtx), len(t.Items), func(gtx layout.Context, i int) (layout.Dimensions, bool) {
 		if t.Items[i] == nil {
 			return layout.Dimensions{}, false
 		}
@@ -258,7 +258,7 @@ func (n NavRailStyle) Layout(gtx layout.Context) layout.Dimensions {
 	w := gtx.Dp(88)
 	h := gtx.Constraints.Max.Y
 	paint.FillShape(gtx.Ops, sc.Surface, clip.Rect{Max: image.Pt(w, h)}.Op())
-	paint.FillShape(gtx.Ops, sc.Border, clip.Rect{Min: image.Pt(w-max(1, gtx.Dp(1)), 0), Max: image.Pt(w, h)}.Op())
+	paint.FillShape(gtx.Ops, sc.Border, endLine(gtx, w, h).Op())
 	y := gtx.Dp(16)
 	if n.Header != nil {
 		m := op.Record(gtx.Ops)
@@ -280,6 +280,13 @@ func (n NavRailStyle) Layout(gtx layout.Context) layout.Dimensions {
 		o.Pop()
 	}
 	return layout.Dimensions{Size: image.Pt(w, h)}
+}
+
+// endLine is a thin line along the end edge of an area of size w by h.
+func endLine(gtx layout.Context, w, h int) clip.Rect {
+	t := max(1, gtx.Dp(1))
+	x := startX(gtx, w, w-t, t)
+	return clip.Rect{Min: image.Pt(x, 0), Max: image.Pt(x+t, h)}
 }
 
 // destination draws an icon with an active pill and a label below it.
@@ -316,7 +323,7 @@ func destination(gtx layout.Context, th *Theme, c *widget.Clickable, d Destinati
 		if d.Badge != "" {
 			bx, by := cx+is/2-gtx.Dp(2), top+gtx.Dp(2)
 			if d.Badge == "•" {
-				fillCircle(gtx, image.Pt(bx+gtx.Dp(2), by+gtx.Dp(2)), gtx.Dp(4), sc.Danger.Base)
+				fillCircle(gtx, image.Pt(startX(gtx, size.X, bx+gtx.Dp(2), 0), by+gtx.Dp(2)), gtx.Dp(4), sc.Danger.Base)
 			} else {
 				m := op.Record(gtx.Ops)
 				bg := gtx
@@ -325,7 +332,7 @@ func destination(gtx layout.Context, th *Theme, c *widget.Clickable, d Destinati
 				b.Solid = true
 				bd := b.Layout(bg)
 				call := m.Stop()
-				o := op.Offset(image.Pt(bx-gtx.Dp(4), by-bd.Size.Y/2)).Push(gtx.Ops)
+				o := op.Offset(image.Pt(startX(gtx, size.X, bx-gtx.Dp(4), bd.Size.X), by-bd.Size.Y/2)).Push(gtx.Ops)
 				call.Add(gtx.Ops)
 				o.Pop()
 			}
@@ -351,6 +358,7 @@ func destination(gtx layout.Context, th *Theme, c *widget.Clickable, d Destinati
 // Carousel is the state of a horizontally scrolling row of items.
 type Carousel struct {
 	list       widget.List
+	rtl        bool
 	prev, next widget.Clickable
 }
 
@@ -376,11 +384,23 @@ func (c CarouselStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := c.th
 	st := c.State
 	st.list.Axis = layout.Horizontal
+	// In right-to-left layouts the list holds the items in reverse and
+	// starts at its far end.
+	rtl := isRTL(gtx)
+	if rtl != st.rtl {
+		st.rtl = rtl
+		st.list.Position = layout.Position{}
+	}
+	st.list.ScrollToEnd = rtl
+	forward := float32(1)
+	if rtl {
+		forward = -1
+	}
 	if st.prev.Clicked(gtx) {
-		st.list.ScrollBy(-1)
+		st.list.ScrollBy(-forward)
 	}
 	if st.next.Clicked(gtx) {
-		st.list.ScrollBy(1)
+		st.list.ScrollBy(forward)
 	}
 	w := gtx.Constraints.Max.X
 	h := gtx.Dp(c.Height)
@@ -390,6 +410,10 @@ func (c CarouselStyle) Layout(gtx layout.Context) layout.Dimensions {
 	lg.Constraints = layout.Exact(image.Pt(w, h))
 	st.list.Layout(lg, c.Count, func(gtx layout.Context, i int) layout.Dimensions {
 		iw := gtx.Dp(c.ItemWidth)
+		if rtl {
+			i = c.Count - 1 - i
+			defer op.Offset(image.Pt(gap, 0)).Push(gtx.Ops).Pop()
+		}
 		r := image.Rectangle{Max: image.Pt(iw, h)}
 		cl := rrect(r, rr).Push(gtx.Ops)
 		ig := gtx
@@ -412,12 +436,20 @@ func (c CarouselStyle) Layout(gtx layout.Context) layout.Dimensions {
 		if x < 0 {
 			x = w - d.Size.X + x
 		}
+		x = startX(gtx, w, x, d.Size.X)
 		o := op.Offset(image.Pt(x, (h-d.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		o.Pop()
 	}
-	arrow(&st.prev, GlyphChevronLeft, cmp.Or(th.Strings.Previous, EnglishStrings.Previous), gtx.Dp(10), pos.First > 0 || pos.Offset > 0)
-	arrow(&st.next, GlyphChevronRight, cmp.Or(th.Strings.Next, EnglishStrings.Next), -gtx.Dp(10), pos.First+pos.Count < c.Count || pos.OffsetLast < 0)
+	before := pos.First > 0 || pos.Offset > 0
+	after := pos.First+pos.Count < c.Count || pos.OffsetLast < 0
+	prev, next := GlyphChevronLeft, GlyphChevronRight
+	if rtl {
+		before, after = after, before
+		prev, next = next, prev
+	}
+	arrow(&st.prev, prev, cmp.Or(th.Strings.Previous, EnglishStrings.Previous), gtx.Dp(10), before)
+	arrow(&st.next, next, cmp.Or(th.Strings.Next, EnglishStrings.Next), -gtx.Dp(10), after)
 	return layout.Dimensions{Size: image.Pt(w, h)}
 }
 

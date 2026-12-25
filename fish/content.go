@@ -99,9 +99,7 @@ func (r RichTextStyle) Layout(gtx layout.Context) layout.Dimensions {
 	r.State.update(gtx)
 	key := richStyleKey{th.Scheme, th.Type[Body].Size, th.Face, th.CrispText}
 	if key == r.State.styleOf && slices.Equal(r.Spans, r.State.spans) {
-		t := richtext.Text(&r.State.text, th.Shaper, r.State.styles...)
-		t.LineHeightScale = 1.5
-		return t.Layout(gtx)
+		return r.State.layoutStyles(gtx, th.Shaper, r.State.styles, 1.5)
 	}
 	styles := r.State.styles[:0]
 	for _, s := range r.Spans {
@@ -131,9 +129,7 @@ func (r RichTextStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	r.State.styles, r.State.styleOf = styles, key
 	r.State.spans = append(r.State.spans[:0], r.Spans...)
-	t := richtext.Text(&r.State.text, th.Shaper, styles...)
-	t.LineHeightScale = 1.5
-	return t.Layout(gtx)
+	return r.State.layoutStyles(gtx, th.Shaper, styles, 1.5)
 }
 
 // Markdown holds Markdown source and its rendered form.
@@ -211,9 +207,7 @@ func (s MarkdownStyle) Layout(gtx layout.Context) layout.Dimensions {
 	// A rendered document only changes with its source, so its drawing is
 	// cached; links keep working because their input areas are replayed.
 	return m.cache.Layout(gtx, th, m.src, func(gtx layout.Context) layout.Dimensions {
-		t := richtext.Text(&m.text, th.Shaper, m.rendered...)
-		t.LineHeightScale = 1.45
-		return t.Layout(gtx)
+		return m.layoutStyles(gtx, th.Shaper, m.rendered, 1.45)
 	})
 }
 

@@ -22,8 +22,15 @@ Fixed:
 - A swipe, reorder or sheet drag that the system cancels changes nothing.
   Persistent sheets can't be dragged away, and a dragged sheet no longer
   jumps back before it closes.
-- In right-to-left layout, `Grid`, `Wrap`, `TabBar` and `NavigationBar` are
-  mirrored.
+- Menu bar panels scroll when they are taller than the window, and flip or
+  move to stay inside it.
+- Right-to-left layout mirrors every component: grids, tabs, menus, the menu
+  bar, fields, list items, tables, the calendar, steppers, sheets, toasts,
+  app bars, toolbars, carousels, chips and FABs. Only some rows and columns
+  used to be mirrored.
+- Rich text and Markdown are readable in right-to-left layout; the words
+  used to be drawn on top of each other.
+- The ring around the selected swatch of a color picker is no longer cut off.
 - `files.Dialogs.Folder` reports an empty name when it is canceled.
 - `fonts.FindCJK` finds PingFang on newer versions of macOS.
 

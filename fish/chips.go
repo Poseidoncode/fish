@@ -55,6 +55,9 @@ func (c ActionChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		if c.Icon != nil {
 			padL = gtx.Dp(8)
 		}
+		if isRTL(gtx) {
+			padL, padR = padR, padL
+		}
 		size := image.Pt(dims.Size.X+padL+padR, h)
 		rect := image.Rectangle{Max: size}
 		rr := gtx.Dp(th.Radius.Sm)
@@ -145,6 +148,9 @@ func (c InputChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		padL, padR := gtx.Dp(12), gtx.Dp(5)
 		if c.Avatar != "" {
 			padL = gtx.Dp(4)
+		}
+		if isRTL(gtx) {
+			padL, padR = padR, padL
 		}
 		size := image.Pt(dims.Size.X+padL+padR, h)
 		rect := image.Rectangle{Max: size}

@@ -19,6 +19,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
+	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"gioui.org/unit"
@@ -278,6 +279,7 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 	hueH := gtx.Dp(14)
 	s.update(gtx, sq, w)
 	gtx.Constraints.Max.X = w
+	gtx.Constraints.Min.X = min(gtx.Constraints.Min.X, w)
 	return Column(gtx, 14,
 		func(gtx layout.Context) layout.Dimensions {
 			rr := gtx.Dp(th.Radius.Md)
@@ -331,7 +333,7 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 			return layout.Dimensions{Size: size}
 		},
 		func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+			return flexRow(gtx, layout.Flex{Alignment: layout.Middle},
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					d := gtx.Dp(40)
 					rect := image.Rectangle{Max: image.Pt(d, d)}
@@ -371,10 +373,11 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 						sel := sw.R == cur.R && sw.G == cur.G && sw.B == cur.B
 						r := d/2 - int(float32(gtx.Dp(2))*(1-st.hover))
 						if sel {
-							// A ring around the current color.
-							fillCircle(gtx, ctr, d/2+gtx.Dp(3), sw)
-							fillCircle(gtx, ctr, d/2+gtx.Dp(1), sc.Surface)
-							r = d/2 - gtx.Dp(1)
+							// A ring around the current color, inside the
+							// swatch because Clickable clips its content.
+							fillCircle(gtx, ctr, d/2, sw)
+							fillCircle(gtx, ctr, d/2-gtx.Dp(2), sc.Surface)
+							r = d/2 - gtx.Dp(4)
 						}
 						fillCircle(gtx, ctr, r, sw)
 						focusRingInside(gtx, th, image.Rectangle{Max: image.Pt(d, d)}, d/2, st.focus)
@@ -446,10 +449,16 @@ func (s ColorFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 				strokeRRect(gtx, rect, rr, float32(max(1, gtx.Dp(1))), Mix(sc.BorderStrong, sc.Primary.Base, th.AnimateBool(gtx, &c.Popup, slotExtra, c.Popup.IsOpen(), th.Motion.Fast)))
 				fillRRect(gtx, rect, rr, stateOverlay(sc.Text, st.hover*0.6, st.press))
 				sw := h - gtx.Dp(14)
-				fillRRect(gtx, image.Rect(gtx.Dp(7), gtx.Dp(7), gtx.Dp(7)+sw, gtx.Dp(7)+sw), gtx.Dp(th.Radius.Sm), c.Picker.Color())
+				sx := startX(gtx, w, gtx.Dp(7), sw)
+				fillRRect(gtx, image.Rect(sx, gtx.Dp(7), sx+sw, gtx.Dp(7)+sw), gtx.Dp(th.Radius.Sm), c.Picker.Color())
 				l := Text(th, Body, strings.ToUpper(Hex(c.Picker.Color())))
-				o := opOffset(gtx, image.Pt(gtx.Dp(14)+sw, (h-gtx.Dp(21))/2))
-				l.Layout(gtx)
+				lg := gtx
+				lg.Constraints = layout.Constraints{Max: image.Pt(max(0, w-gtx.Dp(28)-sw), h)}
+				m := op.Record(gtx.Ops)
+				ld := l.Layout(lg)
+				call := m.Stop()
+				o := opOffset(gtx, image.Pt(startX(gtx, w, gtx.Dp(14)+sw, ld.Size.X), (h-gtx.Dp(21))/2))
+				call.Add(gtx.Ops)
 				o.Pop()
 				focusRingInside(gtx, th, rect, rr, st.focus)
 				return layout.Dimensions{Size: rect.Max}

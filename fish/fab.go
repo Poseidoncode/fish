@@ -107,7 +107,7 @@ func (f FABStyle) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		fillRRect(gtx, rect, rr, bg)
 		fillRRect(gtx, rect, rr, stateOverlay(fg, st.hover, st.press))
-		io := op.Offset(image.Pt(pad, (h-is)/2)).Push(gtx.Ops)
+		io := op.Offset(image.Pt(startX(gtx, w, pad, is), (h-is)/2)).Push(gtx.Ops)
 		c := f32.Pt(float32(is)/2, float32(is)/2)
 		rot := op.Affine(f32.Affine2D{}.Rotate(c, f.rotate*2*math.Pi)).Push(gtx.Ops)
 		ig := gtx
@@ -120,7 +120,7 @@ func (f FABStyle) Layout(gtx layout.Context) layout.Dimensions {
 		rot.Pop()
 		io.Pop()
 		if f.Label != "" {
-			lo := op.Offset(image.Pt(pad+is+gtx.Dp(10), (h-label.Size.Y)/2)).Push(gtx.Ops)
+			lo := op.Offset(image.Pt(startX(gtx, w, pad+is+gtx.Dp(10), label.Size.X), (h-label.Size.Y)/2)).Push(gtx.Ops)
 			labelCall.Add(gtx.Ops)
 			lo.Pop()
 		}
@@ -162,7 +162,8 @@ func (m *FabMenu) Chosen() (int, bool) {
 }
 
 // FabMenuStyle draws a FabMenu. The actions stack above the button,
-// right-aligned, so place it in a bottom-right corner.
+// right-aligned, so place it in a bottom-right corner. In right-to-left
+// layouts they are left-aligned, for the bottom-left corner.
 type FabMenuStyle struct {
 	State *FabMenu
 	Items []FabMenuItem
@@ -236,7 +237,7 @@ func (s FabMenuStyle) Layout(gtx layout.Context) layout.Dimensions {
 		y -= d.Size.Y
 		// Later items arrive a little later.
 		k := clamp01(t*1.4 - float32(i)*0.12)
-		st := op.Offset(image.Pt(dims.Size.X-d.Size.X, y+int((1-k)*float32(gtx.Dp(12))))).Push(gtx.Ops)
+		st := op.Offset(image.Pt(startX(gtx, dims.Size.X, dims.Size.X-d.Size.X, d.Size.X), y+int((1-k)*float32(gtx.Dp(12))))).Push(gtx.Ops)
 		o := paint.PushOpacity(gtx.Ops, k)
 		call.Add(gtx.Ops)
 		o.Pop()

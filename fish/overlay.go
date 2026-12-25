@@ -150,7 +150,11 @@ func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions .
 			y += gap
 		}
 		st := opOffset(gtx, image.Pt(0, y))
-		ad := layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		end := layout.E
+		if isRTL(gtx) {
+			end = layout.W
+		}
+		ad := end.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min = image.Point{}
 			return Row(gtx, layout.Middle, S2, actions...)
 		})
@@ -330,7 +334,7 @@ func (t RichTooltipStyle) Layout(gtx layout.Context, w layout.Widget) layout.Dim
 	content := rec.Stop()
 	size := cd.Size.Add(image.Pt(2*pad, 2*pad))
 	m := op.Record(gtx.Ops)
-	op.Offset(image.Pt(0, dims.Size.Y+gtx.Dp(8)-int((1-a)*float32(gtx.Dp(4))))).Add(gtx.Ops)
+	op.Offset(image.Pt(startX(gtx, dims.Size.X, 0, size.X), dims.Size.Y+gtx.Dp(8)-int((1-a)*float32(gtx.Dp(4))))).Add(gtx.Ops)
 	opacity := paint.PushOpacity(gtx.Ops, a)
 	rect := image.Rectangle{Max: size}
 	rr := gtx.Dp(th.Radius.Lg)

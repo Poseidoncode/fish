@@ -181,12 +181,15 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	area.Pop()
 
 	padL, padR := gtx.Dp(16), gtx.Dp(8)
+	if isRTL(gtx) {
+		padL, padR = padR, padL
+	}
 	cg := gtx
 	cg.Constraints = layout.Constraints{Min: image.Pt(w-padL-padR, 0), Max: image.Pt(w-padL-padR, h)}
 	m := op.Record(gtx.Ops)
-	d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+	d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Right: 10}.Layout(gtx, Glyph(GlyphSearch, 20, sc.TextSubtle))
+			return startInset(gtx, layout.Inset{Right: 10}).Layout(gtx, Glyph(GlyphSearch, 20, sc.TextSubtle))
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 			return TextFieldStyle{Editor: e, Placeholder: b.Placeholder, th: th}.editor(gtx)
@@ -195,7 +198,7 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 			if e.Len() == 0 {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return startInset(gtx, layout.Inset{Left: 6}).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return closeButton(gtx, th, &st.clear, 30)
 			})
 		}),
@@ -203,7 +206,7 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 			if b.Trailing == nil {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 6}.Layout(gtx, b.Trailing)
+			return startInset(gtx, layout.Inset{Left: 6}).Layout(gtx, b.Trailing)
 		}),
 	)
 	call := m.Stop()
@@ -245,7 +248,7 @@ func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt strin
 		}
 		fillRRect(gtx, rect, gtx.Dp(th.Radius.Sm), stateOverlay(sc.Text, st.hover, st.press))
 		is := gtx.Dp(18)
-		o := op.Offset(image.Pt(gtx.Dp(10), (h-is)/2)).Push(gtx.Ops)
+		o := op.Offset(image.Pt(startX(gtx, w, gtx.Dp(10), is), (h-is)/2)).Push(gtx.Ops)
 		drawGlyph(gtx, GlyphSearch, float32(is), sc.TextSubtle)
 		o.Pop()
 		m := op.Record(gtx.Ops)
@@ -258,7 +261,7 @@ func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt strin
 		}
 		ld := l.Layout(lg)
 		call := m.Stop()
-		lo := op.Offset(image.Pt(gtx.Dp(38), (h-ld.Size.Y)/2)).Push(gtx.Ops)
+		lo := op.Offset(image.Pt(startX(gtx, w, gtx.Dp(38), ld.Size.X), (h-ld.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		lo.Pop()
 		focusRingInside(gtx, th, rect.Inset(gtx.Dp(2)), gtx.Dp(th.Radius.Sm), st.focus)

@@ -280,14 +280,22 @@ func (s TimePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	gtx.Constraints.Min = image.Point{}
 	dims := Row(gtx, layout.Middle, 6,
-		ScrollField(th, &t.hours, hours...).Layout,
-		Text(th, Heading, ":").Layout,
-		ScrollField(th, &t.minutes, numberItems(0, 59, step, "%02d")...).Layout,
+		func(gtx layout.Context) layout.Dimensions {
+			// Hours come before minutes in every language.
+			parts := [...]layout.Widget{
+				ScrollField(th, &t.hours, hours...).Layout,
+				Text(th, Heading, ":").Layout,
+				ScrollField(th, &t.minutes, numberItems(0, 59, step, "%02d")...).Layout,
+			}
+			return stackFunc(gtx, layout.Horizontal, layout.Middle, 6, false, len(parts), func(gtx layout.Context, i int) (layout.Dimensions, bool) {
+				return parts[i](gtx), true
+			})
+		},
 		func(gtx layout.Context) layout.Dimensions {
 			if s.H24 {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 6}.Layout(gtx, ScrollField(th, &t.period, s.AM, s.PM).Layout)
+			return startInset(gtx, layout.Inset{Left: 6}).Layout(gtx, ScrollField(th, &t.period, s.AM, s.PM).Layout)
 		},
 	)
 	if s.H24 {

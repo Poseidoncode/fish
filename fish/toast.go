@@ -131,7 +131,7 @@ func (s ToastsStyle) Layout(gtx layout.Context) layout.Dimensions {
 		h := int(float32(d.Size.Y+gap) * a)
 		y -= h
 		ty := th.Animate(gtx, t, slotValue, float32(y), th.Motion.Normal)
-		x := full.X - margin - w + int((1-a)*float32(gtx.Dp(24)))
+		x := startX(gtx, full.X, full.X-margin-w+int((1-a)*float32(gtx.Dp(24))), w)
 		st := op.Offset(image.Pt(x, int(ty))).Push(gtx.Ops)
 		o := paint.PushOpacity(gtx.Ops, a)
 		call.Add(gtx.Ops)
@@ -156,12 +156,12 @@ func (s ToastsStyle) layoutToast(gtx layout.Context, t *toast) layout.Dimensions
 	m := op.Record(gtx.Ops)
 	cg := gtx
 	cg.Constraints = layout.Constraints{Min: image.Pt(w-2*pad, 0), Max: image.Pt(w-2*pad, gtx.Constraints.Max.Y)}
-	dims := layout.Flex{Alignment: layout.Start}.Layout(cg,
+	dims := flexRow(cg, layout.Flex{Alignment: layout.Start},
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			d := gtx.Dp(20)
 			fillCircle(gtx, image.Pt(d/2, d/2), d/2, tone.Soft)
 			fillCircle(gtx, image.Pt(d/2, d/2), gtx.Dp(4), tone.Base)
-			return layout.Inset{Right: 12}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return startInset(gtx, layout.Inset{Right: 12}).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return layout.Dimensions{Size: image.Pt(d, d)}
 			})
 		}),
@@ -182,7 +182,7 @@ func (s ToastsStyle) layoutToast(gtx layout.Context, t *toast) layout.Dimensions
 			if t.action == "" {
 				return layout.Dimensions{}
 			}
-			return layout.Inset{Left: 8, Top: -5}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return startInset(gtx, layout.Inset{Left: 8, Top: -5}).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				b := GhostButton(th, &t.act, t.action)
 				b.Size = Small
 				b.selected = 1
@@ -190,7 +190,7 @@ func (s ToastsStyle) layoutToast(gtx layout.Context, t *toast) layout.Dimensions
 			})
 		}),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Left: 8}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return startInset(gtx, layout.Inset{Left: 8}).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				return closeButton(gtx, th, &t.close, 22)
 			})
 		}),

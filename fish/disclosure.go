@@ -75,7 +75,7 @@ func (a AccordionStyle) Layout(gtx layout.Context) layout.Dimensions {
 		m := op.Record(gtx.Ops)
 		cg := gtx
 		cg.Constraints = layout.Constraints{Min: image.Pt(w-2*pad, 0), Max: image.Pt(w-2*pad, gtx.Constraints.Max.Y)}
-		d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+		d := flexRow(cg, layout.Flex{Alignment: layout.Middle},
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				return Column(gtx, 2, Text(th, Subheading, a.Title).Layout, func(gtx layout.Context) layout.Dimensions {
 					if a.Subtitle == "" {
@@ -105,7 +105,12 @@ func (a AccordionStyle) Layout(gtx layout.Context) layout.Dimensions {
 	cg := gtx
 	cg.Constraints.Min = image.Point{}
 	cg.Constraints.Max.Y = 1 << 20
-	body := layout.Inset{Left: 16, Right: 16, Bottom: 14}.Layout(cg, a.Content)
+	body := layout.Inset{Left: 16, Right: 16, Bottom: 14}.Layout(cg, func(gtx layout.Context) layout.Dimensions {
+		if isRTL(gtx) {
+			gtx.Constraints.Min.X = gtx.Constraints.Max.X
+		}
+		return Start(gtx, a.Content)
+	})
 	call := m.Stop()
 	h := int(float32(body.Size.Y) * EaseInOutCubic(t))
 	st := opOffset(gtx, image.Pt(0, head.Size.Y))
@@ -234,7 +239,7 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			x := gtx.Dp(6) + r.depth*gtx.Dp(s.Indent)
 			tw := gtx.Dp(22)
 			if len(n.Children) > 0 {
-				off := opOffset(gtx, image.Pt(x, (h-tw)/2))
+				off := opOffset(gtx, image.Pt(startX(gtx, w, x, tw), (h-tw)/2))
 				n.click.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					semantic.Button.Add(gtx.Ops)
 					tt := th.AnimateBool(gtx, &n.Expander, slotOpen, n.Open, th.Motion.Fast)
@@ -242,6 +247,9 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 					hv := clickState(gtx, th, &n.click)
 					fillRRect(gtx, image.Rectangle{Max: image.Pt(tw, tw)}, gtx.Dp(4), stateOverlay(sc.Text, hv.hover, hv.press))
 					return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						if isRTL(gtx) {
+							return rotated(gtx, -90*tt, Glyph(GlyphChevronLeft, 14, sc.TextMuted))
+						}
 						return rotated(gtx, 90*tt, Glyph(GlyphChevronRight, 14, sc.TextMuted))
 					})
 				})
@@ -249,7 +257,7 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			}
 			x += tw + gtx.Dp(4)
 			if n.HasIcon {
-				off := opOffset(gtx, image.Pt(x, (h-gtx.Dp(16))/2))
+				off := opOffset(gtx, image.Pt(startX(gtx, w, x, gtx.Dp(16)), (h-gtx.Dp(16))/2))
 				col := sc.TextMuted
 				if sel {
 					col = sc.Primary.OnSoft
@@ -269,7 +277,7 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			cg.Constraints = layout.Constraints{Max: image.Pt(max(0, w-x-gtx.Dp(8)), h)}
 			d := l.Layout(cg)
 			call := m.Stop()
-			off := opOffset(gtx, image.Pt(x, (h-d.Size.Y)/2))
+			off := opOffset(gtx, image.Pt(startX(gtx, w, x, d.Size.X), (h-d.Size.Y)/2))
 			call.Add(gtx.Ops)
 			off.Pop()
 			focusRingInside(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
@@ -437,7 +445,7 @@ func (s StepperStyle) Layout(gtx layout.Context) layout.Dimensions {
 						},
 					)
 				}
-				d := layout.Flex{}.Layout(gtx,
+				d := flexRow(gtx, layout.Flex{},
 					layout.Rigid(func(gtx layout.Context) layout.Dimensions { return s.dot(gtx, i, p) }),
 					layout.Rigid(Gap(12)),
 					layout.Flexed(1, right),
@@ -445,7 +453,7 @@ func (s StepperStyle) Layout(gtx layout.Context) layout.Dimensions {
 				call := m.Stop()
 				h := d.Size.Y + gtx.Dp(16)
 				if i < n-1 {
-					x := gtx.Dp(14) - gtx.Dp(1)
+					x := startX(gtx, d.Size.X, gtx.Dp(14)-gtx.Dp(1), gtx.Dp(2))
 					fill := clamp01(p - float32(i))
 					top, bot := gtx.Dp(32), h-gtx.Dp(4)
 					fillRRect(gtx, image.Rect(x, top, x+gtx.Dp(2), bot), 1, sc.Border)
@@ -460,7 +468,7 @@ func (s StepperStyle) Layout(gtx layout.Context) layout.Dimensions {
 	seg := w / n
 	h := 0
 	for i := range s.Steps {
-		off := opOffset(gtx, image.Pt(i*seg, 0))
+		off := opOffset(gtx, image.Pt(startX(gtx, w, i*seg, seg), 0))
 		dot := gtx.Dp(28)
 		dg := gtx
 		st := opOffset(gtx, image.Pt((seg-dot)/2, 0))
@@ -483,8 +491,11 @@ func (s StepperStyle) Layout(gtx layout.Context) layout.Dimensions {
 			x1 := seg + (seg-dot)/2 - gtx.Dp(8)
 			y := dot/2 - gtx.Dp(1)
 			fill := clamp01(p - float32(i))
-			fillRRect(gtx, image.Rect(x0, y, x1, y+gtx.Dp(2)), 1, sc.Border)
-			fillRRect(gtx, image.Rect(x0, y, x0+int(float32(x1-x0)*fill), y+gtx.Dp(2)), 1, sc.Primary.Base)
+			done := int(float32(x1-x0) * fill)
+			line := startX(gtx, seg, x0, x1-x0)
+			fillRRect(gtx, image.Rect(line, y, line+x1-x0, y+gtx.Dp(2)), 1, sc.Border)
+			line = startX(gtx, seg, x0, done)
+			fillRRect(gtx, image.Rect(line, y, line+done, y+gtx.Dp(2)), 1, sc.Primary.Base)
 		}
 		off.Pop()
 	}

@@ -147,9 +147,10 @@ were added so apps don't have to build them:
 - **Languages.** `Theme.Strings` holds the words components show
   (`EnglishStrings`, `ChineseStrings`), including date names and
   validation messages.
-- **Right to left.** `Theme.RTL` mirrors rows, columns, switches, trees and
-  navigation transitions. Sliders, tabs, the calendar and the menu bar stay
-  left to right.
+- **Right to left.** `Theme.RTL` mirrors every component, including tables,
+  the calendar, the menu bar, sheets, rich text and navigation transitions.
+  Sliders, progress bars, the color picker's gradients and the hours and
+  minutes of a clock stay left to right.
 - **Density and contrast.** `Theme.Density = fish.Compact` shrinks
   controls; `WithHighContrast` or `Theme.SetHighContrast` switches to a
   high-contrast scheme for low vision.
@@ -313,7 +314,7 @@ itself, so they are out of Fish's scope.
 
 Known limits: popups decide whether to flip from where the pointer was
 when they opened, so a popup opened from the keyboard keeps its default
-side; on Linux the native file dialogs need the desktop's portal service
+side (a menu bar learns its place from the first click on a title); on Linux the native file dialogs need the desktop's portal service
 (`xdg-desktop-portal`).
 
 ## License
