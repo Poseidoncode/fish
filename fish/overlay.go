@@ -1,0 +1,322 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package fish
+
+import (
+	"image"
+	"time"
+
+	"gioui.org/f32"
+	"gioui.org/io/event"
+	"gioui.org/io/key"
+	"gioui.org/io/pointer"
+	"gioui.org/layout"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/op/paint"
+	"gioui.org/unit"
+	"gioui.org/widget"
+)
+
+// Modal is the state of a dialog.
+type Modal struct {
+	// Persistent dialogs ignore clicks outside and the Escape key.
+	Persistent bool
+
+	visible bool
+	scrim   widget.Clickable
+	panel   int // event tag for the panel
+}
+
+// Show opens the dialog.
+func (m *Modal) Show() { m.visible = true }
+
+// Hide closes the dialog.
+func (m *Modal) Hide() { m.visible = false }
+
+// Visible reports whether the dialog is open.
+func (m *Modal) Visible() bool { return m.visible }
+
+func (m *Modal) update(gtx layout.Context) {
+	if !m.visible || m.Persistent {
+		return
+	}
+	if m.scrim.Clicked(gtx) {
+		m.visible = false
+	}
+	for {
+		ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
+		if !ok {
+			break
+		}
+		if e, ok := ev.(key.Event); ok && e.State == key.Press {
+			m.visible = false
+		}
+	}
+}
+
+// DialogStyle draws a centered dialog over a dimmed backdrop.
+type DialogStyle struct {
+	Modal   *Modal
+	Title   string
+	Message string
+	// Width is the preferred width; narrow windows shrink it.
+	Width unit.Dp
+	th    *Theme
+}
+
+// Dialog returns a dialog for m.
+func Dialog(th *Theme, m *Modal, title, message string) DialogStyle {
+	return DialogStyle{Modal: m, Title: title, Message: message, Width: 420, th: th}
+}
+
+// Layout draws the dialog over the whole area offered by gtx, so call it
+// last, above the rest of the window. content may be nil; actions are laid
+// out in a row at the bottom right.
+func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions ...layout.Widget) layout.Dimensions {
+	th := d.th
+	m := d.Modal
+	m.update(gtx)
+	t := th.AnimateBool(gtx, m, slotOpen, m.visible, th.Motion.Normal)
+	full := gtx.Constraints.Max
+	if t <= 0 {
+		return layout.Dimensions{}
+	}
+	sc := &th.Scheme
+	// Backdrop catches clicks outside the panel and blocks the content.
+	paint.FillShape(gtx.Ops, WithAlpha(sc.Scrim, t), clip.Rect{Max: full}.Op())
+	if m.visible {
+		gtx.Constraints = layout.Exact(full)
+		m.scrim.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			// The modal's key handler lives in the backdrop's area.
+			event.Op(gtx.Ops, m)
+			return layout.Dimensions{Size: full}
+		})
+	}
+
+	pad := gtx.Dp(S6)
+	w := min(gtx.Dp(d.Width), full.X-gtx.Dp(S8))
+	pg := gtx
+	pg.Constraints = layout.Constraints{Min: image.Pt(w-2*pad, 0), Max: image.Pt(w-2*pad, full.Y-2*pad)}
+	rec := op.Record(gtx.Ops)
+	dims := Column(pg, S4,
+		func(gtx layout.Context) layout.Dimensions {
+			if d.Title == "" {
+				return layout.Dimensions{}
+			}
+			return Text(th, Heading, d.Title).Layout(gtx)
+		},
+		func(gtx layout.Context) layout.Dimensions {
+			if d.Message == "" {
+				return layout.Dimensions{}
+			}
+			return Text(th, Body, d.Message).Muted().Layout(gtx)
+		},
+		content,
+		func(gtx layout.Context) layout.Dimensions {
+			if len(actions) == 0 {
+				return layout.Dimensions{}
+			}
+			return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min = image.Point{}
+				return Row(gtx, layout.Middle, S2, actions...)
+			})
+		},
+	)
+	call := rec.Stop()
+	size := image.Pt(w, dims.Size.Y+2*pad)
+	pos := image.Pt((full.X-size.X)/2, (full.Y-size.Y)*2/5)
+	rect := image.Rectangle{Max: size}
+	rr := gtx.Dp(th.Radius.XL)
+
+	op.Offset(pos).Add(gtx.Ops)
+	s := 0.96 + 0.04*t
+	c := f32.Pt(float32(size.X)/2, float32(size.Y)/2)
+	tr := f32.Affine2D{}.Scale(c, f32.Pt(s, s)).Offset(f32.Pt(0, (1-t)*float32(gtx.Dp(10))))
+	defer op.Affine(tr).Push(gtx.Ops).Pop()
+	defer paint.PushOpacity(gtx.Ops, t).Pop()
+	Shadow(gtx, th, rect, rr, High)
+	fillRRect(gtx, rect, rr, sc.SurfaceRaised)
+	strokeRRect(gtx, rect, rr, float32(gtx.Dp(1)), WithAlpha(sc.Border, 0.8))
+	// The panel absorbs clicks so they do not reach the backdrop.
+	area := clip.Rect(rect).Push(gtx.Ops)
+	event.Op(gtx.Ops, &m.panel)
+	pointer.CursorDefault.Add(gtx.Ops)
+	area.Pop()
+	op.Offset(image.Pt(pad, pad)).Add(gtx.Ops)
+	call.Add(gtx.Ops)
+	return layout.Dimensions{Size: full}
+}
+
+// TooltipStyle shows a short label when the pointer rests on a widget.
+type TooltipStyle struct {
+	Text  string
+	Delay time.Duration
+	th    *Theme
+	id    any
+}
+
+// Tooltip returns a tooltip. id identifies the anchor across frames,
+// typically its widget state pointer.
+func Tooltip(th *Theme, id any, txt string) TooltipStyle {
+	return TooltipStyle{Text: txt, Delay: 450 * time.Millisecond, th: th, id: id}
+}
+
+type tooltipID struct{ id any }
+
+// tooltipKey returns a stable key for the tooltip of id, without
+// allocating in every frame.
+func (th *Theme) tooltipKey(id any) *tooltipID {
+	if k, ok := th.tooltips[id]; ok {
+		return k
+	}
+	if th.tooltips == nil {
+		th.tooltips = make(map[any]*tooltipID)
+	}
+	k := &tooltipID{id}
+	th.tooltips[id] = k
+	return k
+}
+
+// Layout draws w and, after the pointer has rested on it for Delay, the
+// tooltip centered above it, on top of everything drawn later.
+func (t TooltipStyle) Layout(gtx layout.Context, w layout.Widget) layout.Dimensions {
+	th := t.th
+	dims := w(gtx)
+	key := th.tooltipKey(t.id)
+	hovered, since := th.trackHover(gtx, key, dims.Size)
+	show := false
+	if hovered {
+		if gtx.Now.Sub(since) >= t.Delay {
+			show = true
+		} else {
+			t.th.invalidate(gtx, op.InvalidateCmd{At: since.Add(t.Delay)})
+		}
+	}
+	a := th.AnimateBool(gtx, key, slotOpen, show, th.Motion.Fast)
+	if a <= 0 {
+		return dims
+	}
+	sc := &th.Scheme
+	m := op.Record(gtx.Ops)
+	padX, padY := gtx.Dp(10), gtx.Dp(6)
+	lg := gtx
+	lg.Constraints = layout.Constraints{Max: image.Pt(gtx.Dp(260), gtx.Dp(200))}
+	ld := Text(th, Caption, t.Text).layoutColor(lg, sc.OnInverse)
+	lcall := m.Stop()
+	size := ld.Size.Add(image.Pt(2*padX, 2*padY))
+	gap := gtx.Dp(8)
+	pos := image.Pt((dims.Size.X-size.X)/2, -size.Y-gap+int((1-a)*float32(gtx.Dp(4))))
+
+	m = op.Record(gtx.Ops)
+	op.Offset(pos).Add(gtx.Ops)
+	opacity := paint.PushOpacity(gtx.Ops, a)
+	rect := image.Rectangle{Max: size}
+	rr := gtx.Dp(th.Radius.Sm)
+	Shadow(gtx, th, rect, rr, Low)
+	fillRRect(gtx, rect, rr, sc.Inverse)
+	off := opOffset(gtx, image.Pt(padX, padY))
+	lcall.Add(gtx.Ops)
+	off.Pop()
+	opacity.Pop()
+	deferOps(gtx, m.Stop())
+	return dims
+}
+
+// RichTooltipStyle is a tooltip with a title, a longer message and an
+// optional action. It stays open while the pointer is over it.
+type RichTooltipStyle struct {
+	Title  string
+	Body   string
+	Action string
+	// ActionClick receives clicks on the action button.
+	ActionClick *widget.Clickable
+	Width       unit.Dp
+	Delay       time.Duration
+	th          *Theme
+	id          any
+}
+
+type richPanelID struct{ id any }
+
+// RichTooltip returns a rich tooltip anchored to the widget identified by
+// id.
+func RichTooltip(th *Theme, id any, title, body string) RichTooltipStyle {
+	return RichTooltipStyle{Title: title, Body: body, Width: 300, Delay: 450 * time.Millisecond, th: th, id: id}
+}
+
+// Layout draws w and, after the pointer has rested on it, the tooltip
+// below it.
+func (t RichTooltipStyle) Layout(gtx layout.Context, w layout.Widget) layout.Dimensions {
+	th := t.th
+	sc := &th.Scheme
+	dims := w(gtx)
+	key := th.tooltipKey(t.id)
+	pkey := th.richKeys.get(richPanelID{t.id})
+	hovered, since := th.trackHover(gtx, key, dims.Size)
+	pg := th.gestures(gtx, pkey)
+	const linger = 300 * time.Millisecond
+	open := false
+	switch {
+	case pg.hovered:
+		open = true
+	case hovered && gtx.Now.Sub(since) >= t.Delay:
+		open = true
+	case hovered:
+		t.th.invalidate(gtx, op.InvalidateCmd{At: since.Add(t.Delay)})
+	case gtx.Now.Sub(since) < linger && th.anims.m[animKey{key, slotOpen}] != nil && th.anims.m[animKey{key, slotOpen}].to == 1:
+		// Linger briefly so the pointer can travel onto the tooltip.
+		open = true
+		t.th.invalidate(gtx, op.InvalidateCmd{At: since.Add(linger)})
+	}
+	a := th.AnimateBool(gtx, key, slotOpen, open, th.Motion.Fast)
+	if a <= 0 {
+		return dims
+	}
+	pad := gtx.Dp(14)
+	width := gtx.Dp(t.Width)
+	cg := gtx
+	cg.Constraints = layout.Constraints{Min: image.Pt(width-2*pad, 0), Max: image.Pt(width-2*pad, gtx.Dp(400))}
+	rec := op.Record(gtx.Ops)
+	cd := Column(cg, S2,
+		func(gtx layout.Context) layout.Dimensions {
+			if t.Title == "" {
+				return layout.Dimensions{}
+			}
+			return Text(th, BodyStrong, t.Title).Layout(gtx)
+		},
+		Text(th, Body, t.Body).Muted().Layout,
+		func(gtx layout.Context) layout.Dimensions {
+			if t.Action == "" || t.ActionClick == nil {
+				return layout.Dimensions{}
+			}
+			gtx.Constraints.Min = image.Point{}
+			return layout.Inset{Top: 2}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				b := GhostButton(th, t.ActionClick, t.Action)
+				b.Size = Small
+				b.selected = 1
+				return b.Layout(gtx)
+			})
+		},
+	)
+	content := rec.Stop()
+	size := cd.Size.Add(image.Pt(2*pad, 2*pad))
+	m := op.Record(gtx.Ops)
+	op.Offset(image.Pt(0, dims.Size.Y+gtx.Dp(8)-int((1-a)*float32(gtx.Dp(4))))).Add(gtx.Ops)
+	opacity := paint.PushOpacity(gtx.Ops, a)
+	rect := image.Rectangle{Max: size}
+	rr := gtx.Dp(th.Radius.Lg)
+	Shadow(gtx, th, rect, rr, Mid)
+	fillRRect(gtx, rect, rr, sc.SurfaceRaised)
+	strokeRRect(gtx, rect, rr, float32(gtx.Dp(1)), sc.Border)
+	area := clip.Rect(rect).Push(gtx.Ops)
+	event.Op(gtx.Ops, pkey)
+	area.Pop()
+	o := op.Offset(image.Pt(pad, pad)).Push(gtx.Ops)
+	content.Add(gtx.Ops)
+	o.Pop()
+	th.trackHover(gtx, pkey, size)
+	opacity.Pop()
+	deferOps(gtx, m.Stop())
+	return dims
+}

@@ -1,0 +1,17 @@
+Fish
+Copyright 2026 The Fish authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Fish is built on Gio (https://gioui.org), which it uses as a library.
+Gio is copyright (c) 2019 The Gio authors and is offered under the
+Unlicense or the MIT license.
+
+The embedded Inter typeface in fish/fonts is licensed separately under the
+SIL Open Font License 1.1; see fish/fonts/OFL.txt.
+
+Fish also uses these libraries under their own licenses:
+- golang.org/x/image/font/gofont (Go Mono font): BSD-3-Clause
+- gioui.org/x: Unlicense or MIT
+- github.com/yuin/goldmark: MIT
+- golang.org/x/exp/shiny/materialdesign/icons (demo icons): Apache-2.0

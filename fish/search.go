@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package fish
+
+import (
+	"image"
+	"strings"
+
+	"gioui.org/gesture"
+	"gioui.org/io/key"
+	"gioui.org/io/pointer"
+	"gioui.org/io/semantic"
+	"gioui.org/layout"
+	"gioui.org/op"
+	"gioui.org/op/clip"
+	"gioui.org/widget"
+)
+
+// Search is the state of a search bar with a suggestion list.
+type Search struct {
+	Editor widget.Editor
+	Popup  Popup
+
+	clear     widget.Clickable
+	rows      []widget.Clickable
+	submitted string
+	has       bool
+	init      bool
+}
+
+// Submitted reports a query the user submitted, by pressing Enter or
+// picking a suggestion, since the last call.
+func (s *Search) Submitted() (string, bool) {
+	q, ok := s.submitted, s.has
+	s.has = false
+	return q, ok
+}
+
+// SearchBarStyle draws a pill-shaped search field that shows matching
+// suggestions in a list below it while focused.
+type SearchBarStyle struct {
+	State       *Search
+	Placeholder string
+	// Suggestions are filtered by the text typed so far.
+	Suggestions []string
+	// MaxResults limits the suggestion list.
+	MaxResults int
+	// Trailing is drawn at the end of the bar, for example an Avatar.
+	Trailing layout.Widget
+	th       *Theme
+}
+
+// SearchBar returns a search bar for s.
+func SearchBar(th *Theme, s *Search, placeholder string, suggestions ...string) SearchBarStyle {
+	return SearchBarStyle{State: s, Placeholder: placeholder, Suggestions: suggestions, MaxResults: 6, th: th}
+}
+
+func (b SearchBarStyle) matches() []string {
+	q := strings.ToLower(strings.TrimSpace(b.State.Editor.Text()))
+	var out []string
+	for _, s := range b.Suggestions {
+		if q == "" || strings.Contains(strings.ToLower(s), q) {
+			out = append(out, s)
+			if len(out) == b.MaxResults {
+				break
+			}
+		}
+	}
+	return out
+}
+
+// Layout draws the bar across the available width.
+func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
+	th := b.th
+	sc := &th.Scheme
+	st := b.State
+	e := &st.Editor
+	if !st.init {
+		st.init = true
+		e.SingleLine, e.Submit = true, true
+	}
+	for {
+		ev, ok := e.Update(gtx)
+		if !ok {
+			break
+		}
+		switch ev := ev.(type) {
+		case widget.SubmitEvent:
+			st.submitted, st.has = ev.Text, true
+			st.Popup.Close()
+		case widget.ChangeEvent:
+			st.Popup.Open()
+		}
+	}
+	if st.clear.Clicked(gtx) {
+		e.SetText("")
+		gtx.Execute(key.FocusCmd{Tag: e})
+	}
+	results := b.matches()
+	if len(st.rows) < len(results) {
+		st.rows = append(st.rows, make([]widget.Clickable, len(results)-len(st.rows))...)
+	}
+	for i, r := range results {
+		if st.rows[i].Clicked(gtx) {
+			e.SetText(r)
+			e.SetCaret(e.Len(), e.Len())
+			st.submitted, st.has = r, true
+			st.Popup.Close()
+		}
+	}
+	b.th.noteFocusable(e)
+	focused := gtx.Focused(e)
+	g := th.gestures(gtx, e)
+	for {
+		ev, ok := g.click.Update(gtx.Source)
+		if !ok {
+			break
+		}
+		if ev.Kind == gesture.KindPress {
+			gtx.Execute(key.FocusCmd{Tag: e})
+			st.Popup.Open()
+		}
+	}
+	f := th.AnimateBool(gtx, e, slotFocus, focused || st.Popup.IsOpen(), th.Motion.Fast)
+	hover := th.AnimateBool(gtx, e, slotHover, g.hovered, th.Motion.Fast)
+
+	w := gtx.Constraints.Max.X
+	h := gtx.Dp(48)
+	size := image.Pt(w, h)
+	rect := image.Rectangle{Max: size}
+	rr := h / 2
+	bg := Mix(sc.SurfaceSunken, sc.Surface, f)
+	if sc.Dark {
+		bg = Mix(sc.SurfaceRaised, sc.SurfaceSunken, f)
+	}
+	fillRRect(gtx, rect, rr, bg)
+	fillRRect(gtx, rect, rr, WithAlpha(sc.Text, 0.04*hover*(1-f)))
+	strokeRRect(gtx, rect, rr, float32(gtx.Dp(1)), WithAlpha(sc.Primary.Base, f))
+	area := clip.Rect(rect).Push(gtx.Ops)
+	pointer.CursorText.Add(gtx.Ops)
+	g.click.Add(gtx.Ops)
+	area.Pop()
+
+	padL, padR := gtx.Dp(16), gtx.Dp(8)
+	cg := gtx
+	cg.Constraints = layout.Constraints{Min: image.Pt(w-padL-padR, 0), Max: image.Pt(w-padL-padR, h)}
+	m := op.Record(gtx.Ops)
+	d := layout.Flex{Alignment: layout.Middle}.Layout(cg,
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Right: 10}.Layout(gtx, Glyph(GlyphSearch, 20, sc.TextSubtle))
+		}),
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			return TextFieldStyle{Editor: e, Placeholder: b.Placeholder, th: th}.editor(gtx)
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if e.Len() == 0 {
+				return layout.Dimensions{}
+			}
+			return layout.Inset{Left: 6}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return closeButton(gtx, th, &st.clear, 30)
+			})
+		}),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			if b.Trailing == nil {
+				return layout.Dimensions{}
+			}
+			return layout.Inset{Left: 6}.Layout(gtx, b.Trailing)
+		}),
+	)
+	call := m.Stop()
+	o := op.Offset(image.Pt(padL, (h-d.Size.Y)/2)).Push(gtx.Ops)
+	call.Add(gtx.Ops)
+	o.Pop()
+	th.trackHover(gtx, e, size)
+
+	if len(results) == 0 {
+		st.Popup.Close()
+	}
+	th.layoutPopup(gtx, &st.Popup, size, popupPlacement{MatchWidth: true, Gap: 6}, func(gtx layout.Context) layout.Dimensions {
+		return layout.UniformInset(6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			var rows []layout.Widget
+			for i, r := range results {
+				i, r := i, r
+				rows = append(rows, func(gtx layout.Context) layout.Dimensions {
+					gtx.Constraints.Min.X = gtx.Constraints.Max.X
+					return suggestionRow(gtx, th, &st.rows[i], r)
+				})
+			}
+			gtx.Constraints.Max.X = w - gtx.Dp(12)
+			return Column(gtx, 0, rows...)
+		})
+	})
+	return layout.Dimensions{Size: size}
+}
+
+func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt string) layout.Dimensions {
+	sc := &th.Scheme
+	return c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		semantic.Button.Add(gtx.Ops)
+		st := clickState(gtx, th, c)
+		w, h := gtx.Constraints.Min.X, gtx.Dp(40)
+		rect := image.Rectangle{Max: image.Pt(w, h)}
+		fillRRect(gtx, rect, gtx.Dp(th.Radius.Sm), stateOverlay(sc.Text, st.hover, st.press))
+		is := gtx.Dp(18)
+		o := op.Offset(image.Pt(gtx.Dp(10), (h-is)/2)).Push(gtx.Ops)
+		drawGlyph(gtx, GlyphSearch, float32(is), sc.TextSubtle)
+		o.Pop()
+		m := op.Record(gtx.Ops)
+		lg := gtx
+		lg.Constraints = layout.Constraints{Max: image.Pt(w-gtx.Dp(48), h)}
+		l := Text(th, Body, txt)
+		l.MaxLines = 1
+		ld := l.Layout(lg)
+		call := m.Stop()
+		lo := op.Offset(image.Pt(gtx.Dp(38), (h-ld.Size.Y)/2)).Push(gtx.Ops)
+		call.Add(gtx.Ops)
+		lo.Pop()
+		focusRing(gtx, th, rect.Inset(gtx.Dp(2)), gtx.Dp(th.Radius.Sm), st.focus)
+		return layout.Dimensions{Size: rect.Max}
+	})
+}
