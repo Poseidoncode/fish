@@ -19,7 +19,7 @@ jobs:
       # Use the installed Go; never download another one.
       GOTOOLCHAIN: local
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         if: matrix.go == 'stable'
         with:
@@ -64,7 +64,7 @@ jobs:
           - { goos: windows, goarch: arm64 }
           - { goos: js, goarch: wasm }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -77,7 +77,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: stable
