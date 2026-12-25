@@ -10,6 +10,14 @@ Gio 的核心非常優秀：速度快、可跨平台（Linux、macOS、Windows�
 
 ## 試用
 
+不用下載專案，直接看全部元件（需要 Go 1.25 以上）：
+
+```sh
+go run github.com/Poseidoncode/fish/cmd/gallery@latest
+```
+
+或在下載的專案裡執行：
+
 ```sh
 go run ./cmd/gallery          # 展示全部元件，可切換深淺色與主色
 go run ./cmd/gallery -dark
@@ -35,6 +43,8 @@ replace gioui.org => github.com/Poseidoncode/gio v0.10.3-fish.1
 它的套件名稱仍是 `gioui.org`，所以程式裡所有用到 Gio 的套件會一起換成這個版本，其他什麼都不用改。Go 只會讀取正在編譯的程式本身的 replace 設定，所以要不要用由你決定；刪掉這一行就回到原版。改動清單請見它的 README-FISH.md。
 
 ## 使用方式
+
+下面是放在視窗裡的內容。要一個能直接開視窗的完整程式，請從 [cmd/hello/main.go](cmd/hello/main.go) 開始。
 
 ```go
 th := fish.NewTheme() // 或 fish.NewTheme(fish.WithDark(true), fish.WithAccent(fish.Emerald))

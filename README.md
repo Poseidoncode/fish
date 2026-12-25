@@ -24,6 +24,14 @@ More screenshots are in [docs/screenshots](docs/screenshots).
 
 ## Try it
 
+See every component without cloning anything (Go 1.25 or later):
+
+```sh
+go run github.com/Poseidoncode/fish/cmd/gallery@latest
+```
+
+Or from a clone of this repository:
+
 ```sh
 go run ./cmd/gallery          # every component, with a light/dark switch and accent picker
 go run ./cmd/gallery -dark
@@ -58,6 +66,9 @@ remove the line to go back to stock Gio. See its README-FISH.md for the
 list of changes.
 
 ## Use it
+
+These are the pieces inside a window. For a complete program that opens one,
+start from [cmd/hello/main.go](cmd/hello/main.go).
 
 ```go
 th := fish.NewTheme()                       // or fish.NewTheme(fish.WithDark(true), fish.WithAccent(fish.Emerald))
