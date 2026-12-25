@@ -3,8 +3,10 @@
 package fish
 
 import (
+	"fmt"
 	"image"
 	"image/color"
+	"net/url"
 	"os/exec"
 	"runtime"
 	"slices"
@@ -138,8 +140,8 @@ type Markdown struct {
 	RichTextState
 	src      string
 	rendered []richtext.SpanStyle
-	key      color.NRGBA
-	dark     bool
+	scheme   Scheme
+	style    uint64
 	cache    Cache
 }
 
@@ -165,7 +167,9 @@ func (s MarkdownStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	m := s.State
 	m.update(gtx)
-	if m.rendered == nil || m.key != th.Scheme.Text || m.dark != th.Scheme.Dark {
+	if style := th.styleVersion(); m.rendered == nil || m.scheme != th.Scheme || m.style != style {
+		// Headings keep their proportions to the body text.
+		em := th.Type[Body].Size / 14
 		r := markdown.NewRenderer()
 		link := th.Scheme.Primary.Base
 		if th.Scheme.Dark {
@@ -175,12 +179,12 @@ func (s MarkdownStyle) Layout(gtx layout.Context) layout.Dimensions {
 			DefaultFont:      th.font(font.Normal),
 			MonospaceFont:    font.Font{Typeface: fonts.Mono},
 			DefaultSize:      th.Type[Body].Size,
-			H1Size:           26,
-			H2Size:           20,
-			H3Size:           17,
-			H4Size:           15,
-			H5Size:           14,
-			H6Size:           14,
+			H1Size:           26 * em,
+			H2Size:           20 * em,
+			H3Size:           17 * em,
+			H4Size:           15 * em,
+			H5Size:           14 * em,
+			H6Size:           14 * em,
 			DefaultColor:     th.Scheme.Text,
 			InteractiveColor: link,
 		}
@@ -201,7 +205,7 @@ func (s MarkdownStyle) Layout(gtx layout.Context) layout.Dimensions {
 				spans[i].Font.Weight = font.SemiBold // headings
 			}
 		}
-		m.rendered, m.key, m.dark = spans, th.Scheme.Text, th.Scheme.Dark
+		m.rendered, m.scheme, m.style = spans, th.Scheme, style
 	}
 	// A rendered document only changes with its source, so its drawing is
 	// cached; links keep working because their input areas are replayed.
@@ -257,8 +261,18 @@ func (h HyperlinkStyle) Layout(gtx layout.Context) layout.Dimensions {
 
 // OpenURL opens u in the system's web browser. It runs xdg-open on Linux,
 // open on macOS and the URL handler on Windows; it does nothing on other
-// platforms.
+// platforms. Only http, https, mailto and tel links are opened, because
+// links in a document may come from anywhere; others return an error.
 func OpenURL(u string) error {
+	p, err := url.Parse(u)
+	if err != nil {
+		return err
+	}
+	switch p.Scheme {
+	case "http", "https", "mailto", "tel":
+	default:
+		return fmt.Errorf("fish: will not open a link with scheme %q", p.Scheme)
+	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "linux", "freebsd", "openbsd", "netbsd":
@@ -270,7 +284,11 @@ func OpenURL(u string) error {
 	default:
 		return nil
 	}
-	return cmd.Start()
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go cmd.Wait() // release the process when it ends
+	return nil
 }
 
 // ImageStyle draws an image scaled into its box with rounded corners.

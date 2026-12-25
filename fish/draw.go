@@ -5,7 +5,9 @@ package fish
 import (
 	"image"
 	"image/color"
+	"math"
 
+	"gioui.org/f32"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
@@ -42,14 +44,32 @@ func strokeRRect(gtx layout.Context, r image.Rectangle, radius int, width float3
 		}
 		return
 	}
-	// Inset by half the width so the stroke stays inside r.
-	h := int(width / 2)
-	r = r.Inset(h)
-	radius = max(radius-h, 0)
-	paint.FillShape(gtx.Ops, c, clip.Stroke{
-		Path:  rrect(r, radius).Path(gtx.Ops),
-		Width: width,
-	}.Op())
+	paint.FillShape(gtx.Ops, c, clip.Stroke{Path: insetPath(gtx, rrect(r, radius), width/2), Width: width}.Op())
+}
+
+// insetPath returns the outline of rr moved inwards by d, so that a stroke
+// of width 2*d stays inside rr. Unlike clip.RRect it can lie between
+// pixels, which keeps lines with an odd width sharp.
+func insetPath(gtx layout.Context, rr clip.RRect, d float32) clip.PathSpec {
+	// The distance of the control points that make a cubic curve follow a
+	// quarter circle, as in clip.RRect.
+	const iq = 1 - 4*(math.Sqrt2-1)/3
+	w, n := float32(rr.Rect.Min.X)+d, float32(rr.Rect.Min.Y)+d
+	e, s := max(float32(rr.Rect.Max.X)-d, w), max(float32(rr.Rect.Max.Y)-d, n)
+	nw, ne := max(float32(rr.NW)-d, 0), max(float32(rr.NE)-d, 0)
+	se, sw := max(float32(rr.SE)-d, 0), max(float32(rr.SW)-d, 0)
+	var p clip.Path
+	p.Begin(gtx.Ops)
+	p.MoveTo(f32.Pt(w+nw, n))
+	p.LineTo(f32.Pt(e-ne, n))
+	p.CubeTo(f32.Pt(e-ne*iq, n), f32.Pt(e, n+ne*iq), f32.Pt(e, n+ne))
+	p.LineTo(f32.Pt(e, s-se))
+	p.CubeTo(f32.Pt(e, s-se*iq), f32.Pt(e-se*iq, s), f32.Pt(e-se, s))
+	p.LineTo(f32.Pt(w+sw, s))
+	p.CubeTo(f32.Pt(w+sw*iq, s), f32.Pt(w, s-sw*iq), f32.Pt(w, s-sw))
+	p.LineTo(f32.Pt(w, n+nw))
+	p.CubeTo(f32.Pt(w, n+nw*iq), f32.Pt(w+nw*iq, n), f32.Pt(w+nw, n))
+	return p.End()
 }
 
 func fillCircle(gtx layout.Context, center image.Point, radius int, c color.NRGBA) {
@@ -88,6 +108,14 @@ func deferOps(gtx layout.Context, c op.CallOp) {
 // corners holds per-corner radii in pixels.
 type corners struct{ nw, ne, se, sw int }
 
+// mirror swaps the left and right corners for right-to-left layouts.
+func (c corners) mirror(rtl bool) corners {
+	if rtl {
+		c.nw, c.ne, c.sw, c.se = c.ne, c.nw, c.se, c.sw
+	}
+	return c
+}
+
 func uniform(r int) corners { return corners{r, r, r, r} }
 
 func (c corners) rrect(r image.Rectangle) clip.RRect {
@@ -116,10 +144,7 @@ func strokeCorners(gtx layout.Context, r image.Rectangle, c corners, width float
 	if col.A == 0 || width <= 0 {
 		return
 	}
-	h := int(width / 2)
-	r = r.Inset(h)
-	c = corners{max(c.nw-h, 0), max(c.ne-h, 0), max(c.se-h, 0), max(c.sw-h, 0)}
-	paint.FillShape(gtx.Ops, col, clip.Stroke{Path: c.rrect(r).Path(gtx.Ops), Width: width}.Op())
+	paint.FillShape(gtx.Ops, col, clip.Stroke{Path: insetPath(gtx, c.rrect(r), width/2), Width: width}.Op())
 }
 
 // dashedRRect outlines r with a dashed line, as for drop zones.

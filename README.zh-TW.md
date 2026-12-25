@@ -22,7 +22,7 @@ go run ./cmd/hello            # 最小的 Fish 程式
 go get github.com/Poseidoncode/fish/fish@latest
 ```
 
-需要 Go 1.24 以上，搭配原版 `gioui.org` 即可使用。
+需要 Go 1.25 以上，搭配原版 `gioui.org` 即可使用。
 
 ### 搭配 Fish 版 Gio 更快（選用）
 
@@ -96,7 +96,7 @@ Fish 涵蓋 [Material 3](https://m3.material.io/components) 元件清單中的�
 - 鍵盤操作：滑桿、範圍滑桿、選單與選單列、月曆（方向鍵換日、PageUp／PageDown 換月）、分頁、滾輪、表格、樹狀清單、拖曳排序清單、色彩選擇器
 - 無障礙：按鈕、分頁、清單列、選單項目、樹狀節點、日期、滑桿都有讀屏用的標籤與狀態
 - 多語系：`Theme.Strings` 可切換元件自己顯示的文字（內建英文與繁體中文）
-- 由右至左：`Theme.RTL` 會鏡像列、欄、開關、樹狀清單與頁面切換方向
+- 由右至左：`Theme.RTL` 會鏡像列、欄、開關、樹狀清單與頁面切換方向；滑桿、分頁、月曆與選單列維持由左至右
 - 密度與高對比：`Theme.Density = fish.Compact` 讓元件更緊湊；`WithHighContrast` 切換為高對比配色
 - 資料綁定：`Value[T]` 可從任何 goroutine 更新，綁定的元件會跟著變
 - 效能：陰影改用預先算好的模糊貼圖並快取；外觀沒變的文字直接重用上一幀的結果；圖示每種大小與顏色只畫一次；`fish.Cache` 可快取任何靜態區塊；`fish.Boundary` 會自己判斷：內容沒變就重用上一幀，讀取的 `Value` 改變、滑鼠移入、裡面的元件有焦點或正在動畫時才即時排版，示範程式的每個區塊都用了它，區塊沒變的幀再快 1.3–1.7 倍，設定 `Theme.DebugBoundaries` 或環境變數 `FISH_DEBUG_BOUNDARIES=1` 會用綠框（重用）和橘框（即時排版）標出每個區塊；每幀記憶體配置有測試把關，`Row`、`Column`、`Wrap`、`Grid` 不再讓傳入的元件配置到 heap，另有 `RowFunc`、`ColumnFunc`、`WrapFunc`，示範程式每幀配置從約 100–120 次降到 34–64 次，剩下的來自 Gio 輸入路由裡的排序，換掉後快取中的幀完全不配置；在 1 倍螢幕上文字自動加粗一級。實測每幀 CPU 時間快 1.1–2.2 倍，每幀記憶體用量少 1.4–10.8 倍，配置次數約減半

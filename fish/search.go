@@ -108,8 +108,7 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 			st.Popup.Close()
 		}
 	}
-	b.th.noteFocusable(e)
-	focused := gtx.Focused(e)
+	focused := th.editorFocus(gtx, e)
 	g := th.gestures(gtx, e)
 	for {
 		ev, ok := g.click.Update(gtx.Source)

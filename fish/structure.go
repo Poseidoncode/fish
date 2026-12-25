@@ -3,6 +3,7 @@
 package fish
 
 import (
+	"cmp"
 	"image"
 
 	"gioui.org/io/semantic"
@@ -64,7 +65,7 @@ func (a AppBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	case AppBarLarge:
 		h = gtx.Dp(152)
 	}
-	s := th.AnimateBool(gtx, th.appBarKeys.get(appBarID{a.Title}), slotValue, a.Scrolled, th.Motion.Normal)
+	s := th.AnimateBool(gtx, th.appBarKeys.get(gtx.Now, appBarID{a.Title}), slotValue, a.Scrolled, th.Motion.Normal)
 	bg := Mix(sc.Surface, Mix(sc.Surface, sc.Primary.Base, 0.05), s)
 	paint.FillShape(gtx.Ops, bg, clip.Rect{Max: image.Pt(w, h)}.Op())
 	lh := max(1, gtx.Dp(1))
@@ -395,14 +396,14 @@ func (c CarouselStyle) Layout(gtx layout.Context) layout.Dimensions {
 	})
 	// Arrow buttons over the edges.
 	pos := st.list.Position
-	arrow := func(cl *widget.Clickable, g GlyphKind, x int, show bool) {
+	arrow := func(cl *widget.Clickable, g GlyphKind, label string, x int, show bool) {
 		if !show {
 			return
 		}
 		m := op.Record(gtx.Ops)
 		bg := gtx
 		bg.Constraints.Min = image.Point{}
-		d := c.arrow(bg, cl, g)
+		d := c.arrow(bg, cl, g, label)
 		call := m.Stop()
 		if x < 0 {
 			x = w - d.Size.X + x
@@ -411,16 +412,17 @@ func (c CarouselStyle) Layout(gtx layout.Context) layout.Dimensions {
 		call.Add(gtx.Ops)
 		o.Pop()
 	}
-	arrow(&st.prev, GlyphChevronLeft, gtx.Dp(10), pos.First > 0 || pos.Offset > 0)
-	arrow(&st.next, GlyphChevronRight, -gtx.Dp(10), pos.First+pos.Count < c.Count || pos.OffsetLast < 0)
+	arrow(&st.prev, GlyphChevronLeft, cmp.Or(th.Strings.Previous, EnglishStrings.Previous), gtx.Dp(10), pos.First > 0 || pos.Offset > 0)
+	arrow(&st.next, GlyphChevronRight, cmp.Or(th.Strings.Next, EnglishStrings.Next), -gtx.Dp(10), pos.First+pos.Count < c.Count || pos.OffsetLast < 0)
 	return layout.Dimensions{Size: image.Pt(w, h)}
 }
 
-func (c CarouselStyle) arrow(gtx layout.Context, cl *widget.Clickable, g GlyphKind) layout.Dimensions {
+func (c CarouselStyle) arrow(gtx layout.Context, cl *widget.Clickable, g GlyphKind, label string) layout.Dimensions {
 	th := c.th
 	sc := &th.Scheme
 	return cl.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		semantic.Button.Add(gtx.Ops)
+		semantic.DescriptionOp(label).Add(gtx.Ops)
 		st := clickState(gtx, th, cl)
 		s := gtx.Dp(36)
 		rect := image.Rectangle{Max: image.Pt(s, s)}

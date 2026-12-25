@@ -7,9 +7,11 @@ import (
 	"math"
 
 	"gioui.org/f32"
+	"gioui.org/gesture"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"gioui.org/unit"
 	"gioui.org/widget"
@@ -139,6 +141,7 @@ type FabMenu struct {
 	open   bool
 	main   widget.Clickable
 	items  []widget.Clickable
+	back   gesture.Click // catches clicks outside
 	chosen int
 	has    bool
 }
@@ -184,15 +187,38 @@ func (s FabMenuStyle) Layout(gtx layout.Context) layout.Dimensions {
 			m.chosen, m.has, m.open = i, true, false
 		}
 	}
+	for {
+		ev, ok := m.back.Update(gtx.Source)
+		if !ok {
+			break
+		}
+		if ev.Kind == gesture.KindPress {
+			m.open = false
+		}
+	}
+	if m.open {
+		th.overlayOpen(gtx, m, false)
+		if th.overlayEscape(gtx, m) {
+			m.open = false
+		}
+	}
+	if !m.open {
+		th.overlayClosed(gtx, m)
+	}
 	t := th.AnimateBool(gtx, m, slotOpen, m.open, th.Motion.Normal)
-	f := FAB(th, &m.main, nil, "Actions")
+	f := FAB(th, &m.main, nil, th.Strings.Actions)
 	f.Glyph = GlyphPlus
 	f.rotate = t * 0.125
 	dims := f.Layout(gtx)
-	if t <= 0 {
+	if t <= 0 && !m.open {
 		return dims
 	}
 	rec := op.Record(gtx.Ops)
+	if m.open {
+		st := clip.Rect(image.Rect(-1e6, -1e6, 1e6, 1e6)).Push(gtx.Ops)
+		m.back.Add(gtx.Ops)
+		st.Pop()
+	}
 	y := -gtx.Dp(12)
 	gap := gtx.Dp(8)
 	for i := range s.Items {
@@ -257,7 +283,7 @@ func (s SplitButtonStyle) Layout(gtx layout.Context) layout.Dimensions {
 			func(gtx layout.Context) layout.Dimensions {
 				b := Button(th, &st.Main, s.Text).WithIcon(s.Icon)
 				b.Kind = s.Kind
-				return b.layoutCorners(gtx, corners{rr, inner, inner, rr})
+				return b.layoutCorners(gtx, corners{rr, inner, inner, rr}.mirror(isRTL(gtx)))
 			},
 			func(gtx layout.Context) layout.Dimensions {
 				open := th.AnimateBool(gtx, &st.toggle, slotExtra, st.Menu.IsOpen(), th.Motion.Fast)
@@ -267,7 +293,7 @@ func (s SplitButtonStyle) Layout(gtx layout.Context) layout.Dimensions {
 				b.glyphTurn = open * 0.5
 				b.iconOnly = true
 				r := int(float32(inner) + float32(rr-inner)*1)
-				return b.layoutCorners(gtx, corners{inner, r, r, inner})
+				return b.layoutCorners(gtx, corners{inner, r, r, inner}.mirror(isRTL(gtx)))
 			},
 		)
 	})
@@ -309,7 +335,7 @@ func (g *ButtonGroup) update(gtx layout.Context, n int) {
 	}
 	for i := 0; i < n; i++ {
 		for g.clicks[i].Clicked(gtx) {
-			g.changed = true
+			g.changed = g.changed || g.Multiple || !g.Selected[i]
 			if g.Multiple {
 				g.Selected[i] = !g.Selected[i]
 				continue
@@ -363,7 +389,7 @@ func (s ButtonGroupStyle) Layout(gtx layout.Context) layout.Dimensions {
 			if i == n-1 {
 				k.ne, k.se = rr, rr
 			}
-			return b.layoutCorners(gtx, k), true
+			return b.layoutCorners(gtx, k.mirror(isRTL(gtx))), true
 		}
 	})
 }

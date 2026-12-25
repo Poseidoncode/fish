@@ -93,9 +93,6 @@ func navKeysOpt(gtx layout.Context, tag event.Tag, activate bool) []navMove {
 		default:
 			m.Activate = true
 		}
-		if isRTL(gtx) {
-			m.X = -m.X
-		}
 		out = append(out, m)
 	}
 }

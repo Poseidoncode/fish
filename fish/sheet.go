@@ -7,12 +7,10 @@ import (
 
 	"gioui.org/gesture"
 	"gioui.org/io/event"
-	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
 	"gioui.org/op/clip"
-	"gioui.org/op/paint"
 	"gioui.org/unit"
 	"gioui.org/widget"
 )
@@ -24,7 +22,7 @@ type Sheet struct {
 	Persistent bool
 
 	visible  bool
-	scrim    widget.Clickable
+	scrim    gesture.Click
 	close    widget.Clickable
 	drag     gesture.Drag
 	dragging bool
@@ -42,28 +40,11 @@ func (s *Sheet) Hide() { s.visible = false }
 // Visible reports whether the sheet is open.
 func (s *Sheet) Visible() bool { return s.visible }
 
-func (s *Sheet) update(gtx layout.Context) {
-	if !s.visible {
-		return
-	}
-	if s.close.Clicked(gtx) {
+func (s *Sheet) update(gtx layout.Context, th *Theme) {
+	if s.visible && s.close.Clicked(gtx) {
 		s.visible = false
 	}
-	if s.Persistent {
-		return
-	}
-	if s.scrim.Clicked(gtx) {
-		s.visible = false
-	}
-	for {
-		ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
-		if !ok {
-			break
-		}
-		if e, ok := ev.(key.Event); ok && e.State == key.Press {
-			s.visible = false
-		}
-	}
+	th.updateModal(gtx, s, &s.visible, s.Persistent, &s.scrim)
 }
 
 type sheetEdge uint8
@@ -109,7 +90,7 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	th := ss.th
 	sc := &th.Scheme
 	s := ss.Sheet
-	s.update(gtx)
+	s.update(gtx, th)
 	full := gtx.Constraints.Max
 	// Dragging the bottom sheet down follows the pointer.
 	if ss.edge == edgeBottom {
@@ -133,17 +114,10 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 		}
 	}
 	t := th.AnimateBool(gtx, s, slotOpen, s.visible, th.Motion.Slow)
-	if t <= 0 {
+	if t <= 0 && !s.visible {
 		return layout.Dimensions{}
 	}
-	paint.FillShape(gtx.Ops, WithAlpha(sc.Scrim, t), clip.Rect{Max: full}.Op())
-	if s.visible {
-		gtx.Constraints = layout.Exact(full)
-		s.scrim.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			event.Op(gtx.Ops, s)
-			return layout.Dimensions{Size: full}
-		})
-	}
+	th.scrim(gtx, s, t, s.visible, &s.scrim)
 
 	pad := gtx.Dp(S6)
 	var panel image.Rectangle
@@ -169,7 +143,9 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	bg := gtx
 	bg.Constraints = layout.Constraints{Min: image.Pt(inner, 0), Max: image.Pt(inner, full.Y)}
 	m := op.Record(gtx.Ops)
-	body := Column(bg, S4, ss.header, content)
+	body := th.modalContent(bg, s, func(gtx layout.Context) layout.Dimensions {
+		return Column(gtx, S4, ss.header, content)
+	})
 	call := m.Stop()
 	handle := 0
 	if ss.edge == edgeBottom {

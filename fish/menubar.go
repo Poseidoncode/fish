@@ -193,9 +193,10 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 			}
 			return from
 		}
-		fwd, back := key.NameRightArrow, key.NameLeftArrow
-		if isRTL(gtx) {
-			fwd, back = back, fwd
+		// Titles and submenus run left to right in every language.
+		first := func(l int) {
+			items = s.items(l)
+			m.hl[l] = next(-1, 1)
 		}
 		switch e.Name {
 		case key.NameDownArrow:
@@ -210,29 +211,29 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 				}
 				m.hl[l] = next(start, -1)
 			}
-		case fwd:
-			if h := m.hl[l]; h >= 0 && h < len(items) && len(items[h].Children) > 0 {
+		case key.NameRightArrow:
+			if h := m.hl[l]; h >= 0 && h < len(items) && !items[h].Disabled && len(items[h].Children) > 0 {
 				m.sub[l] = h
 				m.level(l + 1)
-				m.hl[l+1] = 0
+				first(l + 1)
 			} else {
 				m.openMenu(gtx, m.open%len(s.Menus))
-				m.hl[0] = 0
+				first(0)
 			}
-		case back:
+		case key.NameLeftArrow:
 			if l > 0 {
 				m.sub[l-1] = -1
 				m.hl[l] = -1
 			} else {
 				m.openMenu(gtx, (m.open-2+len(s.Menus))%len(s.Menus))
-				m.hl[0] = 0
+				first(0)
 			}
 		case key.NameReturn, key.NameEnter, key.NameSpace:
-			if h := m.hl[l]; h >= 0 && h < len(items) {
+			if h := m.hl[l]; h >= 0 && h < len(items) && items[h].selectable() {
 				if len(items[h].Children) > 0 {
 					m.sub[l] = h
 					m.level(l + 1)
-					m.hl[l+1] = 0
+					first(l + 1)
 				} else {
 					s.choose(items[h])
 				}

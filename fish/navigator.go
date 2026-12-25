@@ -4,6 +4,7 @@ package fish
 
 import (
 	"image"
+	"reflect"
 	"time"
 
 	"gioui.org/f32"
@@ -71,7 +72,7 @@ func (n *Navigator) Pop() bool {
 
 // Replace swaps the top page, for example when switching sections.
 func (n *Navigator) Replace(name string, arg any) {
-	if n.Current().Name == name {
+	if c := n.Current(); c.Name == name && reflect.DeepEqual(c.Arg, arg) {
 		return
 	}
 	n.begin(0)
@@ -120,7 +121,9 @@ func NavigatorView(th *Theme, n *Navigator, page func(gtx layout.Context, r Rout
 func (s NavigatorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	n := s.State
-	for {
+	// On the first page, leave the Android back button to the system, which
+	// closes the app.
+	for n.CanPop() {
 		ev, ok := gtx.Event(
 			key.Filter{Name: key.NameBack},
 			key.Filter{Name: key.NameLeftArrow, Required: key.ModAlt},
@@ -150,9 +153,9 @@ func (s NavigatorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	e := EaseInOutCubic(t)
 	w := float32(size.X)
-	dir := float32(n.dir)
+	dir, side := float32(n.dir), float32(1)
 	if isRTL(gtx) {
-		dir = -dir
+		dir, side = -dir, -1
 	}
 	layer := func(r Route, dx, opacity float32, shadow bool) {
 		st := op.Offset(image.Pt(int(dx), 0)).Push(gtx.Ops)
@@ -175,11 +178,11 @@ func (s NavigatorStyle) Layout(gtx layout.Context) layout.Dimensions {
 		layer(n.Current(), 0, e, false)
 	case SlideOver:
 		if n.dir >= 0 {
-			layer(n.prev, -0.25*w*e*dir, 1, false)
-			layer(n.Current(), w*(1-e)*max(dir, 1), 1, true)
+			layer(n.prev, -0.25*w*e*side, 1, false)
+			layer(n.Current(), w*(1-e)*side, 1, true)
 		} else {
-			layer(n.Current(), -0.25*w*(1-e), 1, false)
-			layer(n.prev, w*e, 1, true)
+			layer(n.Current(), -0.25*w*(1-e)*side, 1, false)
+			layer(n.prev, w*e*side, 1, true)
 		}
 	default:
 		d := float32(gtx.Dp(30))

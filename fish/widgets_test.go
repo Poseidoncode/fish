@@ -53,18 +53,6 @@ func (h *harness) click(p image.Point) {
 	)
 }
 
-// press clicks at p with a frame between press and release, as widgets
-// that move the keyboard focus on press defer the rest of the input.
-func (h *harness) press(p image.Point, w layout.Widget) {
-	pos := f32.Pt(float32(p.X), float32(p.Y))
-	h.router.Queue(
-		pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: pos},
-		pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: pos},
-	)
-	h.frame(w)
-	h.router.Queue(pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: pos})
-}
-
 // TestLayoutAll lays out every component in both schemes, enabled and
 // disabled, and checks that each has a size.
 func TestLayoutAll(t *testing.T) {

@@ -3,6 +3,7 @@
 package fish
 
 import (
+	"cmp"
 	"fmt"
 	"gioui.org/io/key"
 	"image"
@@ -34,6 +35,7 @@ type DatePicker struct {
 	titleOf  [7]string
 	days     [42]widget.Clickable
 	changed  bool
+	picks    int // days clicked so far
 }
 
 // Changed reports whether the selection changed since the last call.
@@ -61,6 +63,9 @@ type DateLabels struct {
 	Weekdays [7]string
 	// Month formats the title of a month.
 	Month func(time.Time) string
+	// Day formats a picked day for a date field. If nil, days look like
+	// "Jan 2, 2006".
+	Day func(time.Time) string
 }
 
 // EnglishDates and ChineseDates are built-in DateLabels.
@@ -68,10 +73,12 @@ var (
 	EnglishDates = DateLabels{
 		Weekdays: [7]string{"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"},
 		Month:    func(t time.Time) string { return t.Format("January 2006") },
+		Day:      func(t time.Time) string { return t.Format("Jan 2, 2006") },
 	}
 	ChineseDates = DateLabels{
 		Weekdays: [7]string{"日", "一", "二", "三", "四", "五", "六"},
 		Month:    func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月", t.Year(), t.Month()) },
+		Day:      func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月 %d 日", t.Year(), t.Month(), t.Day()) },
 	}
 )
 
@@ -134,6 +141,8 @@ func (s DatePickerStyle) update(gtx layout.Context, first time.Time) {
 		}
 		day := first.AddDate(0, 0, i)
 		d.changed = true
+		d.picks++
+		s.th.invalidate(gtx, op.InvalidateCmd{}) // a date field closes next
 		switch {
 		case !d.Range:
 			d.Start, d.End = day, time.Time{}
@@ -187,8 +196,8 @@ func (s DatePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 				layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Left: 8}.Layout(gtx, Text(th, Subheading, s.monthTitle()).Layout)
 				}),
-				layout.Rigid(glyphButton(th, &d.prev, GlyphChevronLeft, "Previous month")),
-				layout.Rigid(glyphButton(th, &d.next, GlyphChevronRight, "Next month")),
+				layout.Rigid(glyphButton(th, &d.prev, GlyphChevronLeft, cmp.Or(th.Strings.PreviousMonth, EnglishStrings.PreviousMonth))),
+				layout.Rigid(glyphButton(th, &d.next, GlyphChevronRight, cmp.Or(th.Strings.NextMonth, EnglishStrings.NextMonth))),
 			)
 		},
 		func(gtx layout.Context) layout.Dimensions {
@@ -309,6 +318,7 @@ type DateField struct {
 	Popup  Popup
 	field  widget.Clickable
 	seen   [2]time.Time
+	picks  int
 	init   bool
 }
 
@@ -325,9 +335,13 @@ type DateFieldStyle struct {
 
 // DateInput returns a date field for d.
 func DateInput(th *Theme, d *DateField, label string) DateFieldStyle {
+	format := th.Strings.Dates.Day
+	if format == nil {
+		format = EnglishDates.Day
+	}
 	return DateFieldStyle{
 		State: d, Label: label, Placeholder: th.Strings.PickDate,
-		Format:   func(t time.Time) string { return t.Format("Jan 2, 2006") },
+		Format:   format,
 		Calendar: Calendar(th, &d.Picker),
 		th:       th,
 	}
@@ -344,7 +358,8 @@ func (s DateFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 		st.init = true
 		st.seen = [2]time.Time{st.Picker.Start, st.Picker.End}
 	}
-	if p := &st.Picker; p.Start != st.seen[0] || p.End != st.seen[1] {
+	if p := &st.Picker; p.Start != st.seen[0] || p.End != st.seen[1] || p.picks != st.picks {
+		st.picks = p.picks
 		st.seen = [2]time.Time{p.Start, p.End}
 		if !p.Range || !p.End.IsZero() {
 			st.Popup.Close()

@@ -81,6 +81,9 @@ func (th *Theme) focusVisible(gtx layout.Context, id any, focused bool) bool {
 		if th.focus == nil {
 			th.focus = make(map[any]bool)
 		}
+		if len(th.focus) > 64 {
+			clear(th.focus) // widgets that vanished while focused
+		}
 		f = th.root.active && gtx.Now.Sub(th.root.lastPress) < 200*time.Millisecond
 		th.focus[id] = f
 	}
@@ -90,7 +93,15 @@ func (th *Theme) focusVisible(gtx layout.Context, id any, focused bool) bool {
 // keyFocus reports whether tag has focus that came from the keyboard.
 func (th *Theme) keyFocus(gtx layout.Context, tag event.Tag) bool {
 	th.noteFocusable(tag)
-	return th.focusVisible(gtx, tag, gtx.Focused(tag))
+	focused := gtx.Focused(tag)
+	return th.focusVisible(gtx, tag, th.guardFocus(gtx, tag, focused) && focused)
+}
+
+// editorFocus reports whether the text editor tag has focus.
+func (th *Theme) editorFocus(gtx layout.Context, tag event.Tag) bool {
+	th.noteFocusable(tag)
+	focused := gtx.Focused(tag)
+	return th.guardFocus(gtx, tag, focused) && focused
 }
 
 func isRTL(gtx layout.Context) bool { return gtx.Locale.Direction == system.RTL }
@@ -100,6 +111,8 @@ type Strings struct {
 	Select, PickDate, PickTime, Done, Close, Search, NoResults string
 	AM, PM                                                     string
 	Required, TooShort, InvalidEmail, Invalid                  string
+	PreviousMonth, NextMonth, Hue, SaturationBrightness        string
+	Reorder, Actions, Previous, Next                           string
 	Dates                                                      DateLabels
 }
 
@@ -110,6 +123,9 @@ var (
 		Close: "Close", Search: "Search", NoResults: "No results", AM: "AM", PM: "PM",
 		Required: "This field is required.", TooShort: "Use at least %d characters.",
 		InvalidEmail: "Enter a valid email address.", Invalid: "This value is not valid.",
+		PreviousMonth: "Previous month", NextMonth: "Next month",
+		Hue: "Hue", SaturationBrightness: "Saturation and brightness",
+		Reorder: "Reorder", Actions: "Actions", Previous: "Previous", Next: "Next",
 		Dates: EnglishDates,
 	}
 	ChineseStrings = Strings{
@@ -117,6 +133,9 @@ var (
 		Close: "關閉", Search: "搜尋", NoResults: "沒有結果", AM: "上午", PM: "下午",
 		Required: "此欄位為必填。", TooShort: "請至少輸入 %d 個字元。",
 		InvalidEmail: "請輸入有效的電子郵件地址。", Invalid: "此值無效。",
+		PreviousMonth: "上個月", NextMonth: "下個月",
+		Hue: "色相", SaturationBrightness: "飽和度與亮度",
+		Reorder: "重新排序", Actions: "動作", Previous: "上一個", Next: "下一個",
 		Dates: ChineseDates,
 	}
 )
@@ -201,6 +220,13 @@ func (v *Value[T]) Set(x T) {
 	}
 }
 
+// snapshot returns the value together with its version.
+func (v *Value[T]) snapshot() (T, uint64) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.v, v.version
+}
+
 // Version increases with every change.
 func (v *Value[T]) Version() uint64 {
 	v.mu.Lock()
@@ -230,15 +256,15 @@ type Binding[T comparable] struct {
 // whether anything changed.
 func (b *Binding[T]) Sync(field *T) bool {
 	if ver := b.Value.Version(); ver != b.version {
-		b.version = ver
-		*field = b.Value.Get()
+		*field, b.version = b.Value.snapshot()
 		b.last = *field
 		return true
 	}
 	if *field != b.last {
-		b.last = *field
 		b.Value.Set(*field)
-		b.version = b.Value.Version()
+		// A watcher may have replaced the value, for example to limit it.
+		*field, b.version = b.Value.snapshot()
+		b.last = *field
 		return true
 	}
 	return false
@@ -257,17 +283,18 @@ func (b *EditorBinding) Sync(e interface {
 	SetText(string)
 }) bool {
 	if ver := b.Value.Version(); ver != b.version {
-		b.version = ver
-		b.last = b.Value.Get()
+		b.last, b.version = b.Value.snapshot()
 		if e.Text() != b.last {
 			e.SetText(b.last)
 		}
 		return true
 	}
 	if t := e.Text(); t != b.last {
-		b.last = t
 		b.Value.Set(t)
-		b.version = b.Value.Version()
+		b.last, b.version = b.Value.snapshot()
+		if b.last != t {
+			e.SetText(b.last)
+		}
 		return true
 	}
 	return false

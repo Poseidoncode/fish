@@ -4,22 +4,47 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest Go, and the oldest one that go.mod allows.
+        go: [stable, minimum]
+    env:
+      # Use the installed Go; never download another one.
+      GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
+        if: matrix.go == 'stable'
         with:
           go-version: stable
+      - uses: actions/setup-go@v5
+        if: matrix.go == 'minimum'
+        with:
+          go-version-file: go.mod
       - name: Install Gio's system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
             libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev \
             libvulkan-dev libgl1-mesa-dri
+      - name: Check formatting
+        if: matrix.go == 'stable'
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - name: Vet
         run: go vet ./...
+      - name: Staticcheck
+        if: matrix.go == 'stable'
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: Check for known vulnerabilities
+        if: matrix.go == 'stable'
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: Test
         # Mesa's software renderer runs the screenshot tests without a display.
         env:

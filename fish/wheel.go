@@ -222,13 +222,17 @@ func (s WheelStyle) Layout(gtx layout.Context) layout.Dimensions {
 
 // TimePicker is the state of a time picker made of scroll fields.
 type TimePicker struct {
-	// Hour (0-23) and Minute (0-59) of the picked time.
+	// Hour (0-23) and Minute (0-59) of the picked time. Set them at any
+	// time to move the picker.
 	Hour, Minute int
 
 	hours, minutes, period Wheel
 	init                   bool
 	h24                    bool
 	step                   int
+	// The time set by the last Layout. A different Hour or Minute was
+	// set by the app.
+	outH, outM int
 }
 
 // TimePickerStyle draws a TimePicker.
@@ -251,7 +255,7 @@ func Clock(th *Theme, t *TimePicker) TimePickerStyle {
 func (s TimePickerStyle) sync() {
 	t := s.State
 	step := max(s.MinuteStep, 1)
-	if !t.init || t.h24 != s.H24 || t.step != step {
+	if !t.init || t.h24 != s.H24 || t.step != step || t.Hour != t.outH || t.Minute != t.outM {
 		t.init, t.h24, t.step = true, s.H24, step
 		if s.H24 {
 			t.hours.Selected = t.Hour
@@ -292,6 +296,7 @@ func (s TimePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 		t.Hour = (t.hours.Selected+1)%12 + 12*t.period.Selected
 	}
 	t.Minute = t.minutes.Selected * step
+	t.outH, t.outM = t.Hour, t.Minute
 	return dims
 }
 

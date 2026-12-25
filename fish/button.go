@@ -310,6 +310,9 @@ func iconCopy(ic *widget.Icon, size int, col color.NRGBA) *widget.Icon {
 	}
 	c := new(widget.Icon)
 	*c = *ic
+	// Rasterize now, under the lock. Later calls to Layout only read the
+	// image, so windows on different goroutines can share it.
+	c.Layout(layout.Context{Ops: new(op.Ops), Constraints: layout.Exact(image.Pt(size, size))}, col)
 	iconCache.m[k] = c
 	return c
 }

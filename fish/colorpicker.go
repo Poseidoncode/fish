@@ -3,6 +3,7 @@
 package fish
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"image/color"
@@ -38,6 +39,7 @@ type ColorPicker struct {
 	init     bool
 	svKey    int
 	hueKey   int
+	set      bool // SetColor was called
 }
 
 // Color returns the picked color.
@@ -50,6 +52,7 @@ func (c *ColorPicker) SetColor(col color.NRGBA) {
 		c.H = h
 	}
 	c.S, c.V = s, v
+	c.set = true
 	c.syncHex()
 }
 
@@ -152,7 +155,7 @@ func (s ColorPickerStyle) update(gtx layout.Context, sq image.Point, hueW int) {
 	if !c.init {
 		c.init = true
 		c.hex.SingleLine, c.hex.Submit = true, true
-		if c.S == 0 && c.V == 0 && c.H == 0 {
+		if !c.set && c.S == 0 && c.V == 0 && c.H == 0 {
 			c.H, c.S, c.V = 239, 0.7, 0.9
 		}
 		c.syncHex()
@@ -285,7 +288,7 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 			paint.LinearGradientOp{Stop1: f32.Pt(0, 0), Stop2: f32.Pt(0, float32(sq.Y)), Color1: color.NRGBA{}, Color2: RGB(0x000000)}.Add(gtx.Ops)
 			paint.PaintOp{}.Add(gtx.Ops)
 			area := clip.Rect(rect).Push(gtx.Ops)
-			semantic.DescriptionOp("Saturation and brightness").Add(gtx.Ops)
+			semantic.DescriptionOp(cmp.Or(th.Strings.SaturationBrightness, EnglishStrings.SaturationBrightness)).Add(gtx.Ops)
 			c.sv.Add(gtx.Ops)
 			{
 				pass := pointer.PassOp{}.Push(gtx.Ops)
@@ -312,8 +315,10 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 				paint.PaintOp{}.Add(gtx.Ops)
 				st.Pop()
 			}
+			cl.Pop()
+			// The touch target is taller than the bar.
 			area := clip.Rect(rect.Inset(-gtx.Dp(6))).Push(gtx.Ops)
-			semantic.DescriptionOp("Hue").Add(gtx.Ops)
+			semantic.DescriptionOp(cmp.Or(th.Strings.Hue, EnglishStrings.Hue)).Add(gtx.Ops)
 			c.hue.Add(gtx.Ops)
 			{
 				pass := pointer.PassOp{}.Push(gtx.Ops)
@@ -322,7 +327,6 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 			}
 			pointer.CursorPointer.Add(gtx.Ops)
 			area.Pop()
-			cl.Pop()
 			s.thumb(gtx, image.Pt(int(c.H/360*float32(w)), hueH/2), gtx.Dp(9), hsv(c.H, 1, 1), &c.hueKey)
 			return layout.Dimensions{Size: size}
 		},
@@ -417,7 +421,7 @@ func (s ColorFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	sc := &th.Scheme
 	c := s.State
-	if !c.Picker.init && c.Picker.H == 0 && c.Picker.S == 0 && c.Picker.V == 0 {
+	if !c.Picker.init && !c.Picker.set && c.Picker.H == 0 && c.Picker.S == 0 && c.Picker.V == 0 {
 		c.Picker.H, c.Picker.S, c.Picker.V = 239, 0.7, 0.9
 	}
 	if c.click.Clicked(gtx) {

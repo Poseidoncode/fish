@@ -6,7 +6,6 @@
 package gallery
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 
@@ -74,11 +73,9 @@ var (
 	icBell     = mustIcon(icons.SocialNotificationsNone)
 	icFavorite = mustIcon(icons.ActionFavorite)
 	icChevron  = mustIcon(icons.NavigationChevronRight)
-	icChart    = mustIcon(icons.EditorShowChart)
 	icGroup    = mustIcon(icons.SocialGroup)
 	icMoney    = mustIcon(icons.EditorAttachMoney)
 	icTrend    = mustIcon(icons.ActionTrendingUp)
-	icCode     = mustIcon(icons.ActionCode)
 	icEdit     = mustIcon(icons.EditorModeEdit)
 )
 
@@ -144,14 +141,12 @@ type App struct {
 
 	notify widget.Bool
 	sync   widget.Bool
-	acts   [4]widget.Clickable
 
 	extra extraState
 	more  moreState
 
 	// Files opens native file dialogs; nil in the screenshot tool.
 	Files Files
-	rail  fish.Tabs
 	// collect, when set, receives page sections instead of drawing them.
 	collect *[]layout.Widget
 	// staticCache keeps drawings of sections that never change.
@@ -636,13 +631,6 @@ func (a *App) section(gtx C, title, desc string, body layout.Widget) D {
 
 func label(th *fish.Theme, s string) layout.Widget {
 	return fish.Text(th, fish.Overline, s).Layout
-}
-
-func plural(n int, s string) string {
-	if n == 1 {
-		return fmt.Sprintf("%d %s", n, s)
-	}
-	return fmt.Sprintf("%d %ss", n, s)
 }
 
 // modeLabels are the appearance choices; a shared slice keeps frames from

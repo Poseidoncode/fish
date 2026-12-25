@@ -73,8 +73,7 @@ func (t TextFieldStyle) box(gtx layout.Context) layout.Dimensions {
 			gtx.Execute(key.FocusCmd{Tag: e})
 		}
 	}
-	t.th.noteFocusable(e)
-	focused := gtx.Focused(e)
+	focused := th.editorFocus(gtx, e)
 	hoverOn := g.hovered
 	hover := th.AnimateBool(gtx, e, slotHover, en && hoverOn, th.Motion.Fast)
 	focus := th.AnimateBool(gtx, e, slotFocus, en && focused, th.Motion.Fast)

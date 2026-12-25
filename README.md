@@ -39,7 +39,7 @@ On Linux, Gio needs the usual system packages; see
 go get github.com/Poseidoncode/fish/fish@latest
 ```
 
-Fish needs Go 1.24 or later and works with the stock `gioui.org` module.
+Fish needs Go 1.25 or later and works with the stock `gioui.org` module.
 
 ### Faster with Fish's Gio (optional)
 
@@ -122,8 +122,9 @@ catalog, in its own visual style, plus a few extras.
 | Snackbar | `Toasts` with `Toaster.PushAction` |
 | Tabs, Text fields, Toolbars, Tooltips | `TabBar`, `TextField`, `FloatingToolbar`/`DockedToolbar`, `Tooltip`/`RichTooltip` |
 
-Overlays (menus, pickers, sheets, dialogs) close on Escape and on a click
-outside. Popups are drawn above the rest of the frame with `op.Defer`, so
+Overlays (menus, pickers, sheets, dialogs) close on Escape, newest first,
+and on a click outside. Dialogs and sheets keep keyboard focus inside while
+they are open. Popups are drawn above the rest of the frame with `op.Defer`, so
 they need no special placement.
 
 ## Framework features
@@ -147,7 +148,8 @@ were added so apps don't have to build them:
   (`EnglishStrings`, `ChineseStrings`), including date names and
   validation messages.
 - **Right to left.** `Theme.RTL` mirrors rows, columns, switches, trees and
-  navigation transitions.
+  navigation transitions. Sliders, tabs, the calendar and the menu bar stay
+  left to right.
 - **Density and contrast.** `Theme.Density = fish.Compact` shrinks
   controls; `WithHighContrast` or `Theme.SetHighContrast` switches to a
   high-contrast scheme for low vision.

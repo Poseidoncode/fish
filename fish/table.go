@@ -48,6 +48,14 @@ func (t *Table) SelectionChanged() bool {
 	return c
 }
 
+// sortCheckRows is the largest table whose order is checked every frame.
+const sortCheckRows = 1000
+
+// Resort sorts the rows again in the next frame. Tables of up to 1000 rows
+// notice by themselves that their data changed. Call Resort after changing
+// the data of a larger table without changing its number of rows.
+func (t *Table) Resort() { t.rowCount = -1 }
+
 // TableColumn describes one column.
 type TableColumn struct {
 	Title string
@@ -92,6 +100,25 @@ func TableText(th *Theme, s string, align text.Alignment) layout.Widget {
 	}
 }
 
+// less reports whether data row a comes before b in the current order.
+func (s TableStyle) less(a, b int) bool {
+	if s.State.SortDescending {
+		a, b = b, a
+	}
+	return s.Less(a, b, s.State.SortColumn)
+}
+
+// sorted reports whether the rows are still in order.
+func (s TableStyle) sorted() bool {
+	o := s.State.order
+	for i := 1; i < len(o); i++ {
+		if s.less(o[i], o[i-1]) {
+			return false
+		}
+	}
+	return true
+}
+
 func (s TableStyle) update(gtx layout.Context) {
 	t := s.State
 	if !t.init {
@@ -117,6 +144,9 @@ func (s TableStyle) update(gtx layout.Context) {
 	if t.SortDescending {
 		desc = 1
 	}
+	if t.SortColumn >= 0 && s.Less != nil && s.Rows <= sortCheckRows && len(t.order) == s.Rows && !s.sorted() {
+		t.Resort() // the data changed
+	}
 	if len(t.order) != s.Rows || t.sortedBy != [2]int{t.SortColumn, desc} || t.rowCount != s.Rows {
 		t.rowCount = s.Rows
 		t.order = t.order[:0]
@@ -124,14 +154,7 @@ func (s TableStyle) update(gtx layout.Context) {
 			t.order = append(t.order, i)
 		}
 		if t.SortColumn >= 0 && s.Less != nil {
-			col := t.SortColumn
-			sort.SliceStable(t.order, func(i, j int) bool {
-				a, b := t.order[i], t.order[j]
-				if t.SortDescending {
-					return s.Less(b, a, col)
-				}
-				return s.Less(a, b, col)
-			})
+			sort.SliceStable(t.order, func(i, j int) bool { return s.less(t.order[i], t.order[j]) })
 		}
 		t.sortedBy = [2]int{t.SortColumn, desc}
 	}

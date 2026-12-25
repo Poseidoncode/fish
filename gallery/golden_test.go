@@ -95,8 +95,17 @@ func TestGolden(t *testing.T) {
 				t.Skipf("no golden screenshot (%v); run with -update to create it", err)
 			}
 			if diff := compare(got, want); diff > 0.004 {
-				out := filepath.Join(t.TempDir(), s.name+".png")
-				writePNG(out, got)
+				// Not t.TempDir, which is deleted when the test ends.
+				dir := filepath.Join(os.TempDir(), "fish-golden")
+				out := filepath.Join(dir, s.name+".png")
+				err := os.MkdirAll(dir, 0o755)
+				if err == nil {
+					err = writePNG(out, got)
+				}
+				if err != nil {
+					t.Errorf("%.2f%% of pixels differ from %s; saving the new rendering failed: %v", diff*100, path, err)
+					return
+				}
 				t.Errorf("%.2f%% of pixels differ from %s; new rendering saved to %s", diff*100, path, out)
 			}
 		})

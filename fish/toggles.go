@@ -215,7 +215,7 @@ func Radio(th *Theme, group *widget.Enum, key, label string) RadioStyle {
 // Layout draws the option.
 func (r RadioStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := r.th
-	id := th.radioKeys.get(radioID{r.Group, r.Key})
+	id := th.radioKeys.get(gtx.Now, radioID{r.Group, r.Key})
 	return r.Group.Layout(gtx, r.Key, func(gtx layout.Context) layout.Dimensions {
 		semantic.RadioButton.Add(gtx.Ops)
 		if r.Label != "" {
@@ -251,6 +251,7 @@ func (r RadioStyle) Layout(gtx layout.Context) layout.Dimensions {
 }
 
 func focusFor(gtx layout.Context, th *Theme, id any, on bool) float32 {
+	on = th.guardFocus(gtx, nil, on) && on
 	on = th.focusVisible(gtx, id, on)
 	return th.AnimateBool(gtx, id, slotFocus, on, th.Motion.Fast)
 }

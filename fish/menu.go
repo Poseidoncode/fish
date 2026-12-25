@@ -31,6 +31,8 @@ type MenuItem struct {
 	Checked bool
 }
 
+func (it *MenuItem) selectable() bool { return !it.Divider && !it.Disabled }
+
 // Menu is the state of a dropdown menu.
 type Menu struct {
 	Popup
@@ -40,6 +42,9 @@ type Menu struct {
 	hl      int // keyboard highlight + 1
 	wasOpen bool
 	keyTag  int
+	prev    focusMemo // had focus before the menu
+	list    layout.List
+	reveal  int // row to scroll into view + 1
 }
 
 // Chosen reports the index of the item picked since the last call.
@@ -49,7 +54,7 @@ func (m *Menu) Chosen() (int, bool) {
 	return c, ok
 }
 
-func (m *Menu) update(gtx layout.Context, items []MenuItem) {
+func (m *Menu) update(gtx layout.Context, th *Theme, items []MenuItem) {
 	n := len(items)
 	if len(m.clicks) < n {
 		m.clicks = append(m.clicks, make([]widget.Clickable, n-len(m.clicks))...)
@@ -57,9 +62,25 @@ func (m *Menu) update(gtx layout.Context, items []MenuItem) {
 	if m.IsOpen() && !m.wasOpen {
 		// Just opened: take keyboard focus so the arrows work.
 		m.hl = 0
+		m.list.Position = layout.Position{}
+		for i, it := range items {
+			if it.Checked {
+				m.reveal = i + 1
+				break
+			}
+		}
+		m.prev = th.saveFocus(gtx)
 		gtx.Execute(key.FocusCmd{Tag: &m.keyTag})
+	} else if !m.IsOpen() && m.wasOpen {
+		if gtx.Focused(&m.keyTag) {
+			th.restoreFocus(gtx, m.prev)
+		}
+		m.prev = focusMemo{}
 	}
 	m.wasOpen = m.IsOpen()
+	if m.hl > n {
+		m.hl = 0 // the items changed
+	}
 	for _, mv := range navKeys(gtx, &m.keyTag) {
 		if !m.IsOpen() || n == 0 {
 			continue
@@ -69,23 +90,24 @@ func (m *Menu) update(gtx layout.Context, items []MenuItem) {
 			m.hl = 0
 			dir = 1
 			if mv.End {
-				m.hl, dir = n+1, -1
+				dir = -1
 			}
 		}
 		if dir != 0 {
 			i := m.hl - 1
+			if i < 0 && dir < 0 {
+				i = 0 // so that Up starts at the last item
+			}
 			for k := 0; k < n; k++ {
 				i = ((i+dir)%n + n) % n
-				if i < 0 {
-					i = n - 1
-				}
-				if !items[i].Divider && !items[i].Disabled {
+				if items[i].selectable() {
+					m.hl = i + 1
+					m.reveal = m.hl
 					break
 				}
 			}
-			m.hl = i + 1
 		}
-		if mv.Activate && m.hl > 0 {
+		if mv.Activate && m.hl > 0 && m.hl <= n && items[m.hl-1].selectable() {
 			m.chosen, m.has = m.hl-1, true
 			m.Close()
 		}
@@ -120,10 +142,10 @@ func DropdownMenu(th *Theme, m *Menu, items ...MenuItem) MenuStyle {
 // Open the menu from the anchor, for example with m.Toggle() when the
 // anchor's button is clicked.
 func (s MenuStyle) Layout(gtx layout.Context, anchor layout.Widget) layout.Dimensions {
-	s.Menu.update(gtx, s.Items)
+	s.Menu.update(gtx, s.th, s.Items)
 	dims := anchor(gtx)
 	s.th.layoutPopup(gtx, &s.Menu.Popup, dims.Size, popupPlacement{
-		Above: s.Above, AlignEnd: s.AlignEnd, MatchWidth: true, Gap: 6,
+		Above: s.Above, AlignEnd: s.AlignEnd, MatchWidth: true, Scroll: true, Gap: 6,
 	}, s.list)
 	return dims
 }
@@ -132,26 +154,24 @@ func (s MenuStyle) list(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	gtx.Constraints.Min.X = max(gtx.Constraints.Min.X, gtx.Dp(s.Width))
 	w := gtx.Constraints.Min.X
-	var rows []layout.Widget
-	for i, it := range s.Items {
-		i, it := i, it
-		rows = append(rows, func(gtx layout.Context) layout.Dimensions {
-			gtx.Constraints.Min.X = w - 2*gtx.Dp(6)
-			gtx.Constraints.Max.X = gtx.Constraints.Min.X
-			if it.Divider {
-				return layout.Inset{Top: 4, Bottom: 4}.Layout(gtx, Divider(th))
-			}
-			if it.Disabled {
-				gtx = gtx.Disabled()
-			}
-			if s.Menu.hl == i+1 {
-				fillRRect(gtx, image.Rectangle{Max: image.Pt(gtx.Constraints.Min.X, gtx.Dp(36))}, gtx.Dp(th.Radius.Sm), WithAlpha(th.Scheme.Text, 0.07))
-			}
-			return menuRow(gtx, th, &s.Menu.clicks[i], it)
-		})
+	row := func(gtx layout.Context, i int) layout.Dimensions {
+		it := s.Items[i]
+		gtx.Constraints.Min.X = w - 2*gtx.Dp(6)
+		gtx.Constraints.Max.X = gtx.Constraints.Min.X
+		if it.Divider {
+			return layout.Inset{Top: 4, Bottom: 4}.Layout(gtx, Divider(th))
+		}
+		if it.Disabled {
+			gtx = gtx.Disabled()
+		}
+		if s.Menu.hl == i+1 {
+			fillRRect(gtx, image.Rectangle{Max: image.Pt(gtx.Constraints.Min.X, gtx.Dp(36))}, gtx.Dp(th.Radius.Sm), WithAlpha(th.Scheme.Text, 0.07))
+		}
+		return menuRow(gtx, th, &s.Menu.clicks[i], it)
 	}
 	d := layout.UniformInset(6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-		return Column(gtx, 0, rows...)
+		gtx.Constraints.Min.Y = 0
+		return th.menuList(gtx, &s.Menu.list, len(s.Items), &s.Menu.reveal, row)
 	})
 	area := clip.Rect{Max: d.Size}.Push(gtx.Ops)
 	pass := pointer.PassOp{}.Push(gtx.Ops)

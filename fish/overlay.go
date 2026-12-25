@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"gioui.org/f32"
+	"gioui.org/gesture"
 	"gioui.org/io/event"
-	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
@@ -24,7 +24,7 @@ type Modal struct {
 	Persistent bool
 
 	visible bool
-	scrim   widget.Clickable
+	scrim   gesture.Click
 	panel   int // event tag for the panel
 }
 
@@ -37,21 +37,42 @@ func (m *Modal) Hide() { m.visible = false }
 // Visible reports whether the dialog is open.
 func (m *Modal) Visible() bool { return m.visible }
 
-func (m *Modal) update(gtx layout.Context) {
-	if !m.visible || m.Persistent {
-		return
-	}
-	if m.scrim.Clicked(gtx) {
-		m.visible = false
-	}
+func (m *Modal) update(gtx layout.Context, th *Theme) {
+	th.updateModal(gtx, m, &m.visible, m.Persistent, &m.scrim)
+}
+
+// updateModal closes the modal overlay id on Escape and on clicks on its
+// backdrop.
+func (th *Theme) updateModal(gtx layout.Context, id event.Tag, visible *bool, persistent bool, scrim *gesture.Click) {
+	dismiss := false
 	for {
-		ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
+		ev, ok := scrim.Update(gtx.Source)
 		if !ok {
 			break
 		}
-		if e, ok := ev.(key.Event); ok && e.State == key.Press {
-			m.visible = false
+		if ev.Kind == gesture.KindClick {
+			dismiss = true
 		}
+	}
+	if *visible {
+		th.overlayOpen(gtx, id, true)
+		if !persistent && (th.overlayEscape(gtx, id) || dismiss) {
+			*visible = false
+		}
+	}
+	if !*visible {
+		th.overlayClosed(gtx, id)
+	}
+}
+
+// scrim dims the window behind the modal overlay id, blocks the pointer
+// and, while the overlay is open, puts id in the focus order.
+func (th *Theme) scrim(gtx layout.Context, id event.Tag, t float32, visible bool, click *gesture.Click) {
+	defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
+	paint.Fill(gtx.Ops, WithAlpha(th.Scheme.Scrim, t))
+	if visible {
+		click.Add(gtx.Ops)
+		event.Op(gtx.Ops, id)
 	}
 }
 
@@ -76,30 +97,22 @@ func Dialog(th *Theme, m *Modal, title, message string) DialogStyle {
 func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions ...layout.Widget) layout.Dimensions {
 	th := d.th
 	m := d.Modal
-	m.update(gtx)
+	m.update(gtx, th)
 	t := th.AnimateBool(gtx, m, slotOpen, m.visible, th.Motion.Normal)
 	full := gtx.Constraints.Max
-	if t <= 0 {
+	if t <= 0 && !m.visible {
 		return layout.Dimensions{}
 	}
 	sc := &th.Scheme
 	// Backdrop catches clicks outside the panel and blocks the content.
-	paint.FillShape(gtx.Ops, WithAlpha(sc.Scrim, t), clip.Rect{Max: full}.Op())
-	if m.visible {
-		gtx.Constraints = layout.Exact(full)
-		m.scrim.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			// The modal's key handler lives in the backdrop's area.
-			event.Op(gtx.Ops, m)
-			return layout.Dimensions{Size: full}
-		})
-	}
+	th.scrim(gtx, m, t, m.visible, &m.scrim)
 
 	pad := gtx.Dp(S6)
 	w := min(gtx.Dp(d.Width), full.X-gtx.Dp(S8))
 	pg := gtx
 	pg.Constraints = layout.Constraints{Min: image.Pt(w-2*pad, 0), Max: image.Pt(w-2*pad, full.Y-2*pad)}
 	rec := op.Record(gtx.Ops)
-	dims := Column(pg, S4,
+	parts := []layout.Widget{
 		func(gtx layout.Context) layout.Dimensions {
 			if d.Title == "" {
 				return layout.Dimensions{}
@@ -122,14 +135,17 @@ func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions .
 				return Row(gtx, layout.Middle, S2, actions...)
 			})
 		},
-	)
+	}
+	dims := th.modalContent(pg, m, func(gtx layout.Context) layout.Dimensions {
+		return Column(gtx, S4, parts...)
+	})
 	call := rec.Stop()
 	size := image.Pt(w, dims.Size.Y+2*pad)
 	pos := image.Pt((full.X-size.X)/2, (full.Y-size.Y)*2/5)
 	rect := image.Rectangle{Max: size}
 	rr := gtx.Dp(th.Radius.XL)
 
-	op.Offset(pos).Add(gtx.Ops)
+	defer op.Offset(pos).Push(gtx.Ops).Pop()
 	s := 0.96 + 0.04*t
 	c := f32.Pt(float32(size.X)/2, float32(size.Y)/2)
 	tr := f32.Affine2D{}.Scale(c, f32.Pt(s, s)).Offset(f32.Pt(0, (1-t)*float32(gtx.Dp(10))))
@@ -164,26 +180,12 @@ func Tooltip(th *Theme, id any, txt string) TooltipStyle {
 
 type tooltipID struct{ id any }
 
-// tooltipKey returns a stable key for the tooltip of id, without
-// allocating in every frame.
-func (th *Theme) tooltipKey(id any) *tooltipID {
-	if k, ok := th.tooltips[id]; ok {
-		return k
-	}
-	if th.tooltips == nil {
-		th.tooltips = make(map[any]*tooltipID)
-	}
-	k := &tooltipID{id}
-	th.tooltips[id] = k
-	return k
-}
-
 // Layout draws w and, after the pointer has rested on it for Delay, the
 // tooltip centered above it, on top of everything drawn later.
 func (t TooltipStyle) Layout(gtx layout.Context, w layout.Widget) layout.Dimensions {
 	th := t.th
 	dims := w(gtx)
-	key := th.tooltipKey(t.id)
+	key := th.tooltips.get(gtx.Now, tooltipID{t.id})
 	hovered, since := th.trackHover(gtx, key, dims.Size)
 	show := false
 	if hovered {
@@ -251,8 +253,8 @@ func (t RichTooltipStyle) Layout(gtx layout.Context, w layout.Widget) layout.Dim
 	th := t.th
 	sc := &th.Scheme
 	dims := w(gtx)
-	key := th.tooltipKey(t.id)
-	pkey := th.richKeys.get(richPanelID{t.id})
+	key := th.tooltips.get(gtx.Now, tooltipID{t.id})
+	pkey := th.richKeys.get(gtx.Now, richPanelID{t.id})
 	hovered, since := th.trackHover(gtx, key, dims.Size)
 	pg := th.gestures(gtx, pkey)
 	const linger = 300 * time.Millisecond

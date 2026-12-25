@@ -113,12 +113,13 @@ type Theme struct {
 	NoTextCache bool
 
 	fallback    []font.FontFace
-	focus       map[any]bool
-	labels      labelCache // focused tags: whether focus came from a pointer
+	focus       map[any]bool // focused tags: whether focus came from a pointer
+	labels      labelCache
 	anims       animStore
 	root        rootState
+	overlays    overlays
 	boundary    *boundaryRec
-	tooltips    map[any]*tooltipID
+	tooltips    interned[tooltipID]
 	radioKeys   interned[radioID]
 	appBarKeys  interned[appBarID]
 	richKeys    interned[richPanelID]
@@ -144,9 +145,10 @@ type themeStyle struct {
 	finger unit.Dp
 	hc     bool
 	crisp  bool
-	str    [13]string
+	str    [21]string
 	days   [7]string
 	month  uintptr
+	day    uintptr
 }
 
 // styleVersion returns a number that identifies the fields in themeStyle.
@@ -155,12 +157,17 @@ func (th *Theme) styleVersion() uint64 {
 	cur := themeStyle{
 		face: th.Face, typ: th.Type, radius: th.Radius, finger: th.FingerSize,
 		hc: th.HighContrast, crisp: th.CrispText,
-		str: [13]string{s.Select, s.PickDate, s.PickTime, s.Done, s.Close, s.Search, s.NoResults,
-			s.AM, s.PM, s.Required, s.TooShort, s.InvalidEmail, s.Invalid},
+		str: [21]string{s.Select, s.PickDate, s.PickTime, s.Done, s.Close, s.Search, s.NoResults,
+			s.AM, s.PM, s.Required, s.TooShort, s.InvalidEmail, s.Invalid,
+			s.PreviousMonth, s.NextMonth, s.Hue, s.SaturationBrightness,
+			s.Reorder, s.Actions, s.Previous, s.Next},
 		days: s.Dates.Weekdays,
 	}
 	if s.Dates.Month != nil {
 		cur.month = reflect.ValueOf(s.Dates.Month).Pointer()
+	}
+	if s.Dates.Day != nil {
+		cur.day = reflect.ValueOf(s.Dates.Day).Pointer()
 	}
 	// Each look gets a lasting number, so that Theme.Override can switch
 	// looks every frame without making caches lay their content out again.
@@ -208,7 +215,7 @@ func newShaper(fallback []font.FontFace) *text.Shaper {
 // goroutine that lays out the window, between frames. Do not use it on a
 // theme made WithShaper.
 func (th *Theme) AddFallbackFonts(faces ...font.FontFace) {
-	th.fallback = append(faces, th.fallback...)
+	th.fallback = append(append([]font.FontFace{}, faces...), th.fallback...)
 	th.Shaper = newShaper(th.fallback)
 }
 

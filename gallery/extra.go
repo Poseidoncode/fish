@@ -68,7 +68,6 @@ type extraState struct {
 	wheelA    fish.Wheel
 	wheelB    fish.Wheel
 	wheelC    fish.Wheel
-	lastPick  string
 	clockInl  fish.TimePicker
 	h24       widget.Bool
 	chineseDt widget.Bool
@@ -92,7 +91,6 @@ type extraState struct {
 	sheetAgree widget.Bool
 
 	undoBtn  widget.Clickable
-	richBtn  widget.Clickable
 	richInfo widget.Clickable
 	richAct  widget.Clickable
 }
@@ -216,8 +214,17 @@ func (a *App) updateExtra(gtx C) {
 	if e.undoBtn.Clicked(gtx) {
 		a.toaster.PushAction(fish.Neutral, "Conversation archived", "", "Undo", "undo-archive")
 	}
-	if k, ok := a.toaster.Action(); ok && k == "undo-archive" {
-		a.toaster.Push(fish.Positive, "Restored", "The conversation is back in your inbox.")
+	for {
+		k, ok := a.toaster.Action()
+		if !ok {
+			break
+		}
+		var i int
+		if k == "undo-archive" {
+			a.toaster.Push(fish.Positive, "Restored", "The conversation is back in your inbox.")
+		} else if _, err := fmt.Sscanf(k, "swipe-%d", &i); err == nil && i >= 0 && i < len(a.more.swipes) {
+			a.more.swipes[i].Reset()
+		}
 	}
 	if e.richAct.Clicked(gtx) {
 		a.toaster.Push(fish.Info, "Learn more", "Docs would open here.")

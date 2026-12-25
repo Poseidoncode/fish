@@ -3,6 +3,7 @@
 package fish
 
 import (
+	"cmp"
 	"image"
 
 	"gioui.org/f32"
@@ -265,7 +266,7 @@ func (s ReorderListStyle) drawItem(gtx layout.Context, i int, call op.CallOp, y,
 	if lifted {
 		pointer.CursorGrabbing.Add(gtx.Ops)
 	}
-	semantic.DescriptionOp("Reorder").Add(gtx.Ops)
+	semantic.DescriptionOp(cmp.Or(th.Strings.Reorder, EnglishStrings.Reorder)).Add(gtx.Ops)
 	area.Pop()
 	gs := gtx.Dp(18)
 	o := opOffset(gtx, image.Pt((handleW-gs)/2+gtx.Dp(2), (h-gs)/2))

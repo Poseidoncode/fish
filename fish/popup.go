@@ -8,7 +8,6 @@ import (
 	"gioui.org/f32"
 	"gioui.org/gesture"
 	"gioui.org/io/event"
-	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
@@ -41,7 +40,7 @@ func (p *Popup) Toggle() { p.open = !p.open }
 // IsOpen reports whether the popup is shown.
 func (p *Popup) IsOpen() bool { return p.open }
 
-func (p *Popup) update(gtx layout.Context) {
+func (p *Popup) update(gtx layout.Context, th *Theme) {
 	for {
 		ev, ok := p.outside.Update(gtx.Source)
 		if !ok {
@@ -51,17 +50,14 @@ func (p *Popup) update(gtx layout.Context) {
 			p.open = false
 		}
 	}
-	if !p.open {
-		return
-	}
-	for {
-		ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
-		if !ok {
-			break
-		}
-		if e, ok := ev.(key.Event); ok && e.State == key.Press {
+	if p.open {
+		th.overlayOpen(gtx, p, false)
+		if th.overlayEscape(gtx, p) {
 			p.open = false
 		}
+	}
+	if !p.open {
+		th.overlayClosed(gtx, p)
 	}
 }
 
@@ -73,20 +69,64 @@ type popupPlacement struct {
 	AlignEnd bool
 	// MatchWidth makes the popup at least as wide as the anchor.
 	MatchWidth bool
-	Gap        unit.Dp
+	// Scroll says that the content scrolls when it is too tall, so the
+	// popup can shrink to the space next to the anchor.
+	Scroll bool
+	Gap    unit.Dp
+}
+
+// popupHeight returns the height a scrolling popup may take.
+func (th *Theme) popupHeight(gtx layout.Context, p *Popup, anchor, gap int) int {
+	h := gtx.Dp(720)
+	r := &th.root
+	if !r.active || r.size.Y <= 0 {
+		return h
+	}
+	free := r.size.Y - 2*gap
+	if (p.at != f32.Point{}) {
+		y := int(p.at.Y)
+		free = max(r.size.Y-y, y) - anchor - 2*gap
+	}
+	return min(h, max(free, gtx.Dp(160)))
+}
+
+// menuList lays out n rows in a column that scrolls when it is taller
+// than the space offered by gtx. If reveal is not nil and positive, the
+// row *reveal-1 is scrolled into view.
+func (th *Theme) menuList(gtx layout.Context, l *layout.List, n int, reveal *int, row layout.ListElement) layout.Dimensions {
+	l.Axis = layout.Vertical
+	d := l.Layout(gtx, n, row)
+	i := *reveal - 1
+	*reveal = 0
+	p := &l.Position
+	if i < 0 || i >= n || p.Count == 0 {
+		return d
+	}
+	last := p.First + p.Count - 1
+	switch {
+	case i < p.First || i == p.First && p.Offset > 0:
+		p.First, p.Offset = i, 0
+	case i > last || i == last && p.OffsetLast < 0:
+		p.Offset += -p.OffsetLast + (i-last)*(p.Length/n)
+	default:
+		return d
+	}
+	p.BeforeEnd = true
+	th.invalidate(gtx, op.InvalidateCmd{})
+	return d
 }
 
 // layoutPopup draws content in a raised panel next to an anchor of size
 // anchor, above everything else in the frame. It must be called at the
 // anchor's origin.
 func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, place popupPlacement, content layout.Widget) {
-	p.update(gtx)
+	p.update(gtx, th)
 	if p.open && !p.wasOpen {
 		p.at = th.root.pointer
 	}
 	p.wasOpen = p.open
 	t := th.AnimateBool(gtx, p, slotOpen, p.open, th.Motion.Fast)
-	if t <= 0 {
+	if t <= 0 && !p.open {
 		return
 	}
 	sc := &th.Scheme
@@ -100,6 +140,10 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	}
 	cg := gtx
 	cg.Constraints = layout.Constraints{Max: image.Pt(gtx.Dp(560), gtx.Dp(720))}
+	gap := gtx.Dp(place.Gap)
+	if place.Scroll {
+		cg.Constraints.Max.Y = th.popupHeight(gtx, p, anchor.Y, gap)
+	}
 	if place.MatchWidth {
 		cg.Constraints.Min.X = anchor.X
 	}
@@ -107,7 +151,6 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	dims := content(cg)
 	call := rec.Stop()
 	size := dims.Size
-	gap := gtx.Dp(place.Gap)
 	if r := th.root; r.active && r.size.X > 0 && (p.at != f32.Point{}) {
 		// The pointer was inside the anchor when the popup opened, so the
 		// anchor lies within one anchor size of it. Flip to the other

@@ -7,12 +7,16 @@ import (
 	"image"
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
+	"gioui.org/io/event"
 	"gioui.org/io/key"
+	"gioui.org/io/pointer"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 	"gioui.org/widget"
 )
 
@@ -160,10 +164,14 @@ type Autocomplete struct {
 	// Highlight is the suggestion picked by the arrow keys, or -1.
 	Highlight int
 
-	rows   []widget.Clickable
-	chosen string
-	has    bool
-	init   bool
+	rows    []widget.Clickable
+	chosen  string
+	has     bool
+	init    bool
+	focused bool
+	press   int // tag for presses on the field
+	list    layout.List
+	reveal  int // row to scroll into view + 1
 }
 
 // Chosen reports a suggestion the user accepted since the last call.
@@ -253,8 +261,9 @@ func (s AutocompleteStyle) Layout(gtx layout.Context) layout.Dimensions {
 		if ke.Name == key.NameDownArrow {
 			a.Highlight = (a.Highlight + 1) % len(results)
 		} else {
-			a.Highlight = (a.Highlight - 1 + len(results)) % len(results)
+			a.Highlight = (max(a.Highlight, 0) - 1 + len(results)) % len(results)
 		}
+		a.reveal = a.Highlight + 1
 	}
 	for {
 		ev, ok := e.Update(gtx)
@@ -272,9 +281,26 @@ func (s AutocompleteStyle) Layout(gtx layout.Context) layout.Dimensions {
 		case widget.ChangeEvent:
 			a.Popup.Open()
 			a.Highlight = -1
+			a.list.Position = layout.Position{}
 		}
 	}
 	results = s.matches()
+	// Combo boxes open when they get focus or are pressed. They stay
+	// closed after Escape or a click outside.
+	open := gtx.Focused(e) && !a.focused
+	a.focused = gtx.Focused(e)
+	for {
+		ev, ok := gtx.Event(pointer.Filter{Target: &a.press, Kinds: pointer.Press})
+		if !ok {
+			break
+		}
+		if pe, ok := ev.(pointer.Event); ok && pe.Kind == pointer.Press {
+			open = true
+		}
+	}
+	if open && s.ShowAll && e.Len() == 0 && len(results) > 0 {
+		a.Popup.Open()
+	}
 	if len(a.rows) < len(results) {
 		a.rows = append(a.rows, make([]widget.Clickable, len(results)-len(a.rows))...)
 	}
@@ -300,31 +326,54 @@ func (s AutocompleteStyle) Layout(gtx layout.Context) layout.Dimensions {
 			return Text(th, LabelText, s.Label).Muted().Layout(gtx)
 		},
 		func(gtx layout.Context) layout.Dimensions {
-			if gtx.Focused(e) && s.ShowAll && len(results) > 0 && e.Len() == 0 && !a.Popup.IsOpen() {
-				// Combo boxes open on focus.
-				a.Popup.Open()
-			}
 			d := tf.box(gtx)
+			if s.ShowAll {
+				area := clip.Rect{Max: d.Size}.Push(gtx.Ops)
+				pass := pointer.PassOp{}.Push(gtx.Ops)
+				event.Op(gtx.Ops, &a.press)
+				pass.Pop()
+				area.Pop()
+			}
 			if len(results) == 0 {
 				a.Popup.Close()
 				return d
 			}
-			th.layoutPopup(gtx, &a.Popup, d.Size, popupPlacement{MatchWidth: true, Gap: 4}, func(gtx layout.Context) layout.Dimensions {
+			th.layoutPopup(gtx, &a.Popup, d.Size, popupPlacement{MatchWidth: true, Scroll: true, Gap: 4}, func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min.X = max(0, gtx.Constraints.Min.X-gtx.Dp(8))
 				return layout.UniformInset(4).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					var rows []layout.Widget
-					for i, r := range results {
-						i, r := i, r
-						rows = append(rows, func(gtx layout.Context) layout.Dimensions {
-							return s.row(gtx, &a.rows[i], r, i == a.Highlight)
-						})
-					}
-					return Column(gtx, 0, rows...)
+					w := gtx.Constraints.Min.X
+					gtx.Constraints.Min.Y = 0
+					return th.menuList(gtx, &a.list, len(results), &a.reveal, func(gtx layout.Context, i int) layout.Dimensions {
+						gtx.Constraints.Min.X = w
+						return s.row(gtx, &a.rows[i], results[i], i == a.Highlight)
+					})
 				})
 			})
 			return d
 		},
 	)
+}
+
+// foldIndex returns the start and end of the first q in s, ignoring case,
+// or -1. Changing the case of a letter can change its length in bytes, so
+// positions in a lower-case copy of s do not fit s itself.
+func foldIndex(s, q string) (start, end int) {
+	for i := range s {
+		rest := s[i:]
+		match := true
+		for _, want := range q {
+			r, n := utf8.DecodeRuneInString(rest)
+			if n == 0 || unicode.ToLower(r) != unicode.ToLower(want) {
+				match = false
+				break
+			}
+			rest = rest[n:]
+		}
+		if match {
+			return i, len(s) - len(rest)
+		}
+	}
+	return -1, -1
 }
 
 func (s AutocompleteStyle) row(gtx layout.Context, c *widget.Clickable, txt string, hl bool) layout.Dimensions {
@@ -355,17 +404,17 @@ func (s AutocompleteStyle) row(gtx layout.Context, c *widget.Clickable, txt stri
 		cg := gtx
 		cg.Constraints = layout.Constraints{Max: image.Pt(w-gtx.Dp(24), h)}
 		var d layout.Dimensions
-		if i := strings.Index(strings.ToLower(txt), strings.ToLower(q)); q != "" && i >= 0 {
+		if i, j := foldIndex(txt, q); q != "" && i >= 0 {
 			// Bold the typed part.
 			d = layout.Flex{}.Layout(cg,
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions { l.Text = txt[:i]; return l.Layout(gtx) }),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					b := l
-					b.Text = txt[i : i+len(q)]
+					b.Text = txt[i:j]
 					b.Weight += 200
 					return b.Layout(gtx)
 				}),
-				layout.Rigid(func(gtx layout.Context) layout.Dimensions { l.Text = txt[i+len(q):]; return l.Layout(gtx) }),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { l.Text = txt[j:]; return l.Layout(gtx) }),
 			)
 		} else {
 			d = l.Layout(cg)

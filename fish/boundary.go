@@ -89,6 +89,8 @@ type boundaryInput struct {
 	clicks []*widget.Clickable
 	bools  []*widget.Bool
 	enums  []*widget.Enum
+	// nested boundaries, whose drawings are part of this one's.
+	nested []*Boundary
 }
 
 func (in *boundaryInput) reset() {
@@ -96,6 +98,7 @@ func (in *boundaryInput) reset() {
 	in.clicks = in.clicks[:0]
 	in.bools = in.bools[:0]
 	in.enums = in.enums[:0]
+	in.nested = in.nested[:0]
 }
 
 func (in *boundaryInput) copy(from *boundaryInput) {
@@ -103,6 +106,15 @@ func (in *boundaryInput) copy(from *boundaryInput) {
 	in.clicks = append(in.clicks[:0], from.clicks...)
 	in.bools = append(in.bools[:0], from.bools...)
 	in.enums = append(in.enums[:0], from.enums...)
+	in.nested = append(in.nested[:0], from.nested...)
+}
+
+func (in *boundaryInput) add(from *boundaryInput) {
+	in.hovers = append(in.hovers, from.hovers...)
+	in.clicks = append(in.clicks, from.clicks...)
+	in.bools = append(in.bools, from.bools...)
+	in.enums = append(in.enums, from.enums...)
+	in.nested = append(in.nested, from.nested...)
 }
 
 // poll asks for the pointer events of the widgets, as they would if they
@@ -150,6 +162,12 @@ func (in *boundaryInput) poll(gtx layout.Context, th *Theme) bool {
 		}
 		if k, h := e.Hovered(); h != was || k != wk {
 			changed = true
+		}
+	}
+	if changed {
+		// The events are used up, so nested boundaries would not notice.
+		for _, n := range in.nested {
+			n.Invalidate()
 		}
 	}
 	return changed
@@ -338,6 +356,8 @@ func (b *Boundary) report(parent *boundaryRec, animating bool) {
 	parent.deps = append(parent.deps, b.deps...)
 	parent.tags = append(parent.tags, b.tags...)
 	parent.tags = append(parent.tags, b.manual...)
+	parent.input.add(&b.input)
+	parent.input.nested = append(parent.input.nested, b)
 	parent.animating = parent.animating || animating
 }
 

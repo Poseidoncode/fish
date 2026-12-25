@@ -32,9 +32,10 @@ func (t *Tabs) update(gtx layout.Context, n int) {
 		t.clicks = append(t.clicks, make([]widget.Clickable, n-len(t.clicks))...)
 	}
 	for i := 0; i < n; i++ {
-		// Left and Right move between tabs while one has focus.
+		// The arrow keys move between tabs while one has focus, in rows
+		// as well as in columns.
 		for _, m := range arrowKeys(gtx, &t.clicks[i]) {
-			j := i + m.X
+			j := i + m.X + m.Y
 			if m.Home {
 				j = 0
 			} else if m.End {

@@ -31,6 +31,7 @@ type toast struct {
 	duration time.Duration
 	born     time.Time
 	closing  bool
+	shown    bool
 	close    widget.Clickable
 	action   string
 	key      string
@@ -111,6 +112,11 @@ func (s ToastsStyle) Layout(gtx layout.Context) layout.Dimensions {
 			} else {
 				s.th.invalidate(gtx, op.InvalidateCmd{At: end})
 			}
+		}
+		if !t.shown {
+			// Start hidden, so that the toast slides in.
+			t.shown = true
+			th.AnimateBool(gtx, t, slotOpen, false, th.Motion.Normal)
 		}
 		a := th.AnimateBool(gtx, t, slotOpen, !t.closing, th.Motion.Normal)
 		if t.closing && a <= 0 {

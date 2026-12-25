@@ -253,8 +253,9 @@ func TestToastAction(t *testing.T) {
 	var q Toaster
 	q.PushAction(Neutral, "Archived", "", "Undo", "undo")
 	w := Toasts(h.th, &q).Layout
-	h.frame(w)
-	h.frame(w)
+	for i := 0; i < 40; i++ {
+		h.frame(w) // let the toast slide in
+	}
 	// The toast is 340dp wide at the bottom right with a 24dp margin; the
 	// action button sits left of the 22dp close button.
 	x := h.size.X - 24 - 16 - 22 - 8 - 20
