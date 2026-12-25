@@ -20,12 +20,15 @@ import (
 
 // Modal is the state of a dialog.
 type Modal struct {
-	// Persistent dialogs ignore clicks outside and the Escape key.
+	// Persistent dialogs ignore clicks outside and the Escape and Back
+	// keys.
 	Persistent bool
 
 	visible bool
 	scrim   gesture.Click
 	panel   int // event tag for the panel
+	closing int // event tag that covers the panel while it fades out
+	actions int // height of the actions in the last frame
 }
 
 // Show opens the dialog.
@@ -56,7 +59,7 @@ func (th *Theme) updateModal(gtx layout.Context, id event.Tag, visible *bool, pe
 	}
 	if *visible {
 		th.overlayOpen(gtx, id, true)
-		if !persistent && (th.overlayEscape(gtx, id) || dismiss) {
+		if th.overlayEscape(gtx, id, persistent) || dismiss && !persistent {
 			*visible = false
 		}
 	}
@@ -126,18 +129,37 @@ func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions .
 			return Text(th, Body, d.Message).Muted().Layout(gtx)
 		},
 		content,
-		func(gtx layout.Context) layout.Dimensions {
-			if len(actions) == 0 {
-				return layout.Dimensions{}
-			}
-			return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				gtx.Constraints.Min = image.Point{}
-				return Row(gtx, layout.Middle, S2, actions...)
-			})
-		},
 	}
 	dims := th.modalContent(pg, m, func(gtx layout.Context) layout.Dimensions {
-		return Column(gtx, S4, parts...)
+		if len(actions) == 0 {
+			return Column(gtx, S4, parts...)
+		}
+		// Keep room for the actions, so that tall content scrolls or is
+		// cut off instead of pushing them out. They come last in the focus
+		// order, so their height is known only from the last frame; start
+		// with the height of a button.
+		if m.actions == 0 {
+			m.actions = gtx.Dp(th.dense(Medium.spec().height))
+		}
+		gap := gtx.Dp(S4)
+		bg := gtx
+		bg.Constraints.Max.Y = max(0, gtx.Constraints.Max.Y-m.actions-gap)
+		body := Column(bg, S4, parts...)
+		y := body.Size.Y
+		if y > 0 {
+			y += gap
+		}
+		st := opOffset(gtx, image.Pt(0, y))
+		ad := layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min = image.Point{}
+			return Row(gtx, layout.Middle, S2, actions...)
+		})
+		st.Pop()
+		if ad.Size.Y != m.actions {
+			m.actions = ad.Size.Y
+			th.invalidate(gtx, op.InvalidateCmd{})
+		}
+		return layout.Dimensions{Size: image.Pt(max(body.Size.X, ad.Size.X), y+ad.Size.Y)}
 	})
 	call := rec.Stop()
 	size := image.Pt(w, dims.Size.Y+2*pad)
@@ -159,8 +181,12 @@ func (d DialogStyle) Layout(gtx layout.Context, content layout.Widget, actions .
 	event.Op(gtx.Ops, &m.panel)
 	pointer.CursorDefault.Add(gtx.Ops)
 	area.Pop()
-	op.Offset(image.Pt(pad, pad)).Add(gtx.Ops)
+	off := opOffset(gtx, image.Pt(pad, pad))
 	call.Add(gtx.Ops)
+	off.Pop()
+	if !m.visible {
+		blockInput(gtx, rect, &m.closing)
+	}
 	return layout.Dimensions{Size: full}
 }
 

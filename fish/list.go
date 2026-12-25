@@ -97,7 +97,7 @@ func (l ListItemStyle) layout(gtx layout.Context, st interaction, selected bool)
 	off := op.Offset(image.Pt(padX, padY)).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	off.Pop()
-	focusRing(gtx, th, rect, rr, st.focus)
+	focusRingInside(gtx, th, rect, rr, st.focus)
 	return layout.Dimensions{Size: size}
 }
 
@@ -172,7 +172,7 @@ func (n NavItemStyle) Layout(gtx layout.Context) layout.Dimensions {
 		off := op.Offset(image.Pt(padX, (h-dims.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		off.Pop()
-		focusRing(gtx, th, rect, rr, st.focus)
+		focusRingInside(gtx, th, rect, rr, st.focus)
 		return layout.Dimensions{Size: size}
 	})
 }

@@ -10,9 +10,12 @@ import (
 	"time"
 
 	"gioui.org/f32"
+	"gioui.org/io/event"
+	"gioui.org/io/key"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 	"gioui.org/unit"
 	"gioui.org/widget"
 )
@@ -66,7 +69,8 @@ type ButtonStyle struct {
 	TrailIcon *widget.Icon
 	// FullWidth stretches the button to the available width.
 	FullWidth bool
-	// Loading replaces the leading icon with a spinner.
+	// Loading replaces the leading icon with a spinner. The button keeps
+	// its focus but takes no clicks, so nothing is submitted twice.
 	Loading   bool
 	Clickable *widget.Clickable
 	th        *Theme
@@ -179,68 +183,106 @@ func (b ButtonStyle) Layout(gtx layout.Context) layout.Dimensions {
 	return b.layoutCorners(gtx, uniform(gtx.Dp(radius)))
 }
 
+// loadingKey stands in for a Clickable while its button is loading: it
+// holds the focus and absorbs clicks.
+type loadingKey struct{ c *widget.Clickable }
+
 func (b ButtonStyle) layoutCorners(gtx layout.Context, k corners) layout.Dimensions {
+	tag := loadingKey{b.Clickable}
+	if b.Loading {
+		return b.layoutLoading(gtx, k, tag)
+	}
+	if gtx.Focused(tag) {
+		gtx.Execute(key.FocusCmd{Tag: b.Clickable})
+	}
+	return b.Clickable.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return b.draw(gtx, k, clickState(gtx, b.th, b.Clickable))
+	})
+}
+
+// layoutLoading draws the button without its Clickable, which would report
+// clicks to the app even if it was disabled.
+func (b ButtonStyle) layoutLoading(gtx layout.Context, k corners, tag loadingKey) layout.Dimensions {
+	th := b.th
+	for {
+		if _, ok := gtx.Event(key.FocusFilter{Target: tag}); !ok {
+			break
+		}
+	}
+	if gtx.Focused(b.Clickable) {
+		gtx.Execute(key.FocusCmd{Tag: tag})
+	}
+	m := op.Record(gtx.Ops)
+	d := b.draw(gtx, k, interaction{
+		focus: th.AnimateBool(gtx, b.Clickable, slotFocus, gtx.Enabled() && th.keyFocus(gtx, tag), th.Motion.Fast),
+	})
+	call := m.Stop()
+	defer clip.Rect{Max: d.Size}.Push(gtx.Ops).Pop()
+	semantic.EnabledOp(false).Add(gtx.Ops)
+	event.Op(gtx.Ops, tag)
+	call.Add(gtx.Ops)
+	return d
+}
+
+func (b ButtonStyle) draw(gtx layout.Context, k corners, st interaction) layout.Dimensions {
 	th := b.th
 	spec := b.Size.spec()
 	spec.height = b.th.dense(spec.height)
-	return b.Clickable.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-		semantic.Button.Add(gtx.Ops)
-		if b.Text != "" {
-			semantic.LabelOp(b.Text).Add(gtx.Ops)
-		}
-		st := clickState(gtx, th, b.Clickable)
-		col := kindColors(th, b.Kind, gtx.Enabled())
-		if b.selected > 0 && gtx.Enabled() {
-			sc := &th.Scheme
-			col.bg = Mix(col.bg, sc.Primary.Soft, b.selected)
-			col.fg = Mix(col.fg, sc.Primary.OnSoft, b.selected)
-			col.border = Mix(col.border, WithAlpha(sc.Primary.Base, 0.35), b.selected)
-		}
+	semantic.Button.Add(gtx.Ops)
+	if b.Text != "" {
+		semantic.LabelOp(b.Text).Add(gtx.Ops)
+	}
+	col := kindColors(th, b.Kind, gtx.Enabled())
+	if b.selected > 0 && gtx.Enabled() {
+		sc := &th.Scheme
+		col.bg = Mix(col.bg, sc.Primary.Soft, b.selected)
+		col.fg = Mix(col.fg, sc.Primary.OnSoft, b.selected)
+		col.border = Mix(col.border, WithAlpha(sc.Primary.Base, 0.35), b.selected)
+	}
 
-		// Measure the content.
-		cgtx := gtx
-		cgtx.Constraints.Min = image.Point{}
-		m := op.Record(gtx.Ops)
-		var cdims layout.Dimensions
-		if b.iconOnly {
-			is := gtx.Dp(spec.icon)
-			c := f32.Pt(float32(is)/2, float32(is)/2)
-			tr := op.Affine(f32.Affine2D{}.Rotate(c, b.glyphTurn*2*math.Pi)).Push(gtx.Ops)
-			drawGlyph(cgtx, b.glyph, float32(is), col.fg)
-			tr.Pop()
-			cdims = layout.Dimensions{Size: image.Pt(is, is)}
-		} else {
-			cdims = b.content(cgtx, spec, col)
-		}
-		content := m.Stop()
+	// Measure the content.
+	cgtx := gtx
+	cgtx.Constraints.Min = image.Point{}
+	m := op.Record(gtx.Ops)
+	var cdims layout.Dimensions
+	if b.iconOnly {
+		is := gtx.Dp(spec.icon)
+		c := f32.Pt(float32(is)/2, float32(is)/2)
+		tr := op.Affine(f32.Affine2D{}.Rotate(c, b.glyphTurn*2*math.Pi)).Push(gtx.Ops)
+		drawGlyph(cgtx, b.glyph, float32(is), col.fg)
+		tr.Pop()
+		cdims = layout.Dimensions{Size: image.Pt(is, is)}
+	} else {
+		cdims = b.content(cgtx, spec, col)
+	}
+	content := m.Stop()
 
-		padX := gtx.Dp(spec.padX)
-		if b.iconOnly {
-			padX = gtx.Dp(spec.padX) * 2 / 3
-		}
-		size := image.Pt(cdims.Size.X+2*padX, gtx.Dp(spec.height))
-		if b.FullWidth {
-			size.X = gtx.Constraints.Max.X
-		}
-		size.X = max(size.X, gtx.Constraints.Min.X)
-		size.Y = max(size.Y, gtx.Constraints.Min.Y)
-		rect := image.Rectangle{Max: size}
-		rr := k.nw
+	padX := gtx.Dp(spec.padX)
+	if b.iconOnly {
+		padX = gtx.Dp(spec.padX) * 2 / 3
+	}
+	size := image.Pt(cdims.Size.X+2*padX, gtx.Dp(spec.height))
+	if b.FullWidth {
+		size.X = gtx.Constraints.Max.X
+	}
+	size.X = max(size.X, gtx.Constraints.Min.X)
+	size.Y = max(size.Y, gtx.Constraints.Min.Y)
+	rect := image.Rectangle{Max: size}
+	rr := k.nw
 
-		t := pressScale(gtx, size, st.press)
-		if (b.Kind == Primary || b.Kind == Destructive) && gtx.Enabled() {
-			Shadow(gtx, th, rect, rr, unit.Dp(1.5*(1-st.press)))
-		}
-		fillCorners(gtx, rect, k, col.bg)
-		fillCorners(gtx, rect, k, stateOverlay(overlayBase(th, b.Kind, col.fg), st.hover, st.press))
-		strokeCorners(gtx, rect, k, float32(gtx.Dp(1)), col.border)
-		off := op.Offset(image.Pt((size.X-cdims.Size.X)/2, (size.Y-cdims.Size.Y)/2)).Push(gtx.Ops)
-		content.Add(gtx.Ops)
-		off.Pop()
-		t.Pop()
-		focusRing(gtx, th, rect, rr, st.focus)
-		return layout.Dimensions{Size: size, Baseline: (size.Y-cdims.Size.Y)/2 + cdims.Baseline}
-	})
+	t := pressScale(gtx, size, st.press)
+	if (b.Kind == Primary || b.Kind == Destructive) && gtx.Enabled() {
+		Shadow(gtx, th, rect, rr, unit.Dp(1.5*(1-st.press)))
+	}
+	fillCorners(gtx, rect, k, col.bg)
+	fillCorners(gtx, rect, k, stateOverlay(overlayBase(th, b.Kind, col.fg), st.hover, st.press))
+	strokeCorners(gtx, rect, k, float32(gtx.Dp(1)), col.border)
+	off := op.Offset(image.Pt((size.X-cdims.Size.X)/2, (size.Y-cdims.Size.Y)/2)).Push(gtx.Ops)
+	content.Add(gtx.Ops)
+	off.Pop()
+	t.Pop()
+	focusRingInside(gtx, th, rect, rr, st.focus)
+	return layout.Dimensions{Size: size, Baseline: (size.Y-cdims.Size.Y)/2 + cdims.Baseline}
 }
 
 // overlayBase picks the tint for hover states: content color on filled
@@ -365,7 +407,7 @@ func (b IconButtonStyle) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		off.Pop()
 		t.Pop()
-		focusRing(gtx, th, rect, rr, st.focus)
+		focusRingInside(gtx, th, rect, rr, st.focus)
 		return layout.Dimensions{Size: size}
 	})
 }

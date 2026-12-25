@@ -128,8 +128,16 @@ func (d *Dialogs) Save(name string) bool {
 func (d *Dialogs) Folder() bool {
 	return d.run(func() Result {
 		p, err := d.ex.ChooseFolder()
-		return Result{Kind: OpenFolder, Folder: p, Name: filepath.Base(p), Err: err}
+		return folderResult(p, err)
 	})
+}
+
+func folderResult(p string, err error) Result {
+	r := Result{Kind: OpenFolder, Folder: p, Err: err}
+	if p != "" {
+		r.Name = filepath.Base(p)
+	}
+	return r
 }
 
 // Result returns the next finished dialog, if any. Call it every frame.

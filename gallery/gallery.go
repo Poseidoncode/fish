@@ -8,6 +8,7 @@ package gallery
 import (
 	"image"
 	"image/color"
+	"time"
 
 	"gioui.org/layout"
 	"gioui.org/op/clip"
@@ -105,7 +106,7 @@ type App struct {
 
 	btn       [24]widget.Clickable
 	iconBtn   [6]widget.Clickable
-	loading   bool
+	loading   time.Time // when saving is done
 	name      widget.Editor
 	email     widget.Editor
 	password  widget.Editor
@@ -239,7 +240,7 @@ func (a *App) update(gtx C) {
 		a.toaster.Push(fish.Info, "You're all caught up", "No new notifications since this morning.")
 	}
 	if a.btn[13].Clicked(gtx) {
-		a.loading = !a.loading
+		a.loading = gtx.Now.Add(2 * time.Second)
 	}
 	intents := []fish.Intent{fish.Info, fish.Positive, fish.Caution, fish.Critical}
 	texts := [][2]string{

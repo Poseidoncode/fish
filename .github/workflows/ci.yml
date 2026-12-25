@@ -41,7 +41,7 @@ jobs:
         run: go vet ./...
       - name: Staticcheck
         if: matrix.go == 'stable'
-        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: Check for known vulnerabilities
         if: matrix.go == 'stable'
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
@@ -74,6 +74,22 @@ jobs:
           GOARCH: ${{ matrix.target.goarch }}
         run: go build ./...
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Build
+        env:
+          GOOS: android
+          GOARCH: arm64
+          CGO_ENABLED: "1"
+        run: |
+          export CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+          go build ./fish/... ./gallery
+
   macos:
     runs-on: macos-latest
     steps:
@@ -85,3 +101,11 @@ jobs:
         run: |
           go build ./...
           go test ./fish/...
+      - name: Build for iOS
+        env:
+          GOOS: ios
+          GOARCH: arm64
+          CGO_ENABLED: "1"
+        run: |
+          export CC="$(xcrun --sdk iphoneos --find clang) -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -arch arm64 -miphoneos-version-min=15.0"
+          go build ./fish/... ./gallery

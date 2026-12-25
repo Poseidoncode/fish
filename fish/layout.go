@@ -194,8 +194,8 @@ func Center(gtx layout.Context, w layout.Widget) layout.Dimensions {
 	return layout.Center.Layout(gtx, w)
 }
 
-// Wrap lays out children left to right, starting a new line when the next
-// child does not fit. Items on a line are vertically centered.
+// Wrap lays out children in reading direction, starting a new line when the
+// next child does not fit. Items on a line are vertically centered.
 func Wrap(gtx layout.Context, gap unit.Dp, children ...layout.Widget) layout.Dimensions {
 	return WrapFunc(gtx, gap, len(children), func(gtx layout.Context, i int) (layout.Dimensions, bool) {
 		if children[i] == nil {
@@ -217,10 +217,21 @@ func WrapFunc(gtx layout.Context, gap unit.Dp, n int, item func(gtx layout.Conte
 	var buf [32]entry
 	line := buf[:0]
 	var x, y, lineH, width int
+	rtl := isRTL(gtx)
+	var all op.MacroOp
+	if rtl {
+		// Lines start at the right edge, which is known only at the end:
+		// place items left of 0 and move them all together.
+		all = op.Record(gtx.Ops)
+	}
 	flush := func(line []entry) {
 		cx := 0
 		for _, it := range line {
-			st := op.Offset(image.Pt(cx, y+(lineH-it.size.Y)/2)).Push(gtx.Ops)
+			px := cx
+			if rtl {
+				px = -cx - it.size.X
+			}
+			st := op.Offset(image.Pt(px, y+(lineH-it.size.Y)/2)).Push(gtx.Ops)
 			it.call.Add(gtx.Ops)
 			st.Pop()
 			cx += it.size.X + g
@@ -252,14 +263,22 @@ func WrapFunc(gtx layout.Context, gap unit.Dp, n int, item func(gtx layout.Conte
 	if y > 0 {
 		y -= g
 	}
-	return layout.Dimensions{Size: image.Pt(max(width, gtx.Constraints.Min.X), y)}
+	width = max(width, gtx.Constraints.Min.X)
+	if rtl {
+		call := all.Stop()
+		st := op.Offset(image.Pt(width, 0)).Push(gtx.Ops)
+		call.Add(gtx.Ops)
+		st.Pop()
+	}
+	return layout.Dimensions{Size: image.Pt(width, y)}
 }
 
 // GridMinColumn is the narrowest column Grid makes; in narrower space it
 // uses fewer columns, so grids reflow on small windows.
 var GridMinColumn unit.Dp = 200
 
-// Grid lays out children in rows of up to cols equal-width columns.
+// Grid lays out children in rows of up to cols equal-width columns, in
+// reading direction.
 func Grid(gtx layout.Context, cols int, gap unit.Dp, children ...layout.Widget) layout.Dimensions {
 	if cols < 1 {
 		cols = 1
@@ -286,6 +305,7 @@ func Grid(gtx layout.Context, cols int, gap unit.Dp, children ...layout.Widget) 
 		rem -= w
 	}
 	y, maxY := 0, gtx.Constraints.Max.Y
+	rtl := isRTL(gtx)
 	for i := 0; i < len(children); i += cols {
 		if i > 0 {
 			y += g
@@ -299,7 +319,11 @@ func Grid(gtx layout.Context, cols int, gap unit.Dp, children ...layout.Widget) 
 			if k := i + j; k < len(children) && children[k] != nil {
 				cg := gtx
 				cg.Constraints = layout.Constraints{Min: image.Pt(w, 0), Max: image.Pt(w, max(0, maxY-y))}
-				t := op.Offset(image.Pt(x, y)).Push(gtx.Ops)
+				px := x
+				if rtl {
+					px = width - x - w
+				}
+				t := op.Offset(image.Pt(px, y)).Push(gtx.Ops)
 				d := children[k](cg)
 				t.Pop()
 				rowH = max(rowH, d.Size.Y)

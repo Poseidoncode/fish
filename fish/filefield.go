@@ -101,7 +101,7 @@ func (f FileFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 				area := clip.Rect(rect).Push(gtx.Ops)
 				pointer.CursorPointer.Add(gtx.Ops)
 				area.Pop()
-				focusRing(gtx, th, rect, rr, st.focus)
+				focusRingInside(gtx, th, rect, rr, st.focus)
 				return layout.Dimensions{Size: rect.Max}
 			})
 		},

@@ -3,8 +3,6 @@
 package fish
 
 import (
-	"gioui.org/io/event"
-	"gioui.org/io/pointer"
 	"gioui.org/text"
 	"image"
 
@@ -97,7 +95,7 @@ func (a AccordionStyle) Layout(gtx layout.Context) layout.Dimensions {
 		op.Offset(image.Pt(pad, (size.Y-d.Size.Y)/2)).Add(gtx.Ops)
 		call.Add(gtx.Ops)
 		op.Offset(image.Pt(-pad, -(size.Y-d.Size.Y)/2)).Add(gtx.Ops)
-		focusRing(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
+		focusRingInside(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
 		return layout.Dimensions{Size: size}
 	})
 	if t <= 0 {
@@ -213,17 +211,10 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			gtx.Execute(key.FocusCmd{Tag: &t.focusKey})
 		}
 	}
-	rows = s.flatten()
-	s.keys(gtx, rows)
+	s.keys(gtx)
 	rows = s.flatten()
 	w := gtx.Constraints.Max.X
-	defer func() {
-		area := clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops)
-		pass := pointer.PassOp{}.Push(gtx.Ops)
-		event.Op(gtx.Ops, &t.focusKey)
-		pass.Pop()
-		area.Pop()
-	}()
+	defer keyArea(gtx, th, &t.focusKey)
 	return List(th, &t.List).Layout(gtx, len(rows), func(gtx layout.Context, i int) layout.Dimensions {
 		r := rows[i]
 		n := r.n
@@ -281,13 +272,13 @@ func (s TreeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			off := opOffset(gtx, image.Pt(x, (h-d.Size.Y)/2))
 			call.Add(gtx.Ops)
 			off.Pop()
-			focusRing(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
+			focusRingInside(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
 			return layout.Dimensions{Size: size}
 		})
 	})
 }
 
-func (s TreeStyle) keys(gtx layout.Context, rows []treeRow) {
+func (s TreeStyle) keys(gtx layout.Context) {
 	t := s.State
 	for {
 		ev, ok := gtx.Event(
@@ -303,7 +294,11 @@ func (s TreeStyle) keys(gtx layout.Context, rows []treeRow) {
 			return
 		}
 		e, ok := ev.(key.Event)
-		if !ok || e.State != key.Press || len(rows) == 0 {
+		if !ok || e.State != key.Press {
+			continue
+		}
+		rows := s.flatten() // the previous key may have opened a node
+		if len(rows) == 0 {
 			continue
 		}
 		at := -1
@@ -352,7 +347,6 @@ func (s TreeStyle) keys(gtx layout.Context, rows []treeRow) {
 				rows[at].n.Open = !rows[at].n.Open
 			}
 		}
-		return
 	}
 }
 

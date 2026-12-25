@@ -122,7 +122,7 @@ catalog, in its own visual style, plus a few extras.
 | Snackbar | `Toasts` with `Toaster.PushAction` |
 | Tabs, Text fields, Toolbars, Tooltips | `TabBar`, `TextField`, `FloatingToolbar`/`DockedToolbar`, `Tooltip`/`RichTooltip` |
 
-Overlays (menus, pickers, sheets, dialogs) close on Escape, newest first,
+Overlays (menus, pickers, sheets, dialogs) close on Escape or Back, newest first,
 and on a click outside. Dialogs and sheets keep keyboard focus inside while
 they are open. Popups are drawn above the rest of the frame with `op.Defer`, so
 they need no special placement.

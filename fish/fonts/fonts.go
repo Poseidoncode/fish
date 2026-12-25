@@ -8,13 +8,15 @@ import (
 	_ "embed"
 	"encoding/binary"
 	"fmt"
-	"golang.org/x/image/font/gofont/gomono"
-	"golang.org/x/image/font/gofont/gomonobold"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 
 	"gioui.org/font"
 	"gioui.org/font/opentype"
+	"golang.org/x/image/font/gofont/gomono"
+	"golang.org/x/image/font/gofont/gomonobold"
 )
 
 // Typeface is the name under which Inter is registered.
@@ -184,12 +186,15 @@ func firstOfCollection(data []byte) ([]byte, bool) {
 }
 
 // cjkCandidates are common locations of fonts with Chinese, Japanese and
-// Korean glyphs on Windows, macOS and Linux.
+// Korean glyphs on Windows, macOS and Linux. A path with a * is a pattern:
+// newer versions of macOS keep PingFang in a folder with a generated name.
 var cjkCandidates = []string{
 	`C:\Windows\Fonts\msjh.ttc`,
 	`C:\Windows\Fonts\msyh.ttc`,
 	`C:\Windows\Fonts\YuGothM.ttc`,
 	"/System/Library/Fonts/PingFang.ttc",
+	"/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/PingFang.ttc",
+	"/System/Library/Fonts/STHeiti Medium.ttc",
 	"/System/Library/Fonts/Hiragino Sans GB.ttc",
 	"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 	"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
@@ -202,9 +207,19 @@ var cjkCandidates = []string{
 // if none of the usual ones is present. The font is read from the user's
 // system and not bundled.
 func FindCJK() string {
-	for _, p := range cjkCandidates {
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p
+	return findFont(cjkCandidates)
+}
+
+func findFont(candidates []string) string {
+	for _, c := range candidates {
+		paths := []string{c}
+		if strings.Contains(c, "*") {
+			paths, _ = filepath.Glob(c)
+		}
+		for _, p := range paths {
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				return p
+			}
 		}
 	}
 	return ""

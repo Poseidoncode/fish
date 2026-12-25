@@ -149,7 +149,7 @@ func (c ChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		off := op.Offset(image.Pt(padX, (h-dims.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		off.Pop()
-		focusRing(gtx, th, rect, h/2, focus)
+		focusRingInside(gtx, th, rect, h/2, focus)
 		return layout.Dimensions{Size: size}
 	})
 }

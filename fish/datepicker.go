@@ -283,7 +283,7 @@ func (s DatePickerStyle) day(gtx layout.Context, c *widget.Clickable, day time.T
 		o := op.Offset(image.Pt((cell-ld.Size.X)/2, (cell-ld.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		o.Pop()
-		focusRing(gtx, th, image.Rectangle{Min: center.Sub(image.Pt(r, r)), Max: center.Add(image.Pt(r, r))}, r, st.focus)
+		focusRingInside(gtx, th, image.Rectangle{Min: center.Sub(image.Pt(r, r)), Max: center.Add(image.Pt(r, r))}, r, st.focus)
 		return layout.Dimensions{Size: image.Pt(cell, cell)}
 	})
 }
@@ -306,7 +306,7 @@ func glyphButton(th *Theme, c *widget.Clickable, g GlyphKind, desc string) layou
 			}
 			drawGlyph(gtx, g, float32(is), col)
 			o.Pop()
-			focusRing(gtx, th, rect, s/2, st.focus)
+			focusRingInside(gtx, th, rect, s/2, st.focus)
 			return layout.Dimensions{Size: rect.Max}
 		})
 	}
@@ -436,7 +436,7 @@ func triggerField(gtx layout.Context, th *Theme, c *widget.Clickable, txt, place
 		off := op.Offset(image.Pt(padX, (h-d.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		off.Pop()
-		focusRing(gtx, th, rect, rr, cs.focus)
+		focusRingInside(gtx, th, rect, rr, cs.focus)
 		return layout.Dimensions{Size: rect.Max}
 	})
 }

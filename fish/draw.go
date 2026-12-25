@@ -90,6 +90,18 @@ func focusRing(gtx layout.Context, th *Theme, r image.Rectangle, radius int, t f
 	strokeRRect(gtx, r.Inset(-off), radius+off, w, WithAlpha(th.Scheme.Focus, t))
 }
 
+// focusRingInside is focusRing for widgets drawn inside a widget.Clickable,
+// which clips away everything outside r. The ring runs along the inner edge
+// of r, with a thin gap that keeps it visible on filled buttons.
+func focusRingInside(gtx layout.Context, th *Theme, r image.Rectangle, radius int, t float32) {
+	if t <= 0 {
+		return
+	}
+	w := gtx.Dp(2)
+	strokeRRect(gtx, r, radius, float32(w+max(1, gtx.Dp(1))), WithAlpha(th.Scheme.Surface, t))
+	strokeRRect(gtx, r, radius, float32(w), WithAlpha(th.Scheme.Focus, t))
+}
+
 // stateOverlay returns the translucent tint that marks hover and press
 // states on top of a surface whose content color is fg.
 func stateOverlay(fg color.NRGBA, hover, press float32) color.NRGBA {

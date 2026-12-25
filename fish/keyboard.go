@@ -10,7 +10,7 @@ import (
 
 // navMove is one navigation key press.
 type navMove struct {
-	X, Y     int  // arrow direction, X already mirrored for right-to-left
+	X, Y     int  // arrow direction, not mirrored for right-to-left
 	Page     int  // PageUp is -1, PageDown is 1
 	Big      bool // Shift held
 	Home     bool

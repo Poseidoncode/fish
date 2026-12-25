@@ -222,7 +222,11 @@ func (n NavBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	cw := w / k
 	for i, it := range n.Items {
-		o := op.Offset(image.Pt(i*cw, 0)).Push(gtx.Ops)
+		x := i * cw
+		if isRTL(gtx) {
+			x = w - x - cw
+		}
+		o := op.Offset(image.Pt(x, 0)).Push(gtx.Ops)
 		cg := gtx
 		cg.Constraints = layout.Exact(image.Pt(cw, h))
 		destination(cg, th, &n.State.clicks[i], it, i == n.State.Selected, false)
@@ -433,7 +437,7 @@ func (c CarouselStyle) arrow(gtx layout.Context, cl *widget.Clickable, g GlyphKi
 		o := op.Offset(image.Pt((s-is)/2, (s-is)/2)).Push(gtx.Ops)
 		drawGlyph(gtx, g, float32(is), sc.Text)
 		o.Pop()
-		focusRing(gtx, th, rect, s/2, st.focus)
+		focusRingInside(gtx, th, rect, s/2, st.focus)
 		return layout.Dimensions{Size: rect.Max}
 	})
 }

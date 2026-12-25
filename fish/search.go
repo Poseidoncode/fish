@@ -23,6 +23,7 @@ type Search struct {
 
 	clear     widget.Clickable
 	rows      []widget.Clickable
+	highlight int // suggestion picked with the arrow keys, or -1
 	submitted string
 	has       bool
 	init      bool
@@ -37,7 +38,8 @@ func (s *Search) Submitted() (string, bool) {
 }
 
 // SearchBarStyle draws a pill-shaped search field that shows matching
-// suggestions in a list below it while focused.
+// suggestions in a list below it while focused. The Up and Down keys move
+// through the suggestions and Enter picks one.
 type SearchBarStyle struct {
 	State       *Search
 	Placeholder string
@@ -78,6 +80,38 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	if !st.init {
 		st.init = true
 		e.SingleLine, e.Submit = true, true
+		st.highlight = -1
+	}
+	results := b.matches()
+	pick := func(q string) {
+		e.SetText(q)
+		e.SetCaret(e.Len(), e.Len())
+		st.submitted, st.has = q, true
+		st.highlight = -1
+		st.Popup.Close()
+	}
+	// Arrow keys move the highlight before the editor sees them.
+	for {
+		ev, ok := gtx.Event(
+			key.Filter{Focus: e, Name: key.NameUpArrow},
+			key.Filter{Focus: e, Name: key.NameDownArrow},
+		)
+		if !ok {
+			break
+		}
+		ke, ok := ev.(key.Event)
+		if !ok || ke.State != key.Press || len(results) == 0 {
+			continue
+		}
+		if !st.Popup.IsOpen() {
+			st.highlight = -1
+			st.Popup.Open()
+		}
+		if ke.Name == key.NameDownArrow {
+			st.highlight = (st.highlight + 1) % len(results)
+		} else {
+			st.highlight = (max(st.highlight, 0) - 1 + len(results)) % len(results)
+		}
 	}
 	for {
 		ev, ok := e.Update(gtx)
@@ -86,26 +120,29 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		switch ev := ev.(type) {
 		case widget.SubmitEvent:
+			if st.Popup.IsOpen() && st.highlight >= 0 && st.highlight < len(results) {
+				pick(results[st.highlight])
+				break
+			}
 			st.submitted, st.has = ev.Text, true
 			st.Popup.Close()
 		case widget.ChangeEvent:
+			st.highlight = -1
 			st.Popup.Open()
 		}
 	}
 	if st.clear.Clicked(gtx) {
 		e.SetText("")
+		st.highlight = -1
 		gtx.Execute(key.FocusCmd{Tag: e})
 	}
-	results := b.matches()
+	results = b.matches()
 	if len(st.rows) < len(results) {
 		st.rows = append(st.rows, make([]widget.Clickable, len(results)-len(st.rows))...)
 	}
 	for i, r := range results {
 		if st.rows[i].Clicked(gtx) {
-			e.SetText(r)
-			e.SetCaret(e.Len(), e.Len())
-			st.submitted, st.has = r, true
-			st.Popup.Close()
+			pick(r)
 		}
 	}
 	focused := th.editorFocus(gtx, e)
@@ -117,7 +154,10 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 		}
 		if ev.Kind == gesture.KindPress {
 			gtx.Execute(key.FocusCmd{Tag: e})
-			st.Popup.Open()
+			if !st.Popup.IsOpen() {
+				st.highlight = -1
+				st.Popup.Open()
+			}
 		}
 	}
 	f := th.AnimateBool(gtx, e, slotFocus, focused || st.Popup.IsOpen(), th.Motion.Fast)
@@ -175,14 +215,14 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	if len(results) == 0 {
 		st.Popup.Close()
 	}
-	th.layoutPopup(gtx, &st.Popup, size, popupPlacement{MatchWidth: true, Gap: 6}, func(gtx layout.Context) layout.Dimensions {
+	th.layoutPopup(gtx, &st.Popup, size, popupPlacement{MatchWidth: true, LiveAnchor: true, Gap: 6}, func(gtx layout.Context) layout.Dimensions {
 		return layout.UniformInset(6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 			var rows []layout.Widget
 			for i, r := range results {
 				i, r := i, r
 				rows = append(rows, func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.X = gtx.Constraints.Max.X
-					return suggestionRow(gtx, th, &st.rows[i], r)
+					return suggestionRow(gtx, th, &st.rows[i], r, i == st.highlight)
 				})
 			}
 			gtx.Constraints.Max.X = w - gtx.Dp(12)
@@ -192,13 +232,17 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	return layout.Dimensions{Size: size}
 }
 
-func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt string) layout.Dimensions {
+func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt string, highlight bool) layout.Dimensions {
 	sc := &th.Scheme
 	return c.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		semantic.Button.Add(gtx.Ops)
+		semantic.SelectedOp(highlight).Add(gtx.Ops)
 		st := clickState(gtx, th, c)
 		w, h := gtx.Constraints.Min.X, gtx.Dp(40)
 		rect := image.Rectangle{Max: image.Pt(w, h)}
+		if highlight {
+			fillRRect(gtx, rect, gtx.Dp(th.Radius.Sm), sc.Primary.Soft)
+		}
 		fillRRect(gtx, rect, gtx.Dp(th.Radius.Sm), stateOverlay(sc.Text, st.hover, st.press))
 		is := gtx.Dp(18)
 		o := op.Offset(image.Pt(gtx.Dp(10), (h-is)/2)).Push(gtx.Ops)
@@ -209,12 +253,15 @@ func suggestionRow(gtx layout.Context, th *Theme, c *widget.Clickable, txt strin
 		lg.Constraints = layout.Constraints{Max: image.Pt(w-gtx.Dp(48), h)}
 		l := Text(th, Body, txt)
 		l.MaxLines = 1
+		if highlight {
+			l.Color = sc.Primary.OnSoft
+		}
 		ld := l.Layout(lg)
 		call := m.Stop()
 		lo := op.Offset(image.Pt(gtx.Dp(38), (h-ld.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		lo.Pop()
-		focusRing(gtx, th, rect.Inset(gtx.Dp(2)), gtx.Dp(th.Radius.Sm), st.focus)
+		focusRingInside(gtx, th, rect.Inset(gtx.Dp(2)), gtx.Dp(th.Radius.Sm), st.focus)
 		return layout.Dimensions{Size: rect.Max}
 	})
 }

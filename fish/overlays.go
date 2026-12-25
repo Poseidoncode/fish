@@ -3,12 +3,15 @@
 package fish
 
 import (
+	"image"
 	"time"
 
 	"gioui.org/io/event"
 	"gioui.org/io/key"
+	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 )
 
 // overlays keeps the open popups, menus, dialogs and sheets of a window
@@ -135,20 +138,41 @@ func (th *Theme) overlayRemove(gtx layout.Context, i int) {
 	o.stack[len(o.stack)-1] = overlay{}
 	o.stack = o.stack[:len(o.stack)-1]
 	if e.modal && (gtx.Focused(e.id) || e.inner != nil && gtx.Focused(e.inner)) {
+		if e.prev.tag == nil {
+			// Nothing to go back to. Don't leave focus on a button of the
+			// closed overlay, where Enter would press it again.
+			gtx.Execute(key.FocusCmd{})
+			return
+		}
 		th.restoreFocus(gtx, e.prev)
 	}
 }
 
-// overlayEscape reports whether Escape was pressed for the overlay id,
-// which must be the newest one.
-func (th *Theme) overlayEscape(gtx layout.Context, id event.Tag) bool {
+// blockInput keeps clicks from what was drawn before in r. Overlays put it
+// over their content while they fade out, so that a second click on a
+// button does not press it again.
+func blockInput(gtx layout.Context, r image.Rectangle, tag event.Tag) {
+	defer clip.Rect(r).Push(gtx.Ops).Pop()
+	event.Op(gtx.Ops, tag)
+	pointer.CursorDefault.Add(gtx.Ops)
+}
+
+// overlayEscape reports whether Escape, or the Back key of phones, was
+// pressed for the overlay id, which must be the newest one. A persistent
+// overlay stays open, but still takes the Back key: behind it, Back would
+// leave the page or the app.
+func (th *Theme) overlayEscape(gtx layout.Context, id event.Tag, persistent bool) bool {
 	o := &th.overlays
 	if n := len(o.stack); n == 0 || o.stack[n-1].id != id {
 		return false
 	}
+	filters := []event.Filter{key.Filter{Name: key.NameBack}, key.Filter{Name: key.NameEscape}}
+	if persistent {
+		filters = filters[:1]
+	}
 	pressed := false
 	for {
-		ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
+		ev, ok := gtx.Event(filters...)
 		if !ok {
 			break
 		}
@@ -156,7 +180,13 @@ func (th *Theme) overlayEscape(gtx layout.Context, id event.Tag) bool {
 			pressed = true
 		}
 	}
-	return pressed
+	return pressed && !persistent
+}
+
+// overlayActive reports whether any overlay is open.
+func (th *Theme) overlayActive(gtx layout.Context) bool {
+	th.overlayTick(gtx)
+	return len(th.overlays.stack) > 0
 }
 
 // modalContent lays out the content of the modal overlay id. The caller

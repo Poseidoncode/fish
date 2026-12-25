@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+Fixed:
+
+- Dialogs, sheets, menus and FAB menus take no clicks while they fade out;
+  a double click on "Delete" used to delete twice.
+- Tall content no longer pushes a dialog's buttons out of the panel, and
+  content in a sheet no longer ends below its visible part.
+- The Back key closes the newest overlay; it used to leave the page behind
+  an open dialog.
+- Focus is visible on buttons, links, chips, list items, tabs, fields and
+  other clickable widgets. Gio clipped the ring away, so it is now drawn
+  inside the widget.
+- Tables and trees show focus, keep their arrow keys inside a `Boundary`,
+  and can't be reached with Tab from an open dialog. Trees handle several
+  key presses in one frame. Tables forget the state of rows out of view.
+- Menu bar: a resting pointer no longer undoes the arrow keys, changing
+  submenus closes the nested one, and the focus returns when it closes.
+- The clear button of a search field works while suggestions are open.
+- A swipe, reorder or sheet drag that the system cancels changes nothing.
+  Persistent sheets can't be dragged away, and a dragged sheet no longer
+  jumps back before it closes.
+- In right-to-left layout, `Grid`, `Wrap`, `TabBar` and `NavigationBar` are
+  mirrored.
+- `files.Dialogs.Folder` reports an empty name when it is canceled.
+- `fonts.FindCJK` finds PingFang on newer versions of macOS.
+
+Changed:
+
+- A button takes no clicks while `Loading` is set.
+- `TimeField` keeps the earlier time when its picker closes without Done.
+
+Added:
+
+- Up, Down and Enter pick a suggestion in `SearchBar`.
+- Tab bars that are wider than their space scroll.
+
 ## v0.2.0
 
 Fish now needs Go 1.25, because the fixed versions of its dependencies do.

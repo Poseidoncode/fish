@@ -338,7 +338,10 @@ func (s AutocompleteStyle) Layout(gtx layout.Context) layout.Dimensions {
 				a.Popup.Close()
 				return d
 			}
-			th.layoutPopup(gtx, &a.Popup, d.Size, popupPlacement{MatchWidth: true, Scroll: true, Gap: 4}, func(gtx layout.Context) layout.Dimensions {
+			// Combo boxes close when their field is pressed again; plain
+			// suggestions don't get in the way of the text.
+			place := popupPlacement{MatchWidth: true, Scroll: true, LiveAnchor: !s.ShowAll, Gap: 4}
+			th.layoutPopup(gtx, &a.Popup, d.Size, place, func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min.X = max(0, gtx.Constraints.Min.X-gtx.Dp(8))
 				return layout.UniformInset(4).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					w := gtx.Constraints.Min.X

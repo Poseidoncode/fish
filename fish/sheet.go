@@ -18,7 +18,8 @@ import (
 // Sheet is the state of a modal panel that slides in from an edge of the
 // window: a bottom sheet, a side sheet or a navigation drawer.
 type Sheet struct {
-	// Persistent sheets ignore clicks outside and the Escape key.
+	// Persistent sheets ignore clicks outside, the Escape and Back keys
+	// and dragging.
 	Persistent bool
 
 	visible  bool
@@ -29,6 +30,7 @@ type Sheet struct {
 	startY   float32
 	dragged  float32
 	panel    int
+	closing  int // event tag that covers the sheet while it slides out
 }
 
 // Show opens the sheet.
@@ -104,14 +106,18 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 				s.dragging, s.startY, s.dragged = true, e.Position.Y, 0
 			case pointer.Drag:
 				s.dragged = max(0, e.Position.Y-s.startY)
-			case pointer.Release, pointer.Cancel:
+			case pointer.Release:
 				s.dragging = false
-				if s.dragged > float32(gtx.Dp(80)) {
+				if s.dragged > float32(gtx.Dp(80)) && !s.Persistent {
 					s.visible = false
 				}
-				s.dragged = 0
+			case pointer.Cancel:
+				s.dragging = false
 			}
 		}
+	}
+	if s.Persistent || s.visible && !s.dragging {
+		s.dragged = 0
 	}
 	t := th.AnimateBool(gtx, s, slotOpen, s.visible, th.Motion.Slow)
 	if t <= 0 && !s.visible {
@@ -140,17 +146,19 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 
 	// Lay out the body.
 	inner := panel.Dx() - 2*pad
+	handle, tallest := 0, full.Y
+	if ss.edge == edgeBottom {
+		handle, tallest = gtx.Dp(22), full.Y*9/10
+	}
 	bg := gtx
-	bg.Constraints = layout.Constraints{Min: image.Pt(inner, 0), Max: image.Pt(inner, full.Y)}
+	bg.Constraints = layout.Constraints{Min: image.Pt(inner, 0), Max: image.Pt(inner, max(0, tallest-2*pad-handle))}
 	m := op.Record(gtx.Ops)
 	body := th.modalContent(bg, s, func(gtx layout.Context) layout.Dimensions {
 		return Column(gtx, S4, ss.header, content)
 	})
 	call := m.Stop()
-	handle := 0
 	if ss.edge == edgeBottom {
-		handle = gtx.Dp(22)
-		h := min(body.Size.Y+2*pad+handle, full.Y*9/10)
+		h := min(body.Size.Y+2*pad+handle, tallest)
 		panel.Min.Y, panel.Max.Y = full.Y-h, full.Y
 	}
 
@@ -170,7 +178,8 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	rect := image.Rectangle{Max: panel.Size()}
 	base := panel.Min.Add(off)
 	if ss.edge == edgeBottom {
-		off.Y += int(s.dragged)
+		// A sheet that was dragged out slides on from where it was let go.
+		off.Y += int(s.dragged * t)
 	}
 	st := op.Offset(panel.Min.Add(off)).Push(gtx.Ops)
 	Shadow(gtx, th, rect, r, High)
@@ -190,8 +199,11 @@ func (ss SheetStyle) Layout(gtx layout.Context, content layout.Widget) layout.Di
 	call.Add(gtx.Ops)
 	o.Pop()
 	cl.Pop()
+	if !s.visible {
+		blockInput(gtx, rect, &s.closing)
+	}
 	st.Pop()
-	if ss.edge == edgeBottom {
+	if ss.edge == edgeBottom && s.visible && !s.Persistent {
 		// The drag area stays put while dragging, so pointer positions
 		// are not affected by the sheet following them.
 		da := op.Offset(base).Push(gtx.Ops)

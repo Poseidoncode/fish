@@ -125,7 +125,7 @@ func (f FABStyle) Layout(gtx layout.Context) layout.Dimensions {
 			lo.Pop()
 		}
 		t.Pop()
-		focusRing(gtx, th, rect, rr, st.focus)
+		focusRingInside(gtx, th, rect, rr, st.focus)
 		return layout.Dimensions{Size: size}
 	})
 }
@@ -138,12 +138,14 @@ type FabMenuItem struct {
 
 // FabMenu is the state of a FAB that opens a list of related actions.
 type FabMenu struct {
-	open   bool
-	main   widget.Clickable
-	items  []widget.Clickable
-	back   gesture.Click // catches clicks outside
-	chosen int
-	has    bool
+	open  bool
+	main  widget.Clickable
+	items []widget.Clickable
+	back  gesture.Click // catches clicks outside
+	// closing is an event tag that covers the items while they fade out.
+	closing int
+	chosen  int
+	has     bool
 }
 
 // Toggle expands or collapses the menu.
@@ -198,7 +200,7 @@ func (s FabMenuStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	if m.open {
 		th.overlayOpen(gtx, m, false)
-		if th.overlayEscape(gtx, m) {
+		if th.overlayEscape(gtx, m, false) {
 			m.open = false
 		}
 	}
@@ -238,6 +240,9 @@ func (s FabMenuStyle) Layout(gtx layout.Context) layout.Dimensions {
 		o := paint.PushOpacity(gtx.Ops, k)
 		call.Add(gtx.Ops)
 		o.Pop()
+		if !m.open {
+			blockInput(gtx, image.Rectangle{Max: d.Size}, &m.closing)
+		}
 		st.Pop()
 		y -= gap
 	}

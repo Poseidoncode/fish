@@ -74,7 +74,7 @@ func (c CardStyle) layout(gtx layout.Context, w layout.Widget, st interaction) l
 	call.Add(gtx.Ops)
 	off.Pop()
 	t.Pop()
-	focusRing(gtx, th, rect, rr, st.focus)
+	focusRingInside(gtx, th, rect, rr, st.focus)
 	return layout.Dimensions{Size: size, Baseline: dims.Baseline + pad}
 }
 

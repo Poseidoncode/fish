@@ -208,9 +208,9 @@ func (a *App) buttons(gtx C) D {
 			})
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Icons and loading", "Click “Save changes” to toggle its loading state.", func(gtx C) D {
+			return a.section(gtx, "Icons and loading", "Click “Save changes” to see its loading state.", func(gtx C) D {
 				save := fish.Button(th, &b[13], "Save changes")
-				save.Loading = a.loading
+				save.Loading = gtx.Now.Before(a.loading)
 				next := fish.SecondaryButton(th, &b[12], "Continue")
 				next.TrailIcon = icArrow
 				return fish.Wrap(gtx, fish.S3,

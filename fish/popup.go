@@ -17,11 +17,12 @@ import (
 )
 
 // Popup is the state of a floating surface anchored to a widget, such as a
-// menu or a picker. A click outside it or the Escape key closes it.
+// menu or a picker. A click outside it, Escape or Back closes it.
 type Popup struct {
 	open    bool
 	outside gesture.Click
 	panel   int // event tag that absorbs clicks on the panel
+	closing int // event tag that covers the panel while it fades out
 	// Where the pointer was when the popup opened, in window
 	// coordinates; used to keep the popup inside the window.
 	at      f32.Point
@@ -52,7 +53,7 @@ func (p *Popup) update(gtx layout.Context, th *Theme) {
 	}
 	if p.open {
 		th.overlayOpen(gtx, p, false)
-		if th.overlayEscape(gtx, p) {
+		if th.overlayEscape(gtx, p, false) {
 			p.open = false
 		}
 	}
@@ -72,7 +73,10 @@ type popupPlacement struct {
 	// Scroll says that the content scrolls when it is too tall, so the
 	// popup can shrink to the space next to the anchor.
 	Scroll bool
-	Gap    unit.Dp
+	// LiveAnchor lets clicks through to the anchor while the popup is
+	// open, for text fields with suggestions.
+	LiveAnchor bool
+	Gap        unit.Dp
 }
 
 // popupHeight returns the height a scrolling popup may take.
@@ -133,10 +137,24 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	m := op.Record(gtx.Ops)
 	// A huge transparent area under the panel catches outside clicks.
 	if p.open {
-		huge := image.Rect(-1e6, -1e6, 1e6, 1e6)
-		st := clip.Rect(huge).Push(gtx.Ops)
-		p.outside.Add(gtx.Ops)
-		st.Pop()
+		const far = 1e6
+		areas := [4]image.Rectangle{image.Rect(-far, -far, far, far)}
+		if place.LiveAnchor {
+			areas = [4]image.Rectangle{
+				image.Rect(-far, -far, far, 0),
+				image.Rect(-far, anchor.Y, far, far),
+				image.Rect(-far, 0, 0, anchor.Y),
+				image.Rect(anchor.X, 0, far, anchor.Y),
+			}
+		}
+		for _, r := range areas {
+			if r.Empty() {
+				continue
+			}
+			st := clip.Rect(r).Push(gtx.Ops)
+			p.outside.Add(gtx.Ops)
+			st.Pop()
+		}
 	}
 	cg := gtx
 	cg.Constraints = layout.Constraints{Max: image.Pt(gtx.Dp(560), gtx.Dp(720))}
@@ -198,6 +216,9 @@ func (th *Theme) layoutPopup(gtx layout.Context, p *Popup, anchor image.Point, p
 	cl := rrect(rect, rr).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	cl.Pop()
+	if !p.open {
+		blockInput(gtx, rect, &p.closing)
+	}
 	opacity.Pop()
 	tr.Pop()
 	op.Defer(gtx.Ops, m.Stop())

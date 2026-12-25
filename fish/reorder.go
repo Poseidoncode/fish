@@ -136,8 +136,10 @@ func (s ReorderListStyle) Layout(gtx layout.Context) layout.Dimensions {
 				}
 			case pointer.Release, pointer.Cancel:
 				if r.dragging == i+1 {
+					// A canceled drag, for example one interrupted by a
+					// system gesture, puts the item back.
 					t := s.target(gap)
-					if t >= 0 && t != i {
+					if ev.Kind == pointer.Release && t >= 0 && t != i {
 						r.moved, r.has = [2]int{i, t}, true
 						// Keep the visual position stable across the move.
 						s.settle(gtx, i, t, gap)
@@ -336,7 +338,8 @@ func (s SwipeStyle) Layout(gtx layout.Context) layout.Dimensions {
 			st.dx = ev.Position.X - st.startX
 		case pointer.Release, pointer.Cancel:
 			st.dragging = false
-			if st.width > 0 && abs32(st.dx) > s.Threshold*float32(st.width) {
+			// A canceled swipe slides back.
+			if ev.Kind == pointer.Release && st.width > 0 && abs32(st.dx) > s.Threshold*float32(st.width) {
 				st.gone = true
 				st.dismissed = true
 			}

@@ -235,7 +235,7 @@ func menuRow(gtx layout.Context, th *Theme, c *widget.Clickable, it MenuItem) la
 		off := op.Offset(image.Pt(padX, (h-d.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		off.Pop()
-		focusRing(gtx, th, rect.Inset(gtx.Dp(2)), rr, st.focus)
+		focusRingInside(gtx, th, rect.Inset(gtx.Dp(2)), rr, st.focus)
 		return layout.Dimensions{Size: rect.Max}
 	})
 }
@@ -351,7 +351,7 @@ func (s SelectStyle) field(gtx layout.Context) layout.Dimensions {
 		off := op.Offset(image.Pt(padX, (h-d.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		off.Pop()
-		focusRing(gtx, th, rect, rr, cs.focus)
+		focusRingInside(gtx, th, rect, rr, cs.focus)
 		return layout.Dimensions{Size: rect.Max}
 	})
 }

@@ -377,7 +377,7 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 							r = d/2 - gtx.Dp(1)
 						}
 						fillCircle(gtx, ctr, r, sw)
-						focusRing(gtx, th, image.Rectangle{Max: image.Pt(d, d)}, d/2, st.focus)
+						focusRingInside(gtx, th, image.Rectangle{Max: image.Pt(d, d)}, d/2, st.focus)
 						return layout.Dimensions{Size: image.Pt(d, d)}
 					}), true
 				}
@@ -451,7 +451,7 @@ func (s ColorFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 				o := opOffset(gtx, image.Pt(gtx.Dp(14)+sw, (h-gtx.Dp(21))/2))
 				l.Layout(gtx)
 				o.Pop()
-				focusRing(gtx, th, rect, rr, st.focus)
+				focusRingInside(gtx, th, rect, rr, st.focus)
 				return layout.Dimensions{Size: rect.Max}
 			})
 			th.layoutPopup(gtx, &c.Popup, d.Size, popupPlacement{Gap: 6}, func(gtx layout.Context) layout.Dimensions {

@@ -71,7 +71,7 @@ func (c ActionChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		call.Add(gtx.Ops)
 		o.Pop()
 		t.Pop()
-		focusRing(gtx, th, rect, rr, st.focus)
+		focusRingInside(gtx, th, rect, rr, st.focus)
 		return layout.Dimensions{Size: size}
 	})
 }
@@ -154,7 +154,7 @@ func (c InputChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		o := op.Offset(image.Pt(padL, (h-dims.Size.Y)/2)).Push(gtx.Ops)
 		call.Add(gtx.Ops)
 		o.Pop()
-		focusRing(gtx, th, rect, rr, cs.focus)
+		focusRingInside(gtx, th, rect, rr, cs.focus)
 		return layout.Dimensions{Size: size}
 	})
 }

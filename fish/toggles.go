@@ -94,7 +94,7 @@ func (c CheckboxStyle) Layout(gtx layout.Context) layout.Dimensions {
 				drawCheck(gtx, float32(s), on, float32(gtx.Dp(2)), mark)
 			}
 			t.Pop()
-			focusRing(gtx, th, rect, rr, focus)
+			focusRingInside(gtx, th, rect, rr, focus)
 			return layout.Dimensions{Size: size}
 		}
 		return controlLabel(gtx, th, box, c.Label, c.Description)
@@ -186,7 +186,7 @@ func (s SwitchStyle) Layout(gtx layout.Context) layout.Dimensions {
 				Shadow(gtx, th, tr, d/2, unit.Dp(1))
 			}
 			fillRRect(gtx, tr, d/2, thumb)
-			focusRing(gtx, th, rect, h/2, focus)
+			focusRingInside(gtx, th, rect, h/2, focus)
 			return layout.Dimensions{Size: size}
 		}
 		return controlLabel(gtx, th, control, s.Label, s.Description)
@@ -243,7 +243,7 @@ func (r RadioStyle) Layout(gtx layout.Context) layout.Dimensions {
 			fillCircle(gtx, c, s/2, border)
 			fillCircle(gtx, c, s/2-gtx.Dp(1.5), Mix(sc.Surface, fill, on))
 			fillCircle(gtx, c, int(float32(gtx.Dp(3.5))*on), dot)
-			focusRing(gtx, th, rect, s/2, focusFor(gtx, th, id, en && focused && fk == r.Key))
+			focusRingInside(gtx, th, rect, s/2, focusFor(gtx, th, id, en && focused && fk == r.Key))
 			return layout.Dimensions{Size: size}
 		}
 		return controlLabel(gtx, th, control, r.Label, r.Description)

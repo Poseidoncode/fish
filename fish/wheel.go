@@ -308,6 +308,22 @@ type TimeField struct {
 	Set   bool
 	field widget.Clickable
 	done  widget.Clickable
+
+	editing      bool
+	hour, minute int // the time before the popup opened
+}
+
+// settle remembers the time when the popup opens. If the popup closes
+// without a click on Done, it puts that time back.
+func (t *TimeField) settle() {
+	open := t.Popup.IsOpen()
+	switch {
+	case open && !t.editing:
+		t.hour, t.minute = t.Picker.Hour, t.Picker.Minute
+	case !open && t.editing:
+		t.Picker.Hour, t.Picker.Minute = t.hour, t.minute
+	}
+	t.editing = open
 }
 
 // TimeFieldStyle draws a field showing the picked time.
@@ -325,7 +341,8 @@ func TimeInput(th *Theme, t *TimeField, label string) TimeFieldStyle {
 	return TimeFieldStyle{State: t, Label: label, Placeholder: th.Strings.PickTime, DoneLabel: th.Strings.Done, Clock: Clock(th, &t.Picker), th: th}
 }
 
-// Layout draws the field; clicking it opens the picker.
+// Layout draws the field; clicking it opens the picker. Closing the picker
+// without Done, for example with Escape, keeps the earlier time.
 func (s TimeFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	st := s.State
@@ -334,8 +351,11 @@ func (s TimeFieldStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	if st.done.Clicked(gtx) {
 		st.Set = true
+		st.editing = false
 		st.Popup.Close()
 	}
+	st.settle()
+	defer st.settle()
 	txt := ""
 	if st.Set {
 		h, m := st.Picker.Hour, st.Picker.Minute

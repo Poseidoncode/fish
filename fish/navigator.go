@@ -123,7 +123,8 @@ func (s NavigatorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	n := s.State
 	// On the first page, leave the Android back button to the system, which
 	// closes the app.
-	for n.CanPop() {
+	// While an overlay is open, the key belongs to the overlay.
+	for n.CanPop() && !th.overlayActive(gtx) {
 		ev, ok := gtx.Event(
 			key.Filter{Name: key.NameBack},
 			key.Filter{Name: key.NameLeftArrow, Required: key.ModAlt},

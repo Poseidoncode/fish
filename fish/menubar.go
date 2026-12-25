@@ -49,6 +49,9 @@ type MenuBar struct {
 	sizes    []image.Point
 	has      bool
 	focus    int
+	over     int       // index+1 of the title under the pointer
+	focused  bool      // the open menu has taken focus
+	prev     focusMemo // had focus before the menu
 }
 
 // titleKey returns the hover key of title i; pointers into m.keys, sized
@@ -74,7 +77,7 @@ func (m *MenuBar) Chosen() (string, bool) {
 func (m *MenuBar) Open(menu int, path ...int) {
 	m.open = menu + 1
 	m.popup.Open()
-	m.sub, m.hl = m.sub[:0], m.hl[:0]
+	m.reset()
 	for l, i := range path {
 		m.level(l + 1)
 		m.sub[l] = i
@@ -84,7 +87,52 @@ func (m *MenuBar) Open(menu int, path ...int) {
 }
 
 // Close closes any open menu.
-func (m *MenuBar) Close() { m.open = 0; m.popup.Close(); m.sub = m.sub[:0]; m.hl = m.hl[:0] }
+func (m *MenuBar) Close() { m.open = 0; m.popup.Close(); m.reset() }
+
+// reset closes the submenus and forgets the highlights.
+func (m *MenuBar) reset() {
+	m.sub, m.hl = m.sub[:0], m.hl[:0]
+	clear(m.hoverIdx)
+	clear(m.hoverAt)
+}
+
+// openSub opens the submenu of entry i at level l, or none if i is -1,
+// and closes the deeper levels of the one that was open.
+func (m *MenuBar) openSub(l, i int) {
+	m.level(l)
+	if m.sub[l] == i {
+		return
+	}
+	m.sub[l] = i
+	m.sub, m.hl = m.sub[:l+1], m.hl[:l+1]
+	for k := range m.hoverIdx {
+		if k > l {
+			delete(m.hoverIdx, k)
+			delete(m.hoverAt, k)
+		}
+	}
+}
+
+// syncFocus takes keyboard focus when a menu opens, so that the arrow keys
+// work, and gives it back when the menu closes.
+func (m *MenuBar) syncFocus(gtx layout.Context, th *Theme) {
+	open := m.open != 0
+	if open == m.focused {
+		return
+	}
+	m.focused = open
+	if open {
+		m.prev = th.saveFocus(gtx)
+		gtx.Execute(key.FocusCmd{Tag: &m.focus})
+		return
+	}
+	if gtx.Focused(&m.focus) {
+		th.restoreFocus(gtx, m.prev)
+	}
+	m.prev = focusMemo{}
+	// The app may read the result only in the next frame.
+	th.invalidate(gtx, op.InvalidateCmd{})
+}
 
 // MenuBarStyle draws a row of menu titles with dropdown menus and nested
 // submenus. Hovering a title while a menu is open switches menus, hovering
@@ -122,12 +170,11 @@ func (m *MenuBar) level(l int) {
 	}
 }
 
-func (m *MenuBar) openMenu(gtx layout.Context, i int) {
+func (m *MenuBar) openMenu(i int) {
 	m.open = i + 1
 	m.popup.Open()
-	m.sub, m.hl = m.sub[:0], m.hl[:0]
+	m.reset()
 	m.level(0)
-	gtx.Execute(key.FocusCmd{Tag: &m.focus})
 }
 
 // items returns the entries shown at level l of the open menu.
@@ -213,25 +260,24 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 			}
 		case key.NameRightArrow:
 			if h := m.hl[l]; h >= 0 && h < len(items) && !items[h].Disabled && len(items[h].Children) > 0 {
-				m.sub[l] = h
+				m.openSub(l, h)
 				m.level(l + 1)
 				first(l + 1)
 			} else {
-				m.openMenu(gtx, m.open%len(s.Menus))
+				m.openMenu(m.open % len(s.Menus))
 				first(0)
 			}
 		case key.NameLeftArrow:
 			if l > 0 {
-				m.sub[l-1] = -1
-				m.hl[l] = -1
+				m.openSub(l-1, -1)
 			} else {
-				m.openMenu(gtx, (m.open-2+len(s.Menus))%len(s.Menus))
+				m.openMenu((m.open - 2 + len(s.Menus)) % len(s.Menus))
 				first(0)
 			}
 		case key.NameReturn, key.NameEnter, key.NameSpace:
 			if h := m.hl[l]; h >= 0 && h < len(items) && items[h].selectable() {
 				if len(items[h].Children) > 0 {
-					m.sub[l] = h
+					m.openSub(l, h)
 					m.level(l + 1)
 					first(l + 1)
 				} else {
@@ -240,7 +286,7 @@ func (s MenuBarStyle) keys(gtx layout.Context) {
 			}
 		case key.NameEscape:
 			if l > 0 {
-				m.sub[l-1] = -1
+				m.openSub(l-1, -1)
 			} else {
 				m.Close()
 			}
@@ -265,19 +311,31 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	if m.open != 0 && !m.popup.IsOpen() {
 		m.open = 0 // closed by an outside click
 	}
+	over := 0
 	for i := range s.Menus {
 		if m.titles[i].Clicked(gtx) {
 			if m.open == i+1 {
 				m.Close()
 			} else {
-				m.openMenu(gtx, i)
+				m.openMenu(i)
 			}
 		}
-		if m.open != 0 && m.open != i+1 && th.gestures(gtx, m.titleKey(i)).hovered {
-			m.openMenu(gtx, i)
+		if th.gestures(gtx, m.titleKey(i)).hovered {
+			over = i + 1
 		}
 	}
-	s.keys(gtx)
+	// Only a pointer that moves onto a title switches menus: one that
+	// rests there must not undo what the arrow keys do.
+	if over != m.over {
+		m.over = over
+		if over != 0 && m.open != 0 && m.open != over {
+			m.openMenu(over - 1)
+		}
+	}
+	m.syncFocus(gtx, th)
+	if m.open != 0 {
+		s.keys(gtx)
+	}
 	h := gtx.Dp(th.dense(36))
 	m.sizes = append(m.sizes[:0], make([]image.Point, len(s.Menus))...)
 	sizes := m.sizes
@@ -302,7 +360,7 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 				off := opOffset(gtx, image.Pt(pad, (size.Y-ld.Size.Y)/2))
 				call.Add(gtx.Ops)
 				off.Pop()
-				focusRing(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
+				focusRingInside(gtx, th, image.Rectangle{Max: size}, rr, st.focus)
 				return layout.Dimensions{Size: size}
 			})
 			sizes[i] = d.Size
@@ -337,6 +395,7 @@ func (s MenuBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	event.Op(gtx.Ops, &m.focus)
 	pass.Pop()
 	area.Pop()
+	m.syncFocus(gtx, th)
 	return d
 }
 
@@ -355,6 +414,7 @@ func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dim
 	}
 	y := gtx.Dp(6)
 	var subY int
+	hovered := false
 	for i, it := range items {
 		if it.Divider {
 			off := opOffset(gtx, image.Pt(gtx.Dp(6), y+gtx.Dp(4)))
@@ -369,7 +429,7 @@ func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dim
 		c := m.row(path)
 		if c.Clicked(gtx) {
 			if len(it.Children) > 0 {
-				m.sub[l] = i
+				m.openSub(l, i)
 			} else {
 				s.choose(it)
 				return layout.Dimensions{Size: image.Pt(w, y)}
@@ -377,15 +437,19 @@ func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dim
 		}
 		// Hovering an entry for a moment opens its submenu or closes a
 		// sibling's, so moving diagonally toward a submenu doesn't close it.
+		// Each happens once, so a resting pointer leaves the arrow keys
+		// alone.
 		if c.Hovered() {
-			m.hl[l] = i
+			hovered = true
 			if m.hoverIdx[l] != i+1 {
+				m.hl[l] = i
 				m.hoverIdx[l], m.hoverAt[l] = i+1, gtx.Now
-			} else if gtx.Now.Sub(m.hoverAt[l]) > 120*time.Millisecond {
+			} else if at := m.hoverAt[l]; !at.IsZero() && gtx.Now.Sub(at) > 120*time.Millisecond {
+				m.hoverAt[l] = time.Time{}
 				if len(it.Children) > 0 {
-					m.sub[l] = i
-				} else if m.sub[l] >= 0 {
-					m.sub[l] = -1
+					m.openSub(l, i)
+				} else {
+					m.openSub(l, -1)
 				}
 			}
 		}
@@ -414,6 +478,9 @@ func (s MenuBarStyle) panel(gtx layout.Context, l int, prefix string) layout.Dim
 			subY = y - gtx.Dp(6)
 		}
 		y += d.Size.Y
+	}
+	if !hovered {
+		m.hoverIdx[l] = 0
 	}
 	y += gtx.Dp(6)
 	size := image.Pt(w, y)

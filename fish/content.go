@@ -15,6 +15,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
+	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"gioui.org/unit"
@@ -244,17 +245,21 @@ func (h HyperlinkStyle) Layout(gtx layout.Context) layout.Dimensions {
 		col = Mix(col, sc.Text, 0.25*st.press)
 		l := Text(th, h.Role, h.Text).WithColor(col)
 		l.Weight = font.Medium
+		m := op.Record(gtx.Ops)
 		d := l.Layout(gtx)
-		// Underline grows in on hover.
-		uw := int(float32(d.Size.X) * (0.25 + 0.75*st.hover))
-		if st.hover > 0 {
+		text := m.Stop()
+		// Focus tints the background: a ring would cross the letters.
+		fillRRect(gtx, image.Rectangle{Max: d.Size}, gtx.Dp(3), WithAlpha(th.Scheme.Focus, 0.5*st.focus))
+		text.Add(gtx.Ops)
+		// Underline grows in on hover and focus.
+		if on := max(st.hover, st.focus); on > 0 {
+			uw := int(float32(d.Size.X) * (0.25 + 0.75*on))
 			y := d.Size.Y - gtx.Dp(2)
-			fillRRect(gtx, image.Rect(0, y, uw, y+max(1, gtx.Dp(1))), 0, WithAlpha(col, 0.3+0.7*st.hover))
+			fillRRect(gtx, image.Rect(0, y, uw, y+max(1, gtx.Dp(1))), 0, WithAlpha(col, 0.3+0.7*on))
 		}
 		area := clip.Rect{Max: d.Size}.Push(gtx.Ops)
 		pointer.CursorPointer.Add(gtx.Ops)
 		area.Pop()
-		focusRing(gtx, th, image.Rectangle{Max: d.Size}, gtx.Dp(3), st.focus)
 		return d
 	})
 }

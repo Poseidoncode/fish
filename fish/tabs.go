@@ -3,12 +3,15 @@
 package fish
 
 import (
-	"gioui.org/io/key"
 	"image"
 
+	"gioui.org/gesture"
+	"gioui.org/io/key"
+	"gioui.org/io/pointer"
 	"gioui.org/io/semantic"
 	"gioui.org/layout"
 	"gioui.org/op"
+	"gioui.org/op/clip"
 	"gioui.org/widget"
 )
 
@@ -18,6 +21,33 @@ type Tabs struct {
 	Selected int
 	clicks   []widget.Clickable
 	changed  bool
+
+	// Scrolling of tab bars that are wider than their space.
+	scroll gesture.Scroll
+	offset int
+	shown  int // the tab last scrolled into view, plus 1
+	view   int // the width it was scrolled into
+}
+
+// scrollTabs updates the scroll offset of a tab bar of width total in a
+// space of width view. When the selection changes, it brings the selected
+// tab, at x with width w, into view.
+func (t *Tabs) scrollTabs(gtx layout.Context, view, total, x, w int) {
+	over := total - view
+	if over <= 0 {
+		t.offset, t.shown = 0, 0
+		return
+	}
+	t.offset += t.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Horizontal,
+		pointer.ScrollRange{Min: -t.offset, Max: over - t.offset}, pointer.ScrollRange{})
+	if t.shown != t.Selected+1 || t.view != view {
+		t.shown, t.view = t.Selected+1, view
+		// Show a bit of the next tab too, to hint that there is more.
+		peek := gtx.Dp(24)
+		t.offset = max(t.offset, x+w+peek-view)
+		t.offset = min(t.offset, x-peek)
+	}
+	t.offset = max(0, min(over, t.offset))
 }
 
 // Changed reports whether the selection changed since the last call.
@@ -36,6 +66,9 @@ func (t *Tabs) update(gtx layout.Context, n int) {
 		// as well as in columns.
 		for _, m := range arrowKeys(gtx, &t.clicks[i]) {
 			j := i + m.X + m.Y
+			if isRTL(gtx) {
+				j = i - m.X + m.Y
+			}
 			if m.Home {
 				j = 0
 			} else if m.End {
@@ -91,7 +124,7 @@ func SegmentedControl(th *Theme, state *Tabs, labels ...string) TabBarStyle {
 	return TabBarStyle{State: state, Labels: labels, Variant: Segmented, th: th}
 }
 
-// Layout draws the tabs.
+// Layout draws the tabs. Tabs that don't fit the available width scroll.
 func (t TabBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := t.th
 	sc := &th.Scheme
@@ -146,8 +179,20 @@ func (t TabBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 	if !seg && t.Fill {
 		size.X = gtx.Constraints.Max.X
 	}
+	if isRTL(gtx) {
+		for i, w := range widths {
+			xs[i] = size.X - xs[i] - w
+		}
+	}
 
 	sel := t.State.Selected
+	view := image.Pt(min(size.X, gtx.Constraints.Max.X), h)
+	t.State.scrollTabs(gtx, view.X, size.X, xs[sel], widths[sel])
+	if size.X > view.X {
+		defer clip.Rect{Max: view}.Push(gtx.Ops).Pop()
+		t.State.scroll.Add(gtx.Ops)
+		defer op.Offset(image.Pt(-t.State.offset, 0)).Push(gtx.Ops).Pop()
+	}
 	ix := th.Animate(gtx, t.State, slotValue, float32(xs[sel]), th.Motion.Normal)
 	iw := th.Animate(gtx, t.State, slotExtra, float32(widths[sel]), th.Motion.Normal)
 
@@ -199,10 +244,10 @@ func (t TabBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 			o := op.Offset(image.Pt((r.Dx()-d.Size.X)/2, (r.Dy()-d.Size.Y)/2)).Push(gtx.Ops)
 			call.Add(gtx.Ops)
 			o.Pop()
-			focusRing(gtx, th, r.Inset(gtx.Dp(2)), rr-inset, focus)
+			focusRingInside(gtx, th, r.Inset(gtx.Dp(2)), rr-inset, focus)
 			return layout.Dimensions{Size: r.Max}
 		})
 		off.Pop()
 	}
-	return layout.Dimensions{Size: size}
+	return layout.Dimensions{Size: view}
 }

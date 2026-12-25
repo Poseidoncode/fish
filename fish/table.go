@@ -196,6 +196,35 @@ func (s TableStyle) update(gtx layout.Context) {
 	}
 }
 
+// prune forgets the state of rows that scrolled out of view, once there
+// are many more of them than visible rows.
+func (t *Table) prune() {
+	first, count := t.List.Position.First, t.List.Position.Count
+	if len(t.rows) <= 64+4*count {
+		return
+	}
+	keep := make(map[int]*widget.Clickable, count+4)
+	for pos := max(0, first-2); pos < min(len(t.order), first+count+2); pos++ {
+		if c := t.rows[t.order[pos]]; c != nil {
+			keep[t.order[pos]] = c
+		}
+	}
+	t.rows = keep
+}
+
+// keyArea lets the available space take keyboard focus for tag, without
+// keeping clicks from what is below, and draws its focus ring.
+func keyArea(gtx layout.Context, th *Theme, tag event.Tag) {
+	r := image.Rectangle{Max: gtx.Constraints.Max}
+	area := clip.Rect(r).Push(gtx.Ops)
+	pass := pointer.PassOp{}.Push(gtx.Ops)
+	event.Op(gtx.Ops, tag)
+	pass.Pop()
+	area.Pop()
+	focus := th.AnimateBool(gtx, tag, slotFocus, th.keyFocus(gtx, tag), th.Motion.Fast)
+	focusRing(gtx, th, r.Inset(gtx.Dp(4)), 0, focus)
+}
+
 // position returns the visual position of the selected row.
 func (t *Table) position() int {
 	for i, r := range t.order {
@@ -246,11 +275,8 @@ func (s TableStyle) Layout(gtx layout.Context) layout.Dimensions {
 	rowH := gtx.Dp(th.dense(44))
 	defer func() {
 		// Make the table focusable for the arrow keys.
-		area := clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops)
-		pass := pointer.PassOp{}.Push(gtx.Ops)
-		event.Op(gtx.Ops, &t.focusKey)
-		pass.Pop()
-		area.Pop()
+		keyArea(gtx, th, &t.focusKey)
+		t.prune()
 	}()
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
