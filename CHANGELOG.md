@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
 
 Fish now needs Go 1.25, because the fixed versions of its dependencies do.
 
