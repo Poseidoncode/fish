@@ -41,6 +41,12 @@ Since v1.4 there are long-run measurements too:
 | `TestSoak` (same) | Hours of simulated data, live heap each hour | within 5% from hour 1 |
 | `idle-cpu.sh` (here) | CPU of the real program in an X11 window under Xvfb, idle and live | idle under 1% |
 
+On a Mac, `macos-resources.sh [seconds [package]]` measures the real
+program in a real window on the machine's GPU: CPU, RSS and physical
+footprint when idle and live, and the time from launch to the first window.
+`PURGE=1` clears the file cache before each launch for a cold start. Name the
+GPU with `FISH_GPU` when saving its output to `results/`.
+
 `TestSoak` takes `-soak 48h` for longer runs. A wall-clock four-hour run
 of the real program is: start `go run ./examples/monitoring`, note its
 memory (`ps -o rss`) after the first hour and again at the fourth.
