@@ -6,26 +6,12 @@ package fishapp
 #cgo CFLAGS: -x objective-c -fobjc-arc
 #cgo LDFLAGS: -framework Cocoa
 
-#import <Cocoa/Cocoa.h>
 #include <stdlib.h>
+#include "tray_darwin.h"
 
-extern void fishappMenuClicked(int owner, int item);
-extern void fishappActivated(int owner);
-
-@interface FishAppTarget : NSObject
-@property int owner;
-- (void)clicked:(id)sender;
-- (void)activated:(id)sender;
-@end
-
-@implementation FishAppTarget
-- (void)clicked:(id)sender {
-	fishappMenuClicked(self.owner, (int)[sender tag]);
-}
-- (void)activated:(id)sender {
-	fishappActivated(self.owner);
-}
-@end
+// FishAppTarget is implemented in tray_darwin.m. A definition here would
+// be linked twice, because cgo copies this preamble into _cgo_export.c
+// for the //export functions below.
 
 static NSMutableDictionary<NSNumber *, NSStatusItem *> *fishappItems;
 static NSMutableDictionary<NSNumber *, FishAppTarget *> *fishappTargets;
