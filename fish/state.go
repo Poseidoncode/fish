@@ -3,14 +3,15 @@
 package fish
 
 import (
+	"github.com/Poseidoncode/loaves/io/event"
 	"image"
 	"time"
 
-	"gioui.org/gesture"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
 )
 
 // gestures holds pointer state that some styles need beyond what Gio's
@@ -69,4 +70,23 @@ func (th *Theme) trackHover(gtx layout.Context, id any, size image.Point) (bool,
 func (th *Theme) Hovered(gtx layout.Context, id any, size image.Point) bool {
 	h, _ := th.trackHover(gtx, id, size)
 	return h
+}
+
+// KeyFocused reports whether tag has focus that came from the keyboard,
+// so a custom widget shows a focus ring only then, as Fish's own do. It
+// also makes tag focusable with Tab.
+//
+// Experimental: added for the dock package (v1.9); it may change or be
+// removed in any minor release of Fish v1.
+func (th *Theme) KeyFocused(gtx layout.Context, tag event.Tag) bool {
+	return th.keyFocus(gtx, tag)
+}
+
+// FocusRing draws the theme's focus ring just outside r, with corners of
+// the given radius in pixels.
+//
+// Experimental: added for the dock package (v1.9); it may change or be
+// removed in any minor release of Fish v1.
+func FocusRing(gtx layout.Context, th *Theme, r image.Rectangle, radius int) {
+	focusRing(gtx, th, r, radius, 1)
 }

@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"gioui.org/gpu/headless"
-	"gioui.org/io/input"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/gpu/headless"
+	"github.com/Poseidoncode/loaves/io/input"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
 
 	"github.com/Poseidoncode/fish/fish"
 	"github.com/Poseidoncode/fish/fish/fonts"

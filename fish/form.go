@@ -10,37 +10,37 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/io/system"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Rule checks a value and returns an error message, or "" if it is valid.
 type Rule func(value string) string
 
-// Required rejects empty values.
+// Required rejects empty values. Its message comes from th.Strings when
+// the value is checked, so it follows a change of language.
 func (th *Theme) Required() Rule {
-	msg := th.Strings.Required
 	return func(v string) string {
 		if strings.TrimSpace(v) == "" {
-			return msg
+			return th.Strings.Required
 		}
 		return ""
 	}
 }
 
-// MinLength rejects values shorter than n characters.
+// MinLength rejects values shorter than n characters. Its message comes
+// from th.Strings when the value is checked.
 func (th *Theme) MinLength(n int) Rule {
-	msg := fmt.Sprintf(th.Strings.TooShort, n)
 	return func(v string) string {
 		if v != "" && utf8.RuneCountInString(v) < n {
-			return msg
+			return fmt.Sprintf(th.Strings.TooShort, n)
 		}
 		return ""
 	}
@@ -48,12 +48,12 @@ func (th *Theme) MinLength(n int) Rule {
 
 var emailRE = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
-// EmailRule rejects values that do not look like an email address.
+// EmailRule rejects values that do not look like an email address. Its
+// message comes from th.Strings when the value is checked.
 func (th *Theme) EmailRule() Rule {
-	msg := th.Strings.InvalidEmail
 	return func(v string) string {
 		if v != "" && !emailRE.MatchString(strings.TrimSpace(v)) {
-			return msg
+			return th.Strings.InvalidEmail
 		}
 		return ""
 	}

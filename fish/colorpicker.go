@@ -12,18 +12,18 @@ import (
 	"strconv"
 	"strings"
 
-	"gioui.org/f32"
-	"gioui.org/gesture"
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // ColorPicker is the state of a color picker, held as hue, saturation and
@@ -368,7 +368,7 @@ func (s ColorPickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 						semantic.Button.Add(gtx.Ops)
 						semantic.DescriptionOp(c.hexes[i]).Add(gtx.Ops)
 						st := clickState(gtx, th, cl)
-						d := gtx.Dp(26)
+						d := gtx.Dp(th.dense(26))
 						ctr := image.Pt(d/2, d/2)
 						sel := sw.R == cur.R && sw.G == cur.G && sw.B == cur.B
 						r := d/2 - int(float32(gtx.Dp(2))*(1-st.hover))

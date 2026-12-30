@@ -3,15 +3,17 @@
 package fish
 
 import (
+	"cmp"
+	"github.com/Poseidoncode/loaves/io/semantic"
 	"image"
 
-	"gioui.org/gesture"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // TextFieldStyle draws a labeled, bordered text input over widget.Editor.
@@ -79,7 +81,7 @@ func (t TextFieldStyle) box(gtx layout.Context) layout.Dimensions {
 	focus := th.AnimateBool(gtx, e, slotFocus, en && focused, th.Motion.Fast)
 
 	padX, padY := gtx.Dp(12), gtx.Dp(9)
-	minH := gtx.Dp(40)
+	minH := gtx.Dp(th.dense(40))
 	if !e.SingleLine {
 		minH = gtx.Dp(96)
 	}
@@ -128,13 +130,22 @@ func (t TextFieldStyle) box(gtx layout.Context) layout.Dimensions {
 	if !en {
 		bg, border = sc.SurfaceSunken, sc.Border
 	}
-	// Soft halo while focused.
-	if focus > 0 {
-		halo := gtx.Dp(3)
-		fillRRect(gtx, rect.Inset(-halo), rr+halo, WithAlpha(accent, 0.18*focus))
+	ck := chromeKey{
+		kind: chromeField, rect: rect, corners: uniform(rr), fill: bg, border: border,
+		width: float32(gtx.Dp(1)) + float32(gtx.Dp(0.5))*focus,
 	}
-	fillRRect(gtx, rect, rr, bg)
-	strokeRRect(gtx, rect, rr, float32(gtx.Dp(1))+float32(gtx.Dp(0.5))*focus, border)
+	if focus > 0 {
+		ck.overlay = WithAlpha(accent, 0.18*focus)
+	}
+	th.chrome(gtx, ck, func(gtx layout.Context) {
+		// Soft halo while focused.
+		if ck.overlay.A > 0 {
+			halo := gtx.Dp(3)
+			fillRRect(gtx, ck.rect.Inset(-halo), rr+halo, ck.overlay)
+		}
+		fillRRect(gtx, ck.rect, rr, ck.fill)
+		strokeRRect(gtx, ck.rect, rr, ck.width, ck.border)
+	})
 
 	// Clicking anywhere in the box focuses the editor.
 	area := clip.Rect(rect).Push(gtx.Ops)
@@ -170,7 +181,17 @@ func (t TextFieldStyle) editor(gtx layout.Context) layout.Dimensions {
 	gtx.Constraints.Min.Y = max(gtx.Constraints.Min.Y, hdims.Size.Y)
 	gtx.Constraints.Min.X = max(gtx.Constraints.Min.X, hdims.Size.X)
 	e.LineHeightScale = lh
+	m := op.Record(gtx.Ops)
 	dims := e.Layout(gtx, th.Shaper, f, spec.Size, colorMacro(gtx, textCol), colorMacro(gtx, WithAlpha(sc.Primary.Base, 0.28)))
+	edit := m.Stop()
+	// Gio's editor gives screen readers no name, so a node around it
+	// carries the field's label, or its placeholder.
+	area := clip.Rect{Max: dims.Size}.Push(gtx.Ops)
+	if name := cmp.Or(t.Label, t.Placeholder); name != "" {
+		semantic.LabelOp(name).Add(gtx.Ops)
+	}
+	edit.Add(gtx.Ops)
+	area.Pop()
 	if e.Len() == 0 {
 		hintCall.Add(gtx.Ops)
 	}

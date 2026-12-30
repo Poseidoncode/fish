@@ -13,8 +13,8 @@ import (
 	"strings"
 	"sync"
 
-	"gioui.org/font"
-	"gioui.org/font/opentype"
+	"github.com/Poseidoncode/loaves/font"
+	"github.com/Poseidoncode/loaves/font/opentype"
 	"golang.org/x/image/font/gofont/gomono"
 	"golang.org/x/image/font/gofont/gomonobold"
 )
@@ -208,6 +208,45 @@ var cjkCandidates = []string{
 // system and not bundled.
 func FindCJK() string {
 	return findFont(cjkCandidates)
+}
+
+// arabicCandidates are common fonts with Arabic letters. DejaVu Sans
+// covers Arabic and comes with most Linux desktops.
+var arabicCandidates = []string{
+	`C:\Windows\Fonts\segoeui.ttf`,
+	`C:\Windows\Fonts\tahoma.ttf`,
+	"/System/Library/Fonts/SFArabic.ttf",
+	"/System/Library/Fonts/GeezaPro.ttc",
+	"/System/Library/Fonts/Supplemental/GeezaPro.ttc",
+	"/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+	"/usr/share/fonts/opentype/noto/NotoSansArabic-Regular.ttf",
+	"/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",
+	"/usr/share/fonts/google-noto/NotoSansArabic-Regular.ttf",
+	"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+	"/usr/share/fonts/dejavu/DejaVuSans.ttf",
+	"/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+}
+
+// FindArabic returns the path of an installed font with Arabic letters,
+// or "" if none of the usual ones is present. Like FindCJK, it reads the
+// user's system and bundles nothing.
+func FindArabic() string {
+	return findFont(arabicCandidates)
+}
+
+// ForLanguage returns the path of an installed font for a language whose
+// letters Inter lacks, such as Chinese, Japanese, Korean or Arabic, or ""
+// when Inter covers it or no font was found. lang is a tag such as "ja"
+// or "ar-EG".
+func ForLanguage(lang string) string {
+	base, _, _ := strings.Cut(strings.ToLower(strings.ReplaceAll(lang, "_", "-")), "-")
+	switch base {
+	case "zh", "ja", "ko":
+		return FindCJK()
+	case "ar", "fa", "ur", "ps", "ckb", "ug", "sd":
+		return FindArabic()
+	}
+	return ""
 }
 
 func findFont(candidates []string) string {

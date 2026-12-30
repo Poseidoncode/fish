@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("package A\nimport(\"layout\"\n\"paint\"\n\"widget\"\n\"data\"\n\"fish\")\ntype Orders struct{widget.A}\nfunc(*Orders)Layout(A)A{paint.A(A{0(0(data.A)%layout.A(0(fish.A)) )})}")

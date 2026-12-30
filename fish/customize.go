@@ -5,9 +5,9 @@ package fish
 import (
 	"image/color"
 
-	"gioui.org/font"
-	"gioui.org/layout"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/font"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // A Tweak changes theme tokens, such as colors, corner radii or text
@@ -142,6 +142,12 @@ func Typeface(face font.Typeface) Tweak {
 // Dense makes controls compact, for data-heavy areas.
 func Dense() Tweak {
 	return func(th *Theme) { th.Density = Compact }
+}
+
+// ForTouch makes targets big enough for a finger, as on phones; see
+// Touch.
+func ForTouch() Tweak {
+	return func(th *Theme) { th.Density = Touch }
 }
 
 // Tweaks combines several tweaks into one, so a look can be named and

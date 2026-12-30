@@ -5,12 +5,12 @@ package fish
 import (
 	"image"
 
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // FileFieldStyle is a drop-zone style button that shows the chosen file.

@@ -8,10 +8,10 @@ import (
 	"runtime"
 	"time"
 
-	"gioui.org/font"
-	"gioui.org/layout"
-	"gioui.org/text"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/font"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
 
 	"github.com/Poseidoncode/fish/fish/fonts"
 )
@@ -19,6 +19,8 @@ import (
 // TextRole selects a step of the type scale.
 type TextRole uint8
 
+// The steps of the type scale, from the largest; Theme.Type holds the
+// size, weight and line height of each.
 const (
 	Display TextRole = iota
 	Title
@@ -113,8 +115,10 @@ type Theme struct {
 	NoTextCache bool
 
 	fallback    []font.FontFace
+	noSystem    bool         // the shaper leaves out the system's fonts
 	focus       map[any]bool // focused tags: whether focus came from a pointer
 	labels      labelCache
+	chromes     chromeCache
 	anims       animStore
 	root        rootState
 	overlays    overlays
@@ -133,6 +137,7 @@ type Theme struct {
 	perf        perfState
 	styles      map[themeStyle]uint64
 	styleNext   uint64
+	typing      bool // a text field had focus this frame, for Shortcuts
 }
 
 // themeStyle holds the theme fields that change drawing and are not
@@ -145,10 +150,13 @@ type themeStyle struct {
 	finger unit.Dp
 	hc     bool
 	crisp  bool
-	str    [21]string
+	str    [23]string
 	days   [7]string
 	month  uintptr
 	day    uintptr
+	mday   uintptr
+	smonth uintptr
+	nums   NumberFormat
 }
 
 // styleVersion returns a number that identifies the fields in themeStyle.
@@ -157,17 +165,24 @@ func (th *Theme) styleVersion() uint64 {
 	cur := themeStyle{
 		face: th.Face, typ: th.Type, radius: th.Radius, finger: th.FingerSize,
 		hc: th.HighContrast, crisp: th.CrispText,
-		str: [21]string{s.Select, s.PickDate, s.PickTime, s.Done, s.Close, s.Search, s.NoResults,
+		str: [23]string{s.Select, s.PickDate, s.PickTime, s.Done, s.Close, s.Search, s.NoResults,
 			s.AM, s.PM, s.Required, s.TooShort, s.InvalidEmail, s.Invalid,
 			s.PreviousMonth, s.NextMonth, s.Hue, s.SaturationBrightness,
-			s.Reorder, s.Actions, s.Previous, s.Next},
+			s.Reorder, s.Actions, s.Previous, s.Next, s.Expand, s.Collapse},
 		days: s.Dates.Weekdays,
+		nums: s.Numbers,
 	}
 	if s.Dates.Month != nil {
 		cur.month = reflect.ValueOf(s.Dates.Month).Pointer()
 	}
 	if s.Dates.Day != nil {
 		cur.day = reflect.ValueOf(s.Dates.Day).Pointer()
+	}
+	if s.Dates.MonthDay != nil {
+		cur.mday = reflect.ValueOf(s.Dates.MonthDay).Pointer()
+	}
+	if s.Dates.ShortMonth != nil {
+		cur.smonth = reflect.ValueOf(s.Dates.ShortMonth).Pointer()
 	}
 	// Each look gets a lasting number, so that Theme.Override can switch
 	// looks every frame without making caches lay their content out again.
@@ -189,12 +204,13 @@ func (th *Theme) styleVersion() uint64 {
 type Option func(*themeConfig)
 
 type themeConfig struct {
-	dark   bool
-	hc     bool
-	str    *Strings
-	accent Accent
-	extra  []font.FontFace
-	shaper *text.Shaper
+	dark     bool
+	hc       bool
+	str      *Strings
+	accent   Accent
+	extra    []font.FontFace
+	shaper   *text.Shaper
+	noSystem bool
 }
 
 // WithDark selects the dark color scheme.
@@ -203,9 +219,19 @@ func WithDark(dark bool) Option { return func(c *themeConfig) { c.dark = dark } 
 // WithAccent sets the accent color.
 func WithAccent(a Accent) Option { return func(c *themeConfig) { c.accent = a } }
 
-func newShaper(fallback []font.FontFace) *text.Shaper {
+// WithSystemFonts(false) leaves the fonts installed on the system out of
+// the theme's shaper, so text renders the same on every machine: only
+// the embedded fonts and those added with WithFallbackFonts or
+// AddFallbackFonts are used. Screenshot tests want this. By default the
+// system's fonts are used for characters the other fonts lack.
+func WithSystemFonts(on bool) Option { return func(c *themeConfig) { c.noSystem = !on } }
+
+func newShaper(fallback []font.FontFace, noSystem bool) *text.Shaper {
 	coll := append([]font.FontFace{}, fallback...)
 	coll = append(coll, fonts.Collection()...)
+	if noSystem {
+		return text.NewShaper(text.NoSystemFonts(), text.WithCollection(coll))
+	}
 	return text.NewShaper(text.WithCollection(coll))
 }
 
@@ -216,7 +242,7 @@ func newShaper(fallback []font.FontFace) *text.Shaper {
 // theme made WithShaper.
 func (th *Theme) AddFallbackFonts(faces ...font.FontFace) {
 	th.fallback = append(append([]font.FontFace{}, faces...), th.fallback...)
-	th.Shaper = newShaper(th.fallback)
+	th.Shaper = newShaper(th.fallback, th.noSystem)
 }
 
 // WithFallbackFonts adds faces used for scripts that Inter does not cover,
@@ -256,6 +282,7 @@ func NewTheme(opts ...Option) *Theme {
 		CrispText:  true,
 		// Phones and tablets use touch from the first tap.
 		touch:           runtime.GOOS == "android" || runtime.GOOS == "ios",
+		Density:         defaultDensity(),
 		DebugBoundaries: os.Getenv("FISH_DEBUG_BOUNDARIES") != "",
 		PerfOverlay:     os.Getenv("FISH_PERF") != "",
 	}
@@ -269,7 +296,8 @@ func NewTheme(opts ...Option) *Theme {
 		// Text still uses Inter wherever it has the glyphs, because
 		// components always ask for Inter by name.
 		th.fallback = append([]font.FontFace{}, cfg.extra...)
-		th.Shaper = newShaper(th.fallback)
+		th.noSystem = cfg.noSystem
+		th.Shaper = newShaper(th.fallback, th.noSystem)
 	}
 	th.Type = [numRoles]TextSpec{
 		Display:    {Size: 34, Weight: font.Bold, LineHeight: 1.15},
@@ -316,4 +344,13 @@ func (th *Theme) Dark() bool { return th.Scheme.Dark }
 
 func (th *Theme) font(w font.Weight) font.Font {
 	return font.Font{Typeface: th.Face, Weight: w}
+}
+
+// defaultDensity is Touch on phones and tablets, where fingers press the
+// controls.
+func defaultDensity() Density {
+	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
+		return Touch
+	}
+	return Comfortable
 }

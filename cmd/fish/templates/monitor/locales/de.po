@@ -1,0 +1,64 @@
+# Translation into German.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: internal/ui/ui.go:154
+#, go-format
+msgid "Oven temperature above %.0f °C"
+msgstr "Ofentemperatur über %.0f °C"
+
+#: internal/ui/ui.go:244 internal/ui/ui.go:295
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: internal/ui/ui.go:245
+msgid "Warning"
+msgstr "Warnung"
+
+#: internal/ui/ui.go:246
+#, go-format
+msgid "Alarm %.0f °C"
+msgstr "Alarm %.0f °C"
+
+#: internal/ui/ui.go:265
+msgid "Line 1"
+msgstr "Linie 1"
+
+#. TRANSLATORS: the production line's name and how many alarms wait.
+#: internal/ui/ui.go:268
+#, go-format
+msgid "Line 1 · %d to acknowledge"
+msgid_plural "Line 1 · %d to acknowledge"
+msgstr[0] "Linie 1 · %d zu quittieren"
+msgstr[1] "Linie 1 · %d zu quittieren"
+
+#: internal/ui/ui.go:275 main.go:92
+msgid "Pause"
+msgstr "Pause"
+
+#: internal/ui/ui.go:301
+msgid "Pressure"
+msgstr "Druck"
+
+#: internal/ui/ui.go:307
+msgid "Flow"
+msgstr "Durchfluss"
+
+#: internal/ui/ui.go:313
+msgid "Oven TT-101"
+msgstr "Ofen TT-101"
+
+#: main.go:91
+#, go-format
+msgid "Show %s"
+msgstr "%s anzeigen"
+
+#: main.go:94
+msgid "Quit"
+msgstr "Beenden"

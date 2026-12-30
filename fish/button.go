@@ -3,21 +3,22 @@
 package fish
 
 import (
+	"cmp"
 	"image"
 	"image/color"
 	"math"
 	"sync"
 	"time"
 
-	"gioui.org/f32"
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // ButtonKind selects the emphasis of a button.
@@ -39,6 +40,7 @@ const (
 // ControlSize selects the size of buttons and other controls.
 type ControlSize uint8
 
+// Control sizes; Medium is the default.
 const (
 	Medium ControlSize = iota
 	Small
@@ -80,6 +82,7 @@ type ButtonStyle struct {
 	iconOnly  bool      // draws glyph instead of text
 	glyph     GlyphKind // glyph of an icon-only segment
 	glyphTurn float32   // rotation of glyph, in turns
+	name      string    // screen reader name of an icon-only segment
 }
 
 // Button returns a primary button.
@@ -229,8 +232,8 @@ func (b ButtonStyle) draw(gtx layout.Context, k corners, st interaction) layout.
 	spec := b.Size.spec()
 	spec.height = b.th.dense(spec.height)
 	semantic.Button.Add(gtx.Ops)
-	if b.Text != "" {
-		semantic.LabelOp(b.Text).Add(gtx.Ops)
+	if name := cmp.Or(b.Text, b.name); name != "" {
+		semantic.LabelOp(name).Add(gtx.Ops)
 	}
 	col := kindColors(th, b.Kind, gtx.Enabled())
 	if b.selected > 0 && gtx.Enabled() {
@@ -271,12 +274,20 @@ func (b ButtonStyle) draw(gtx layout.Context, k corners, st interaction) layout.
 	rr := k.nw
 
 	t := pressScale(gtx, size, st.press)
-	if (b.Kind == Primary || b.Kind == Destructive) && gtx.Enabled() {
-		Shadow(gtx, th, rect, rr, unit.Dp(1.5*(1-st.press)))
+	ck := chromeKey{
+		kind: chromeButton, rect: rect, corners: k, fill: col.bg,
+		overlay: stateOverlay(overlayBase(th, b.Kind, col.fg), st.hover, st.press),
+		border:  col.border, width: float32(gtx.Dp(1)),
 	}
-	fillCorners(gtx, rect, k, col.bg)
-	fillCorners(gtx, rect, k, stateOverlay(overlayBase(th, b.Kind, col.fg), st.hover, st.press))
-	strokeCorners(gtx, rect, k, float32(gtx.Dp(1)), col.border)
+	if (b.Kind == Primary || b.Kind == Destructive) && gtx.Enabled() {
+		ck.elev = unit.Dp(1.5 * (1 - st.press))
+	}
+	th.chrome(gtx, ck, func(gtx layout.Context) {
+		Shadow(gtx, th, ck.rect, rr, ck.elev)
+		fillCorners(gtx, ck.rect, ck.corners, ck.fill)
+		fillCorners(gtx, ck.rect, ck.corners, ck.overlay)
+		strokeCorners(gtx, ck.rect, ck.corners, ck.width, ck.border)
+	})
 	off := op.Offset(image.Pt((size.X-cdims.Size.X)/2, (size.Y-cdims.Size.Y)/2)).Push(gtx.Ops)
 	content.Add(gtx.Ops)
 	off.Pop()

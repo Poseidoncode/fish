@@ -1,0 +1,98 @@
+package ui
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"strconv"
+	"strings"
+
+	"github.com/Poseidoncode/fish/data"
+	"github.com/Poseidoncode/fish/i18n"
+)
+
+// Item is one row of the table.
+type Item struct {
+	SKU      string
+	Name     string
+	Category string
+	Stock    int
+	Cents    int64
+
+	stockText, priceText string
+}
+
+// Low reports whether the item should be reordered.
+func (it *Item) Low() bool { return it.Stock < 20 }
+
+// Price returns the price as text, such as "$12.50".
+func (it *Item) Price() string { return it.priceText }
+
+// Categories are the item categories, in the order the filter shows them.
+// The data keeps them in English; the window translates them.
+var Categories = []string{i18n.Mark("Hardware"), i18n.Mark("Electrical"), i18n.Mark("Plumbing"), i18n.Mark("Garden"), i18n.Mark("Tools"), i18n.Mark("Paint")}
+
+// MakeItems makes n believable items. The same n always gives the same
+// items, which keeps the tests stable.
+func MakeItems(n int) []Item {
+	adjectives := []string{"Steel", "Brass", "Compact", "Heavy-duty", "Outdoor", "Cordless", "Matte", "Flexible"}
+	nouns := map[string][]string{
+		"Hardware":   {"hinge", "bracket", "anchor", "bolt set"},
+		"Electrical": {"socket", "cable reel", "switch", "LED strip"},
+		"Plumbing":   {"valve", "pipe clamp", "faucet", "trap"},
+		"Garden":     {"hose", "sprinkler", "planter", "shears"},
+		"Tools":      {"drill", "wrench", "saw", "level"},
+		"Paint":      {"roller", "primer", "brush", "tape"},
+	}
+	r := rand.New(rand.NewPCG(7, 11))
+	out := make([]Item, n)
+	for i := range out {
+		it := &out[i]
+		it.Category = Categories[r.IntN(len(Categories))]
+		ns := nouns[it.Category]
+		it.Name = adjectives[r.IntN(len(adjectives))] + " " + ns[r.IntN(len(ns))]
+		it.SKU = fmt.Sprintf("%s-%05d", strings.ToUpper(it.Category[:3]), 10000+i)
+		it.Stock = r.IntN(400)
+		it.Cents = int64(199 + r.IntN(25_000))
+		it.stockText = strconv.Itoa(it.Stock)
+		it.priceText = fmt.Sprintf("$%d.%02d", it.Cents/100, it.Cents%100)
+	}
+	return out
+}
+
+// The columns of Frame.
+const (
+	colSKU = iota
+	colName
+	colCategory
+	colStock
+	colPrice
+)
+
+// Frame returns the items as a data frame, column by column: the SKU,
+// the name, the category (shown translated), the stock and the price in
+// cents (shown as dollars). The grid, sorting, filtering and CSV export
+// work on it.
+func Frame(items []Item) *data.Frame {
+	f := data.NewFrame(
+		data.Col("SKU", data.String).Sized(120),
+		data.Col("Name", data.String).Weighted(2),
+		data.Col("Category", data.String).Format(func(dst []byte, v data.Value) []byte {
+			return append(dst, Tr.T(v.Str)...)
+		}),
+		data.Col("Stock", data.Int).Sized(90),
+		data.Col("Price", data.Int).Sized(100).Format(func(dst []byte, v data.Value) []byte {
+			return fmt.Appendf(dst, "$%d.%02d", v.Int/100, v.Int%100)
+		}),
+	)
+	skus := make([]string, len(items))
+	names := make([]string, len(items))
+	cats := make([]string, len(items))
+	stock := make([]int64, len(items))
+	cents := make([]int64, len(items))
+	for i := range items {
+		it := &items[i]
+		skus[i], names[i], cats[i], stock[i], cents[i] = it.SKU, it.Name, it.Category, int64(it.Stock), it.Cents
+	}
+	f.AppendColumns(skus, names, cats, stock, cents)
+	return f
+}

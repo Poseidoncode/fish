@@ -1,0 +1,340 @@
+# Fish's own words in Japanese.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "fish"
+msgid "Select…"
+msgstr "選択…"
+
+msgctxt "fish"
+msgid "Pick a date"
+msgstr "日付を選択"
+
+msgctxt "fish"
+msgid "Pick a time"
+msgstr "時刻を選択"
+
+msgctxt "fish"
+msgid "Done"
+msgstr "完了"
+
+msgctxt "fish"
+msgid "Close"
+msgstr "閉じる"
+
+msgctxt "fish"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "fish"
+msgid "No results"
+msgstr "結果はありません"
+
+msgctxt "fish"
+msgid "AM"
+msgstr "午前"
+
+msgctxt "fish"
+msgid "PM"
+msgstr "午後"
+
+msgctxt "fish"
+msgid "This field is required."
+msgstr "この項目は必須です。"
+
+msgctxt "fish"
+msgid "Use at least %d characters."
+msgstr "%d 文字以上で入力してください。"
+
+msgctxt "fish"
+msgid "Enter a valid email address."
+msgstr "有効なメールアドレスを入力してください。"
+
+msgctxt "fish"
+msgid "This value is not valid."
+msgstr "この値は無効です。"
+
+msgctxt "fish"
+msgid "Previous month"
+msgstr "前の月"
+
+msgctxt "fish"
+msgid "Next month"
+msgstr "次の月"
+
+msgctxt "fish"
+msgid "Hue"
+msgstr "色相"
+
+msgctxt "fish"
+msgid "Saturation and brightness"
+msgstr "彩度と明度"
+
+msgctxt "fish"
+msgid "Reorder"
+msgstr "並べ替え"
+
+msgctxt "fish"
+msgid "Actions"
+msgstr "操作"
+
+msgctxt "fish"
+msgid "Previous"
+msgstr "前へ"
+
+msgctxt "fish"
+msgid "Next"
+msgstr "次へ"
+
+msgctxt "fish"
+msgid "Expand"
+msgstr "展開"
+
+msgctxt "fish"
+msgid "Collapse"
+msgstr "折りたたむ"
+
+msgctxt "fish controls"
+msgid "Normal"
+msgstr "正常"
+
+msgctxt "fish controls"
+msgid "Warning"
+msgstr "警告"
+
+msgctxt "fish controls"
+msgid "Fault"
+msgstr "故障"
+
+msgctxt "fish controls"
+msgid "Offline"
+msgstr "オフライン"
+
+msgctxt "fish controls"
+msgid "Critical"
+msgstr "緊急"
+
+msgctxt "fish controls"
+msgid "High"
+msgstr "高"
+
+msgctxt "fish controls"
+msgid "Medium"
+msgstr "中"
+
+msgctxt "fish controls"
+msgid "Low"
+msgstr "低"
+
+msgctxt "fish controls"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "fish controls"
+msgid "Unacknowledged"
+msgstr "未確認"
+
+msgctxt "fish controls"
+msgid "Active"
+msgstr "発生中"
+
+msgctxt "fish controls"
+msgid "Cleared"
+msgstr "復帰"
+
+msgctxt "fish controls"
+msgid "Acknowledged"
+msgstr "確認済み"
+
+msgctxt "fish controls"
+msgid "Acknowledge"
+msgstr "確認"
+
+msgctxt "fish controls"
+msgid "Acknowledge all"
+msgstr "すべて確認"
+
+msgctxt "fish controls"
+msgid "Priority"
+msgstr "優先度"
+
+msgctxt "fish controls"
+msgid "Time"
+msgstr "時刻"
+
+msgctxt "fish controls"
+msgid "Source"
+msgstr "発生元"
+
+msgctxt "fish controls"
+msgid "Message"
+msgstr "メッセージ"
+
+msgctxt "fish controls"
+msgid "State"
+msgstr "状態"
+
+msgctxt "fish controls"
+msgid "No alarms"
+msgstr "アラームはありません"
+
+msgctxt "fish controls"
+msgid "rising"
+msgstr "上昇中"
+
+msgctxt "fish controls"
+msgid "falling"
+msgstr "下降中"
+
+msgctxt "fish controls"
+msgid "steady"
+msgstr "安定"
+
+msgctxt "fish controls"
+msgid "out of range"
+msgstr "範囲外"
+
+msgctxt "fish date"
+msgid "{month} {year}"
+msgstr "{year}年{m}月"
+
+msgctxt "fish date"
+msgid "{mon} {day}, {year}"
+msgstr "{year}年{m}月{day}日"
+
+msgctxt "fish date"
+msgid "{mon} {day}"
+msgstr "{m}月{day}日"
+
+msgctxt "fish date"
+msgid "{mon} {year}"
+msgstr "{year}年{m}月"
+
+msgctxt "fish month"
+msgid "January"
+msgstr "1月"
+
+msgctxt "fish month"
+msgid "February"
+msgstr "2月"
+
+msgctxt "fish month"
+msgid "March"
+msgstr "3月"
+
+msgctxt "fish month"
+msgid "April"
+msgstr "4月"
+
+msgctxt "fish month"
+msgid "May"
+msgstr "5月"
+
+msgctxt "fish month"
+msgid "June"
+msgstr "6月"
+
+msgctxt "fish month"
+msgid "July"
+msgstr "7月"
+
+msgctxt "fish month"
+msgid "August"
+msgstr "8月"
+
+msgctxt "fish month"
+msgid "September"
+msgstr "9月"
+
+msgctxt "fish month"
+msgid "October"
+msgstr "10月"
+
+msgctxt "fish month"
+msgid "November"
+msgstr "11月"
+
+msgctxt "fish month"
+msgid "December"
+msgstr "12月"
+
+msgctxt "fish month short"
+msgid "Jan"
+msgstr "1月"
+
+msgctxt "fish month short"
+msgid "Feb"
+msgstr "2月"
+
+msgctxt "fish month short"
+msgid "Mar"
+msgstr "3月"
+
+msgctxt "fish month short"
+msgid "Apr"
+msgstr "4月"
+
+msgctxt "fish month short"
+msgid "May"
+msgstr "5月"
+
+msgctxt "fish month short"
+msgid "Jun"
+msgstr "6月"
+
+msgctxt "fish month short"
+msgid "Jul"
+msgstr "7月"
+
+msgctxt "fish month short"
+msgid "Aug"
+msgstr "8月"
+
+msgctxt "fish month short"
+msgid "Sep"
+msgstr "9月"
+
+msgctxt "fish month short"
+msgid "Oct"
+msgstr "10月"
+
+msgctxt "fish month short"
+msgid "Nov"
+msgstr "11月"
+
+msgctxt "fish month short"
+msgid "Dec"
+msgstr "12月"
+
+msgctxt "fish weekday"
+msgid "Su"
+msgstr "日"
+
+msgctxt "fish weekday"
+msgid "Mo"
+msgstr "月"
+
+msgctxt "fish weekday"
+msgid "Tu"
+msgstr "火"
+
+msgctxt "fish weekday"
+msgid "We"
+msgstr "水"
+
+msgctxt "fish weekday"
+msgid "Th"
+msgstr "木"
+
+msgctxt "fish weekday"
+msgid "Fr"
+msgstr "金"
+
+msgctxt "fish weekday"
+msgid "Sa"
+msgstr "土"

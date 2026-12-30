@@ -8,9 +8,9 @@ import (
 	"runtime/metrics"
 	"time"
 
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
 
 	"github.com/Poseidoncode/fish/fish/fonts"
 )

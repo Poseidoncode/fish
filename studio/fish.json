@@ -1,0 +1,11 @@
+{
+  "name": "Fish Studio",
+  "id": "io.github.poseidoncode.fish.studio",
+  "version": "0.1.0",
+  "description": "Lay out Fish screens and get readable Go code that you can keep editing by hand.",
+  "icon": "icon.png",
+  "publisher": "Fish contributors",
+  "homepage": "https://github.com/Poseidoncode/fish",
+  "categories": ["Development"],
+  "binary": "fish-studio"
+}

@@ -1,0 +1,20 @@
+name: DCO
+
+# Pull requests from forks must sign off every commit (CONTRIBUTING.md).
+# Branches of this repository are pushed by maintainers and not checked.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  signoff:
+    if: github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check Signed-off-by
+        run: tools/dco.sh "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"

@@ -1,0 +1,39 @@
+# Translation into zh-TW.
+msgid ""
+msgstr ""
+"Project-Id-Version: tutorial\n"
+"Language: zh-TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: main.go:46
+msgid "Focus timer"
+msgstr "專注計時器"
+
+#: main.go:46
+msgid "Time for a break."
+msgstr "該休息一下了。"
+
+#: ui.go:51
+#, go-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d 分鐘"
+
+#: ui.go:53
+msgid "Start"
+msgstr "開始"
+
+#: ui.go:55
+msgid "Stop"
+msgstr "停止"
+
+#: ui.go:60
+msgid "Length"
+msgstr "長度"
+
+#: ui.go:61
+msgid "Dark mode"
+msgstr "深色模式"

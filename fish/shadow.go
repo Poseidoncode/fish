@@ -7,12 +7,12 @@ import (
 	"image/color"
 	"math"
 
-	"gioui.org/f32"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // Shadow paints a soft drop shadow for a rounded rectangle at the given
@@ -93,6 +93,8 @@ type shadowImage struct {
 	// border of copied edge pixels around it, so stretching it samples
 	// the same colors as a separate image would.
 	pieces [9]image.Rectangle
+	// center is the color of the middle piece, a single pixel.
+	center color.NRGBA
 }
 
 func newShadowImage(r, blur int, col color.NRGBA) *shadowImage {
@@ -124,6 +126,7 @@ func newShadowImage(r, blur int, col color.NRGBA) *shadowImage {
 		full.Pix[i*4+3] = uint8(clamp01(a)*float32(col.A) + 0.5)
 	}
 	s := &shadowImage{ext: ext, corner: c}
+	s.center = full.NRGBAAt(c, c)
 	cuts := [3][2]int{{0, c}, {c, c + 1}, {c + 1, size}}
 	// Each piece takes its width plus a pixel of border on both sides.
 	at := [3]int{1, c + 3, c + 6}
@@ -167,7 +170,7 @@ func (s *shadowImage) draw(gtx layout.Context, r image.Rectangle) {
 	for row := 0; row < 3; row++ {
 		for col := 0; col < 3; col++ {
 			dst := image.Rect(xs[col], ys[row], xs[col+1], ys[row+1])
-			if dst.Empty() {
+			if dst.Empty() || row == 1 && col == 1 {
 				continue
 			}
 			src := s.pieces[row*3+col]
@@ -177,12 +180,24 @@ func (s *shadowImage) draw(gtx layout.Context, r image.Rectangle) {
 			tr := f32.Affine2D{}.Offset(f32.Pt(-float32(src.Min.X), -float32(src.Min.Y))).
 				Scale(f32.Pt(0, 0), f32.Pt(sx, sy)).
 				Offset(f32.Pt(float32(dst.Min.X), float32(dst.Min.Y)))
+			// Clip to dst before the transform: a whole-pixel rectangle
+			// is a plain rectangle to Gio, while the same rectangle
+			// clipped under the stretching transform would become a path
+			// that Gio draws into a stencil in every frame.
+			cl := clip.Rect(dst).Push(gtx.Ops)
 			st := op.Affine(tr).Push(gtx.Ops)
-			cl := clip.Rect(src).Push(gtx.Ops)
 			paint.PaintOp{}.Add(gtx.Ops)
-			cl.Pop()
 			st.Pop()
+			cl.Pop()
 		}
+	}
+	// The middle piece is one pixel stretched, so a plain fill draws it
+	// the same without a stretched image, which Gio would also stencil.
+	if mid := image.Rect(xs[1], ys[1], xs[2], ys[2]); !mid.Empty() {
+		cl := clip.Rect(mid).Push(gtx.Ops)
+		paint.ColorOp{Color: s.center}.Add(gtx.Ops)
+		paint.PaintOp{}.Add(gtx.Ops)
+		cl.Pop()
 	}
 }
 

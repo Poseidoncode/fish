@@ -1,0 +1,38 @@
+# Words to translate, collected by "fish i18n extract".
+msgid ""
+msgstr ""
+"Project-Id-Version: tutorial\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: main.go:46
+msgid "Focus timer"
+msgstr ""
+
+#: main.go:46
+msgid "Time for a break."
+msgstr ""
+
+#: ui.go:51
+#, go-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui.go:53
+msgid "Start"
+msgstr ""
+
+#: ui.go:55
+msgid "Stop"
+msgstr ""
+
+#: ui.go:60
+msgid "Length"
+msgstr ""
+
+#: ui.go:61
+msgid "Dark mode"
+msgstr ""

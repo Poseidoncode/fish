@@ -1,0 +1,12 @@
+// Package locales holds the program's translations: one PO file for each
+// language, such as ja.po. "fish i18n update" adds the program's new
+// words to them, and a translator fills them in with any PO editor;
+// "fish i18n new fr" starts another language.
+package locales
+
+import "embed"
+
+// FS holds the PO files.
+//
+//go:embed *.po
+var FS embed.FS

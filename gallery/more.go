@@ -9,14 +9,15 @@ import (
 	"math"
 	"strings"
 
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/text"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 
 	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/i18n"
 )
 
 // Files opens native file dialogs. The desktop demo provides one; the
@@ -112,9 +113,9 @@ type moreState struct {
 var (
 	firstNames = []string{"Ada", "Linus", "Grace", "Alan", "Mei", "Jonas", "Amara", "Kenji", "Sofia", "Omar", "Priya", "Lucas", "Hana", "Diego", "Freya", "Yusuf"}
 	lastNames  = []string{"Chen", "Weber", "Okafor", "Lin", "Sato", "Rossi", "Haddad", "Kim", "Novak", "Silva", "Ito", "Berg"}
-	teams      = []string{"Design", "Platform", "Mobile", "Growth", "Research", "Security"}
-	cities     = []string{"Taipei", "Berlin", "Lagos", "Tokyo", "Lisbon", "Toronto", "Seoul", "Nairobi", "Oslo", "Austin"}
-	countries  = []string{"Argentina", "Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile", "Denmark", "Egypt", "Finland", "France", "Germany", "Ghana", "Greece", "India", "Indonesia", "Ireland", "Italy", "Japan", "Kenya", "Malaysia", "Mexico", "Netherlands", "New Zealand", "Nigeria", "Norway", "Peru", "Philippines", "Poland", "Portugal", "Singapore", "South Korea", "Spain", "Sweden", "Switzerland", "Taiwan", "Thailand", "Turkey", "United Kingdom", "United States", "Vietnam"}
+	teams      = []string{i18n.Mark("Design"), i18n.Mark("Platform"), i18n.Mark("Mobile"), i18n.Mark("Growth"), i18n.Mark("Research"), i18n.Mark("Security")}
+	cities     = []string{i18n.Mark("Taipei"), i18n.Mark("Berlin"), i18n.Mark("Lagos"), i18n.Mark("Tokyo"), i18n.Mark("Lisbon"), i18n.Mark("Toronto"), i18n.Mark("Seoul"), i18n.Mark("Nairobi"), i18n.Mark("Oslo"), i18n.Mark("Austin")}
+	countries  = []string{i18n.Mark("Argentina"), i18n.Mark("Australia"), i18n.Mark("Austria"), i18n.Mark("Belgium"), i18n.Mark("Brazil"), i18n.Mark("Canada"), i18n.Mark("Chile"), i18n.Mark("Denmark"), i18n.Mark("Egypt"), i18n.Mark("Finland"), i18n.Mark("France"), i18n.Mark("Germany"), i18n.Mark("Ghana"), i18n.Mark("Greece"), i18n.Mark("India"), i18n.Mark("Indonesia"), i18n.Mark("Ireland"), i18n.Mark("Italy"), i18n.Mark("Japan"), i18n.Mark("Kenya"), i18n.Mark("Malaysia"), i18n.Mark("Mexico"), i18n.Mark("Netherlands"), i18n.Mark("New Zealand"), i18n.Mark("Nigeria"), i18n.Mark("Norway"), i18n.Mark("Peru"), i18n.Mark("Philippines"), i18n.Mark("Poland"), i18n.Mark("Portugal"), i18n.Mark("Singapore"), i18n.Mark("South Korea"), i18n.Mark("Spain"), i18n.Mark("Sweden"), i18n.Mark("Switzerland"), i18n.Mark("Taiwan"), i18n.Mark("Thailand"), i18n.Mark("Turkey"), i18n.Mark("United Kingdom"), i18n.Mark("United States"), i18n.Mark("Vietnam")}
 	swatches   = []color.NRGBA{fish.RGB(0x4f46e5), fish.RGB(0x2563eb), fish.RGB(0x0891b2), fish.RGB(0x059669), fish.RGB(0x65a30d), fish.RGB(0xd97706), fish.RGB(0xdc2626), fish.RGB(0xdb2777), fish.RGB(0x7c3aed), fish.RGB(0x475569)}
 )
 
@@ -169,8 +170,8 @@ func (a *App) initMore() {
 	m.tree.Selected = m.roots[0].Children[2]
 	m.faq[0].Open = true
 	m.step = 1
-	m.tasks = []string{"Write the release notes", "Record the demo video", "Update the screenshots", "Tag version 1.2", "Announce on the forum"}
-	m.inbox = []string{"Design review moved to Friday", "Your invoice for December", "New comment on “Fish tables”", "Weekly digest"}
+	m.tasks = []string{i18n.Mark("Write the release notes"), i18n.Mark("Record the demo video"), i18n.Mark("Update the screenshots"), i18n.Mark("Tag version 1.2"), i18n.Mark("Announce on the forum")}
+	m.inbox = []string{i18n.Mark("Design review moved to Friday"), i18n.Mark("Your invoice for December"), i18n.Mark("New comment on “Fish tables”"), i18n.Mark("Weekly digest")}
 	m.swipes = make([]fish.Swipe, len(m.inbox))
 	m.md.SetText(sampleMarkdown)
 	m.mdEditor.SetText(sampleMarkdown)
@@ -178,10 +179,7 @@ func (a *App) initMore() {
 	m.picker.SetColor(fish.RGB(0x4f46e5))
 	m.colorFld.Picker.SetColor(fish.RGB(0x059669))
 
-	th := a.Theme
-	m.fName.Rules = []fish.Rule{th.Required()}
-	m.fEmail.Rules = []fish.Rule{th.Required(), th.EmailRule()}
-	m.fPass.Rules = []fish.Rule{th.Required(), th.MinLength(8)}
+	a.refreshRules()
 	for _, e := range []*widget.Editor{&m.fName.Editor, &m.fEmail.Editor, &m.fPass.Editor} {
 		e.SingleLine = true
 	}
@@ -195,7 +193,7 @@ func (a *App) initMore() {
 	m.level = fish.NewValue[float32](0.4)
 	m.lookSlider.Value = 0.6
 	m.lookSwitch.Value = true
-	m.perf.Value = th.PerfOverlay
+	m.perf.Value = a.Theme.PerfOverlay
 	m.online = fish.NewValue(true)
 	m.bindA.Value, m.bindB.Value = m.level, m.level
 	m.bindC.Value, m.bindD.Value = m.online, m.online
@@ -231,6 +229,16 @@ func landscape(w, h int) *image.NRGBA {
 	return img
 }
 
+// refreshRules makes the form's validation rules again, so their
+// messages follow the language.
+func (a *App) refreshRules() {
+	m := &a.more
+	th := a.Theme
+	m.fName.Rules = []fish.Rule{th.Required()}
+	m.fEmail.Rules = []fish.Rule{th.Required(), th.EmailRule()}
+	m.fPass.Rules = []fish.Rule{th.Required(), th.MinLength(8)}
+}
+
 func (a *App) updateMore(gtx C) {
 	m := &a.more
 	th := a.Theme
@@ -249,7 +257,7 @@ func (a *App) updateMore(gtx C) {
 	}
 	for i := range m.swipes {
 		if m.swipes[i].Dismissed() {
-			a.toaster.PushAction(fish.Neutral, "Deleted “"+m.inbox[i]+"”", "", "Undo", fmt.Sprint("swipe-", i))
+			a.toaster.PushAction(fish.Neutral, a.Tf("Deleted “%s”", a.T(m.inbox[i])), "", a.T("Undo"), fmt.Sprint("swipe-", i))
 		}
 	}
 	if m.resetMail.Clicked(gtx) {
@@ -278,16 +286,16 @@ func (a *App) updateMore(gtx C) {
 	}
 	if id, ok := m.menuBar.Chosen(); ok {
 		m.lastMenu = id
-		a.toaster.Push(fish.Info, "Menu bar", "You picked “"+id+"”.")
+		a.toaster.Push(fish.Info, a.T("Menu bar"), "You picked “"+id+"”.")
 	}
 	if m.fileBtn.Clicked(gtx) {
 		if a.Files == nil || !a.Files.Open(".png", ".jpg", ".txt", ".md") {
-			a.toaster.Push(fish.Caution, "File dialogs", "Native dialogs are available in the desktop demo.")
+			a.toaster.Push(fish.Caution, a.T("File dialogs"), a.T("Native dialogs are available in the desktop demo."))
 		}
 	}
 	if m.folderBtn.Clicked(gtx) {
 		if a.Files == nil || !a.Files.Folder() {
-			a.toaster.Push(fish.Caution, "File dialogs", "Native dialogs are available in the desktop demo.")
+			a.toaster.Push(fish.Caution, a.T("File dialogs"), a.T("Native dialogs are available in the desktop demo."))
 		}
 	}
 	if a.Files != nil {
@@ -295,7 +303,7 @@ func (a *App) updateMore(gtx C) {
 			switch {
 			case err != nil:
 				if !strings.Contains(err.Error(), "without selecting") {
-					a.toaster.Push(fish.Critical, "Could not open", err.Error())
+					a.toaster.Push(fish.Critical, a.T("Could not open"), err.Error())
 				}
 			case folder:
 				m.folder = name
@@ -306,7 +314,7 @@ func (a *App) updateMore(gtx C) {
 	}
 	if m.submit.Clicked(gtx) {
 		if m.form.Validate(gtx) {
-			a.toaster.Push(fish.Positive, "Account created", "Welcome, "+m.fName.Editor.Text()+".")
+			a.toaster.Push(fish.Positive, a.T("Account created"), a.Tf("Welcome, %s.", m.fName.Editor.Text()))
 		}
 	}
 	if m.resetBtn.Clicked(gtx) {
@@ -315,7 +323,7 @@ func (a *App) updateMore(gtx C) {
 		}
 	}
 	if v, ok := m.auto.Chosen(); ok && v != "" {
-		a.toaster.Push(fish.Info, "Country", v)
+		a.toaster.Push(fish.Info, a.T("Country"), v)
 	}
 	m.combo.Chosen()
 	for i := range m.navRows {
@@ -342,13 +350,11 @@ func (a *App) updateMore(gtx C) {
 		th.RTL = m.rtl.Value
 	}
 	if m.lang.Changed() {
-		th.Strings = fish.EnglishStrings
-		if m.lang.Selected == 1 {
-			th.Strings = fish.ChineseStrings
+		langs := a.tr.Languages()
+		if m.lang.Selected < len(langs) {
+			a.SetLanguage(langs[m.lang.Selected])
+			m.rtl.Value = th.RTL
 		}
-		m.fName.Rules = []fish.Rule{th.Required()}
-		m.fEmail.Rules = []fish.Rule{th.Required(), th.EmailRule()}
-		m.fPass.Rules = []fish.Rule{th.Required(), th.MinLength(8)}
 	}
 	if m.randomBt.Clicked(gtx) {
 		// Simulates data arriving from elsewhere, such as a network
@@ -363,7 +369,7 @@ func (a *App) openLink(u string) {
 	if a.Files != nil {
 		_ = fish.OpenURL(u)
 	}
-	a.toaster.Push(fish.Info, "Opening link", u)
+	a.toaster.Push(fish.Info, a.T("Opening link"), u)
 }
 
 // ---- Data -----------------------------------------------------------------
@@ -373,13 +379,13 @@ func (a *App) data(gtx C) D {
 	m := &a.more
 	return a.stack(gtx,
 		func(gtx C) D {
-			return a.section(gtx, "Data table", "1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select.", func(gtx C) D {
+			return a.section(gtx, a.T("Data table"), a.T("1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select."), func(gtx C) D {
 				cols := []fish.TableColumn{
-					{Title: "Name", Weight: 2, Sortable: true},
-					{Title: "Team", Sortable: true},
-					{Title: "City", Sortable: true},
-					{Title: "Age", Width: 72, Align: text.End, Sortable: true},
-					{Title: "Salary", Width: 120, Align: text.End, Sortable: true},
+					{Title: a.T("Name"), Weight: 2, Sortable: true},
+					{Title: a.T("Team"), Sortable: true},
+					{Title: a.T("City"), Sortable: true},
+					{Title: a.T("Age"), Width: 72, Align: text.End, Sortable: true},
+					{Title: a.T("Salary"), Width: 120, Align: text.End, Sortable: true},
 				}
 				t := fish.DataTable(th, &m.table, cols, len(m.people), func(gtx C, row, col int) D {
 					p := m.people[row]
@@ -390,9 +396,9 @@ func (a *App) data(gtx C) D {
 							fish.TableText(th, p.name, text.Start),
 						)
 					case 1:
-						return fish.Badge(th, intentFor(p.team), p.team).Layout(gtx)
+						return fish.Badge(th, intentFor(p.team), a.T(p.team)).Layout(gtx)
 					case 2:
-						return fish.TableText(th, p.city, text.Start)(gtx)
+						return fish.TableText(th, a.T(p.city), text.Start)(gtx)
 					case 3:
 						return fish.TableText(th, p.ageText, text.End)(gtx)
 					}
@@ -422,9 +428,9 @@ func (a *App) data(gtx C) D {
 						})
 					},
 					func(gtx C) D {
-						msg := "No row selected."
+						msg := a.T("No row selected.")
 						if s := m.table.Selected; s >= 0 && s < len(m.people) {
-							msg = "Selected: " + m.people[s].name + ", " + m.people[s].team + " team in " + m.people[s].city + "."
+							msg = a.Tf("Selected: %s, %s team in %s.", m.people[s].name, a.T(m.people[s].team), a.T(m.people[s].city))
 						}
 						return fish.Text(th, fish.Caption, msg).Layout(gtx)
 					},
@@ -434,19 +440,19 @@ func (a *App) data(gtx C) D {
 		func(gtx C) D {
 			return fish.Grid(gtx, 2, fish.S5,
 				func(gtx C) D {
-					return a.section(gtx, "Tree view", "Arrow keys move, Right opens a folder and Left closes it.", func(gtx C) D {
+					return a.section(gtx, a.T("Tree view"), a.T("Arrow keys move, Right opens a folder and Left closes it."), func(gtx C) D {
 						gtx.Constraints.Max.Y = gtx.Dp(300)
 						gtx.Constraints.Min.Y = gtx.Constraints.Max.Y
 						return fish.TreeView(th, &m.tree, m.roots...).Layout(gtx)
 					})
 				},
 				func(gtx C) D {
-					return a.section(gtx, "Accordion", "Only one answer stays open at a time.", func(gtx C) D {
+					return a.section(gtx, a.T("Accordion"), a.T("Only one answer stays open at a time."), func(gtx C) D {
 						qs := [][2]string{
-							{"Is Fish free to use?", "Yes. Fish is dual licensed under the Unlicense and MIT, like Gio itself."},
-							{"Does it replace Gio?", "No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer."},
-							{"Can I use my own colors?", "Pick one of six accents, or build a Scheme from any color you like."},
-							{"Which platforms work?", "Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web."},
+							{a.T("Is Fish free to use?"), a.T("Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT.")},
+							{a.T("Does it replace Gio?"), a.T("No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer.")},
+							{a.T("Can I use my own colors?"), a.T("Pick one of six accents, or build a Scheme from any color you like.")},
+							{a.T("Which platforms work?"), a.T("Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web.")},
 						}
 						if m.faqExcl == nil {
 							m.faqExcl = []*fish.Expander{&m.faq[0], &m.faq[1], &m.faq[2], &m.faq[3]}
@@ -466,12 +472,12 @@ func (a *App) data(gtx C) D {
 			)
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Steppers", "Show progress through a task, across or down.", func(gtx C) D {
-				steps := []string{"Account", "Workspace", "Invite team", "Done"}
+			return a.section(gtx, a.T("Steppers"), a.T("Show progress through a task, across or down."), func(gtx C) D {
+				steps := []string{a.T("Account"), a.T("Workspace"), a.T("Invite team"), a.T("Done")}
 				vert := fish.Stepper(th, &m.step, m.step, steps...)
 				vert.Vertical = true
 				vert.Content = func(gtx C) D {
-					return fish.Text(th, fish.Body, stepText[m.step]).Muted().Layout(gtx)
+					return fish.Text(th, fish.Body, a.T(stepText[m.step])).Muted().Layout(gtx)
 				}
 				return fish.Column(gtx, fish.S6,
 					fish.Stepper(th, &m.stepBtns, m.step, steps...).Layout,
@@ -480,12 +486,12 @@ func (a *App) data(gtx C) D {
 							layout.Flexed(1, vert.Layout),
 							layout.Rigid(func(gtx C) D {
 								gtx.Constraints.Min = image.Point{}
-								next := "Next"
+								next := a.T("Next")
 								if m.step == 3 {
-									next = "Start over"
+									next = a.T("Start over")
 								}
 								return fish.Row(gtx, layout.Middle, fish.S2,
-									fish.OutlineButton(th, &m.stepBtns[0], "Back").Layout,
+									fish.OutlineButton(th, &m.stepBtns[0], a.T("Back")).Layout,
 									fish.Button(th, &m.stepBtns[1], next).Layout,
 								)
 							}),
@@ -497,19 +503,19 @@ func (a *App) data(gtx C) D {
 		func(gtx C) D {
 			return fish.Grid(gtx, 2, fish.S5,
 				func(gtx C) D {
-					return a.section(gtx, "Reorder by dragging", "Drag a handle, or focus it with Tab and press Up or Down.", func(gtx C) D {
+					return a.section(gtx, a.T("Reorder by dragging"), a.T("Drag a handle, or focus it with Tab and press Up or Down."), func(gtx C) D {
 						return fish.ReorderList(th, &m.reorder, len(m.tasks), func(gtx C, i int) D {
 							return layout.Inset{Top: 12, Bottom: 12, Right: 12}.Layout(gtx, func(gtx C) D {
 								return fish.Row(gtx, layout.Middle, 10,
 									fish.Text(th, fish.Caption, fmt.Sprint(i+1)).Layout,
-									fish.Text(th, fish.Body, m.tasks[i]).Layout,
+									fish.Text(th, fish.Body, a.T(m.tasks[i])).Layout,
 								)
 							})
 						}).Layout(gtx)
 					})
 				},
 				func(gtx C) D {
-					return a.section(gtx, "Swipe to delete", "Drag a message sideways past a third of its width.", func(gtx C) D {
+					return a.section(gtx, a.T("Swipe to delete"), a.T("Drag a message sideways past a third of its width."), func(gtx C) D {
 						var rows []layout.Widget
 						for i := range m.inbox {
 							i := i
@@ -519,7 +525,7 @@ func (a *App) data(gtx C) D {
 										gtx.Constraints.Min.X = gtx.Constraints.Max.X
 										return fish.Row(gtx, layout.Middle, 12,
 											av(th, firstNames[i]+" "+lastNames[i], 32),
-											fish.Text(th, fish.Body, m.inbox[i]).Layout,
+											fish.Text(th, fish.Body, a.T(m.inbox[i])).Layout,
 										)
 									})
 								}).Layout(gtx)
@@ -527,7 +533,7 @@ func (a *App) data(gtx C) D {
 						}
 						rows = append(rows, func(gtx C) D {
 							gtx.Constraints.Min = image.Point{}
-							return fish.GhostButton(th, &m.resetMail, "Bring messages back").Layout(gtx)
+							return fish.GhostButton(th, &m.resetMail, a.T("Bring messages back")).Layout(gtx)
 						})
 						return fish.Column(gtx, fish.S2, rows...)
 					})
@@ -538,10 +544,10 @@ func (a *App) data(gtx C) D {
 }
 
 var stepText = []string{
-	"Choose a name and an email address for your account.",
-	"Name the workspace your team will share.",
-	"Invite people by email. You can skip this for now.",
-	"You're all set. Your workspace is ready.",
+	i18n.Mark("Choose a name and an email address for your account."),
+	i18n.Mark("Name the workspace your team will share."),
+	i18n.Mark("Invite people by email. You can skip this for now."),
+	i18n.Mark("You're all set. Your workspace is ready."),
 }
 
 func intentFor(team string) fish.Intent {
@@ -578,50 +584,50 @@ func (a *App) content(gtx C) D {
 	th := a.Theme
 	m := &a.more
 	menus := []fish.MenuGroup{
-		{Title: "File", Items: []fish.MenuNode{
-			{MenuItem: fish.MenuItem{Label: "New file", Shortcut: "Ctrl+N"}},
-			{MenuItem: fish.MenuItem{Label: "Open…", Shortcut: "Ctrl+O"}},
-			{MenuItem: fish.MenuItem{Label: "Open recent"}, Children: []fish.MenuNode{
+		{Title: a.T("File"), Items: []fish.MenuNode{
+			{MenuItem: fish.MenuItem{Label: a.T("New file"), Shortcut: "Ctrl+N"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Open…"), Shortcut: "Ctrl+O"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Open recent")}, Children: []fish.MenuNode{
 				{MenuItem: fish.MenuItem{Label: "budget-2027.csv"}},
 				{MenuItem: fish.MenuItem{Label: "release-notes.md"}},
-				{MenuItem: fish.MenuItem{Label: "More"}, Children: []fish.MenuNode{
+				{MenuItem: fish.MenuItem{Label: a.T("More")}, Children: []fish.MenuNode{
 					{MenuItem: fish.MenuItem{Label: "logo.svg"}},
 					{MenuItem: fish.MenuItem{Label: "roadmap.md"}},
 				}},
 			}},
 			{MenuItem: fish.MenuItem{Divider: true}},
-			{MenuItem: fish.MenuItem{Label: "Export"}, Children: []fish.MenuNode{
+			{MenuItem: fish.MenuItem{Label: a.T("Export")}, Children: []fish.MenuNode{
 				{MenuItem: fish.MenuItem{Label: "PDF"}, ID: "Export as PDF"},
-				{MenuItem: fish.MenuItem{Label: "PNG image"}, ID: "Export as PNG"},
+				{MenuItem: fish.MenuItem{Label: a.T("PNG image")}, ID: "Export as PNG"},
 				{MenuItem: fish.MenuItem{Label: "HTML"}, ID: "Export as HTML"},
 			}},
 			{MenuItem: fish.MenuItem{Divider: true}},
-			{MenuItem: fish.MenuItem{Label: "Quit", Shortcut: "Ctrl+Q"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Quit"), Shortcut: "Ctrl+Q"}},
 		}},
-		{Title: "Edit", Items: []fish.MenuNode{
-			{MenuItem: fish.MenuItem{Label: "Undo", Shortcut: "Ctrl+Z"}},
-			{MenuItem: fish.MenuItem{Label: "Redo", Shortcut: "Ctrl+Y", Disabled: true}},
+		{Title: a.T("Edit"), Items: []fish.MenuNode{
+			{MenuItem: fish.MenuItem{Label: a.T("Undo"), Shortcut: "Ctrl+Z"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Redo"), Shortcut: "Ctrl+Y", Disabled: true}},
 			{MenuItem: fish.MenuItem{Divider: true}},
-			{MenuItem: fish.MenuItem{Label: "Cut", Shortcut: "Ctrl+X"}},
-			{MenuItem: fish.MenuItem{Label: "Copy", Shortcut: "Ctrl+C"}},
-			{MenuItem: fish.MenuItem{Label: "Paste", Shortcut: "Ctrl+V"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Cut"), Shortcut: "Ctrl+X"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Copy"), Shortcut: "Ctrl+C"}},
+			{MenuItem: fish.MenuItem{Label: a.T("Paste"), Shortcut: "Ctrl+V"}},
 		}},
-		{Title: "View", Items: []fish.MenuNode{
-			{MenuItem: fish.MenuItem{Label: "Show sidebar", Checked: true}},
-			{MenuItem: fish.MenuItem{Label: "Zoom"}, Children: []fish.MenuNode{
-				{MenuItem: fish.MenuItem{Label: "Zoom in", Shortcut: "Ctrl++"}},
-				{MenuItem: fish.MenuItem{Label: "Zoom out", Shortcut: "Ctrl+-"}},
-				{MenuItem: fish.MenuItem{Label: "Actual size", Shortcut: "Ctrl+0"}},
+		{Title: a.T("View"), Items: []fish.MenuNode{
+			{MenuItem: fish.MenuItem{Label: a.T("Show sidebar"), Checked: true}},
+			{MenuItem: fish.MenuItem{Label: a.T("Zoom")}, Children: []fish.MenuNode{
+				{MenuItem: fish.MenuItem{Label: a.T("Zoom in"), Shortcut: "Ctrl++"}},
+				{MenuItem: fish.MenuItem{Label: a.T("Zoom out"), Shortcut: "Ctrl+-"}},
+				{MenuItem: fish.MenuItem{Label: a.T("Actual size"), Shortcut: "Ctrl+0"}},
 			}},
 		}},
-		{Title: "Help", Items: []fish.MenuNode{
-			{MenuItem: fish.MenuItem{Label: "Documentation"}},
-			{MenuItem: fish.MenuItem{Label: "About Fish"}},
+		{Title: a.T("Help"), Items: []fish.MenuNode{
+			{MenuItem: fish.MenuItem{Label: a.T("Documentation")}},
+			{MenuItem: fish.MenuItem{Label: a.T("About Fish")}},
 		}},
 	}
 	return a.stack(gtx,
 		func(gtx C) D {
-			return a.section(gtx, "Menu bar", "Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape.", func(gtx C) D {
+			return a.section(gtx, a.T("Menu bar"), a.T("Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape."), func(gtx C) D {
 				return clipBox(gtx, th, func(gtx C) D {
 					return fish.Column(gtx, 0,
 						func(gtx C) D {
@@ -631,9 +637,9 @@ func (a *App) content(gtx C) D {
 						},
 						fish.Divider(th),
 						func(gtx C) D {
-							msg := "Pick something from the menus above."
+							msg := a.T("Pick something from the menus above.")
 							if m.lastMenu != "" {
-								msg = "Last picked: " + m.lastMenu
+								msg = a.Tf("Last picked: %s", a.T(m.lastMenu))
 							}
 							return layout.UniformInset(fish.S5).Layout(gtx, fish.Text(th, fish.Body, msg).Muted().Layout)
 						},
@@ -642,10 +648,10 @@ func (a *App) content(gtx C) D {
 			})
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Markdown", "Edit on the left; the preview renders headings, emphasis, lists, code and links.", func(gtx C) D {
+			return a.section(gtx, a.T("Markdown"), a.T("Edit on the left; the preview renders headings, emphasis, lists, code and links."), func(gtx C) D {
 				return fish.Grid(gtx, 2, fish.S5,
 					func(gtx C) D {
-						tf := fish.TextField(th, &m.mdEditor, "", "")
+						tf := fish.TextField(th, &m.mdEditor, "", a.T("Markdown source"))
 						return tf.Layout(gtx)
 					},
 					fish.MarkdownView(th, &m.md).Layout,
@@ -655,31 +661,31 @@ func (a *App) content(gtx C) D {
 		func(gtx C) D {
 			return fish.Grid(gtx, 2, fish.S5,
 				func(gtx C) D {
-					return a.section(gtx, "Rich text and links", "Mixed weights, code and inline links in one paragraph.", func(gtx C) D {
+					return a.section(gtx, a.T("Rich text and links"), a.T("Mixed weights, code and inline links in one paragraph."), func(gtx C) D {
 						return fish.Column(gtx, fish.S4,
 							fish.RichText(th, &m.rich,
-								fish.Span{Text: "Fish keeps "},
-								fish.Span{Text: "Gio's speed", Weight: 600},
-								fish.Span{Text: " and adds a modern look. Call "},
+								fish.Span{Text: a.T("Fish keeps ")},
+								fish.Span{Text: a.T("Gio's speed"), Weight: 600},
+								fish.Span{Text: a.T(" and adds a modern look. Call ")},
 								fish.Span{Text: "fish.NewTheme()", Mono: true},
-								fish.Span{Text: " once, then use any component. "},
-								fish.Span{Text: "Read the Gio docs", URL: "https://gioui.org/doc"},
-								fish.Span{Text: " or ", Italic: true},
-								fish.Span{Text: "browse Material 3", URL: "https://m3.material.io"},
+								fish.Span{Text: a.T(" once, then use any component. ")},
+								fish.Span{Text: a.T("Read the Gio docs"), URL: "https://gioui.org/doc"},
+								fish.Span{Text: a.T(" or "), Italic: true},
+								fish.Span{Text: a.T("browse Material 3"), URL: "https://m3.material.io"},
 								fish.Span{Text: "."},
 							).Layout,
 							func(gtx C) D {
 								gtx.Constraints.Min = image.Point{}
 								return fish.Row(gtx, layout.Middle, fish.S4,
 									fish.Hyperlink(th, &m.link[0], "gioui.org").Layout,
-									fish.Hyperlink(th, &m.link[1], "Material 3 guidelines").Layout,
+									fish.Hyperlink(th, &m.link[1], a.T("Material 3 guidelines")).Layout,
 								)
 							},
 						)
 					})
 				},
 				func(gtx C) D {
-					return a.section(gtx, "Images", "Cover or contain, rounded corners, round avatars and a placeholder.", func(gtx C) D {
+					return a.section(gtx, a.T("Images"), a.T("Cover or contain, rounded corners, round avatars and a placeholder."), func(gtx C) D {
 						fit := widget.Cover
 						if m.fit.Selected == 1 {
 							fit = widget.Contain
@@ -687,7 +693,7 @@ func (a *App) content(gtx C) D {
 						return fish.Column(gtx, fish.S3,
 							func(gtx C) D {
 								gtx.Constraints.Min = image.Point{}
-								return fish.SegmentedControl(th, &m.fit, "Cover", "Contain").Layout(gtx)
+								return fish.SegmentedControl(th, &m.fit, a.T("Cover"), a.T("Contain")).Layout(gtx)
 							},
 							func(gtx C) D {
 								img := fish.Image(th, m.photo)
@@ -713,22 +719,22 @@ func (a *App) content(gtx C) D {
 		func(gtx C) D {
 			return fish.Grid(gtx, 2, fish.S5,
 				func(gtx C) D {
-					return a.section(gtx, "Color picker", "Drag in the square and along the hue bar, type a hex value or pick a swatch.", func(gtx C) D {
+					return a.section(gtx, a.T("Color picker"), a.T("Drag in the square and along the hue bar, type a hex value or pick a swatch."), func(gtx C) D {
 						return fish.ColorPickerOf(th, &m.picker, swatches...).Layout(gtx)
 					})
 				},
 				func(gtx C) D {
-					return a.section(gtx, "Files and colors in forms", "The file buttons open the system's own dialogs.", func(gtx C) D {
-						ff := fish.FileField(th, &m.fileBtn, "Attachment", "Choose a file")
-						ff.Hint = "PNG, JPG, TXT or Markdown"
+					return a.section(gtx, a.T("Files and colors in forms"), a.T("The file buttons open the system's own dialogs."), func(gtx C) D {
+						ff := fish.FileField(th, &m.fileBtn, a.T("Attachment"), a.T("Choose a file"))
+						ff.Hint = a.T("PNG, JPG, TXT or Markdown")
 						ff.FileName = m.fileName
-						fd := fish.FileField(th, &m.folderBtn, "Export folder", "Choose a folder")
-						fd.Hint = "Where exported files are saved"
+						fd := fish.FileField(th, &m.folderBtn, a.T("Export folder"), a.T("Choose a folder"))
+						fd.Hint = a.T("Where exported files are saved")
 						fd.FileName, fd.Folder = m.folder, true
 						return fish.Column(gtx, fish.S4,
 							ff.Layout,
 							fd.Layout,
-							fish.ColorFieldOf(th, &m.colorFld, "Brand color", swatches...).Layout,
+							fish.ColorFieldOf(th, &m.colorFld, a.T("Brand color"), swatches...).Layout,
 						)
 					})
 				},
@@ -744,27 +750,27 @@ func (a *App) formsMore(gtx C) D {
 	m := &a.more
 	return fish.Grid(gtx, 2, fish.S5,
 		func(gtx C) D {
-			return a.section(gtx, "Form validation", "Errors appear when you leave a field or submit, then update as you type.", func(gtx C) D {
+			return a.section(gtx, a.T("Form validation"), a.T("Errors appear when you leave a field or submit, then update as you type."), func(gtx C) D {
 				return fish.Column(gtx, fish.S4,
-					fish.FormField(th, &m.fName, "Full name", "Your name").Layout,
-					fish.FormField(th, &m.fEmail, "Email", "ada@example.com").Layout,
-					fish.FormField(th, &m.fPass, "Password", "At least 8 characters").Layout,
+					fish.FormField(th, &m.fName, a.T("Full name"), a.T("Your name")).Layout,
+					fish.FormField(th, &m.fEmail, a.T("Email"), "ada@example.com").Layout,
+					fish.FormField(th, &m.fPass, a.T("Password"), a.T("At least 8 characters")).Layout,
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
 						return fish.Row(gtx, layout.Middle, fish.S2,
-							fish.Button(th, &m.submit, "Create account").Layout,
-							fish.GhostButton(th, &m.resetBtn, "Reset").Layout,
+							fish.Button(th, &m.submit, a.T("Create account")).Layout,
+							fish.GhostButton(th, &m.resetBtn, a.T("Reset")).Layout,
 						)
 					},
 				)
 			})
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Autocomplete and combo box", "Type to filter; Up and Down pick, Enter accepts.", func(gtx C) D {
-				combo := fish.AutocompleteField(th, &m.combo, "Team", "Pick or type a team", teams...)
+			return a.section(gtx, a.T("Autocomplete and combo box"), a.T("Type to filter; Up and Down pick, Enter accepts."), func(gtx C) D {
+				combo := fish.AutocompleteField(th, &m.combo, a.T("Team"), a.T("Pick or type a team"), a.Ts(teams)...)
 				combo.ShowAll = true
 				return fish.Column(gtx, fish.S4,
-					fish.AutocompleteField(th, &m.auto, "Country", "Start typing, e.g. “ta”", countries...).Layout,
+					fish.AutocompleteField(th, &m.auto, a.T("Country"), a.T("Start typing, e.g. “ta”"), a.Ts(countries)...).Layout,
 					combo.Layout,
 				)
 			})
@@ -780,12 +786,12 @@ func (a *App) structureMore(gtx C) D {
 	sc := &th.Scheme
 	return a.stack(gtx,
 		func(gtx C) D {
-			return a.section(gtx, "Page navigation", "A stack of pages with animated transitions. Alt+Left goes back.", func(gtx C) D {
+			return a.section(gtx, a.T("Page navigation"), a.T("A stack of pages with animated transitions. Alt+Left goes back."), func(gtx C) D {
 				trans := []fish.Transition{fish.SharedAxis, fish.SlideOver, fish.Fade}
 				return fish.Column(gtx, fish.S4,
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
-						return fish.SegmentedControl(th, &m.navTrans, "Shared axis", "Slide over", "Fade").Layout(gtx)
+						return fish.SegmentedControl(th, &m.navTrans, a.T("Shared axis"), a.T("Slide over"), a.T("Fade")).Layout(gtx)
 					},
 					func(gtx C) D {
 						return clipBox(gtx, th, func(gtx C) D {
@@ -801,13 +807,13 @@ func (a *App) structureMore(gtx C) D {
 			})
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Adaptive layout", "One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width.", func(gtx C) D {
+			return a.section(gtx, a.T("Adaptive layout"), a.T("One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width."), func(gtx C) D {
 				classes := []fish.WindowClass{fish.CompactWindow, fish.MediumWindow, fish.ExpandedWindow}
 				widths := []unit.Dp{360, 640, 960}
 				return fish.Column(gtx, fish.S4,
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
-						return fish.SegmentedControl(th, &m.device, "Phone", "Tablet", "Desktop").Layout(gtx)
+						return fish.SegmentedControl(th, &m.device, a.T("Phone"), a.T("Tablet"), a.T("Desktop")).Layout(gtx)
 					},
 					func(gtx C) D {
 						w := min(gtx.Constraints.Max.X, gtx.Dp(widths[m.device.Selected]))
@@ -816,17 +822,17 @@ func (a *App) structureMore(gtx C) D {
 							return clipBox(gtx, th, func(gtx C) D {
 								gtx.Constraints = layout.Exact(image.Pt(w, gtx.Dp(340)))
 								sf := fish.Scaffold(th, &m.scaffold, a.scaffoldContent,
-									fish.Destination{Icon: icHome, Label: "Home"},
-									fish.Destination{Icon: icInbox, Label: "Inbox", Badge: "3"},
-									fish.Destination{Icon: icExplore, Label: "Explore"},
-									fish.Destination{Icon: icPerson, Label: "Profile"},
+									fish.Destination{Icon: icHome, Label: a.T("Home")},
+									fish.Destination{Icon: icInbox, Label: a.T("Inbox"), Badge: "3"},
+									fish.Destination{Icon: icExplore, Label: a.T("Explore")},
+									fish.Destination{Icon: icPerson, Label: a.T("Profile")},
 								)
-								sf.Title = "Fish Mail"
+								sf.Title = a.T("Fish Mail")
 								sf.SidebarWidth = 200
 								cls := classes[m.device.Selected]
 								sf.Force = &cls
 								sf.TopBar = func(gtx C) D {
-									return fish.TopAppBar(th, []string{"Home", "Inbox", "Explore", "Profile"}[m.scaffold.Selected]).Layout(gtx)
+									return fish.TopAppBar(th, []string{a.T("Home"), a.T("Inbox"), a.T("Explore"), a.T("Profile")}[m.scaffold.Selected]).Layout(gtx)
 								}
 								return sf.Layout(gtx)
 							})
@@ -866,13 +872,13 @@ func (a *App) scaffoldContent(gtx C) D {
 func (a *App) navPage(gtx C, r fish.Route) D {
 	th := a.Theme
 	m := &a.more
-	places := [][2]string{{"Kyoto", "Temples, gardens and quiet streets"}, {"Lisbon", "Hills, trams and the Atlantic"}, {"Reykjavík", "Northern lights and hot springs"}, {"Taipei", "Night markets and mountain trails"}}
+	places := [][2]string{{a.T("Kyoto"), a.T("Temples, gardens and quiet streets")}, {a.T("Lisbon"), a.T("Hills, trams and the Atlantic")}, {a.T("Reykjavík"), a.T("Northern lights and hot springs")}, {a.T("Taipei"), a.T("Night markets and mountain trails")}}
 	if r.Name == "detail" {
 		i, _ := r.Arg.(int)
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(func(gtx C) D {
 				b := fish.TopAppBar(th, places[i][0])
-				b.Navigation = fish.IconButton(th, &m.navBack, icBack, "Back").Layout
+				b.Navigation = fish.IconButton(th, &m.navBack, icBack, a.T("Back")).Layout
 				return b.Layout(gtx)
 			}),
 			layout.Flexed(1, func(gtx C) D {
@@ -887,7 +893,7 @@ func (a *App) navPage(gtx C, r fish.Route) D {
 						layout.Flexed(1, func(gtx C) D {
 							return fish.Column(gtx, fish.S2,
 								fish.Text(th, fish.Heading, places[i][0]).Layout,
-								fish.Text(th, fish.Body, places[i][1]+". Use the back button or Alt+Left to return to the list.").Muted().Layout,
+								fish.Text(th, fish.Body, a.Tf("%s. Use the back button or Alt+Left to return to the list.", places[i][1])).Muted().Layout,
 							)
 						}),
 					)
@@ -896,7 +902,7 @@ func (a *App) navPage(gtx C, r fish.Route) D {
 		)
 	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-		layout.Rigid(fish.TopAppBar(th, "Destinations").Layout),
+		layout.Rigid(fish.TopAppBar(th, a.T("Destinations")).Layout),
 		layout.Flexed(1, func(gtx C) D {
 			return layout.UniformInset(fish.S3).Layout(gtx, func(gtx C) D {
 				var rows []layout.Widget
@@ -926,47 +932,43 @@ func (a *App) foundationsMore(gtx C) D {
 	m.bindD.Sync(&m.checkB.Value)
 	return fish.Grid(gtx, 2, fish.S5,
 		func(gtx C) D {
-			return a.section(gtx, "Accessibility and language", "Settings that apply to every component.", func(gtx C) D {
+			return a.section(gtx, a.T("Accessibility and language"), a.T("Settings that apply to every component."), func(gtx C) D {
 				return fish.Column(gtx, fish.S4,
-					fish.Switch(th, &m.hc, "High contrast").Layout,
-					fish.Switch(th, &m.compact, "Compact density").Layout,
-					fish.Switch(th, &m.perf, "Performance overlay").Layout,
-					fish.Switch(th, &m.rtl, "Right-to-left layout").Layout,
+					fish.Switch(th, &m.hc, a.T("High contrast")).Layout,
+					fish.Switch(th, &m.compact, a.T("Compact density")).Layout,
+					fish.Switch(th, &m.perf, a.T("Performance overlay")).Layout,
+					fish.Switch(th, &m.rtl, a.T("Right-to-left layout")).Layout,
 					func(gtx C) D {
 						return fish.Column(gtx, fish.S2,
-							fish.Text(th, fish.LabelText, "Component language").Muted().Layout,
+							fish.Text(th, fish.LabelText, a.T("Language")).Muted().Layout,
 							func(gtx C) D {
 								gtx.Constraints.Min = image.Point{}
-								labels := []string{"English", "Chinese"}
-								if a.CJK {
-									labels[1] = "繁體中文"
-								}
-								return fish.SegmentedControl(th, &m.lang, labels...).Layout(gtx)
+								return fish.SegmentedControl(th, &m.lang, a.languageLabels()...).Layout(gtx)
 							},
-							fish.Text(th, fish.Caption, "Changes placeholders, date names and validation messages.").Layout,
+							fish.Text(th, fish.Caption, a.T("Changes the gallery's words and Fish's own: placeholders, date names and validation messages. Arabic lays out right to left.")).Layout,
 						)
 					},
 				)
 			})
 		},
 		func(gtx C) D {
-			return a.section(gtx, "Data binding", "Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine.", func(gtx C) D {
+			return a.section(gtx, a.T("Data binding"), a.T("Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine."), func(gtx C) D {
 				return fish.Column(gtx, fish.S4,
-					fish.Slider(th, &m.sliderA).Layout,
-					fish.Slider(th, &m.sliderB).Layout,
+					fish.Slider(th, &m.sliderA).WithLabel(a.T("Shared value")).Layout,
+					fish.Slider(th, &m.sliderB).WithLabel(a.T("Shared value")).Layout,
 					func(gtx C) D {
-						return fish.Text(th, fish.Caption, fmt.Sprintf("Shared value: %.0f%%", m.level.Get()*100)).Layout(gtx)
+						return fish.Text(th, fish.Caption, fmt.Sprintf(a.T("Shared value: %.0f%%"), m.level.Get()*100)).Layout(gtx)
 					},
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
 						return fish.Row(gtx, layout.Middle, fish.S5,
-							fish.Switch(th, &m.switchA, "Online").Layout,
-							fish.Checkbox(th, &m.checkB, "Online").Layout,
+							fish.Switch(th, &m.switchA, a.T("Online")).Layout,
+							fish.Checkbox(th, &m.checkB, a.T("Online")).Layout,
 						)
 					},
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
-						return fish.OutlineButton(th, &m.randomBt, "Change from code").Layout(gtx)
+						return fish.OutlineButton(th, &m.randomBt, a.T("Change from code")).Layout(gtx)
 					},
 				)
 			})
@@ -985,23 +987,23 @@ var (
 func (a *App) customLooks(gtx C) D {
 	th := a.Theme
 	m := &a.more
-	return a.section(gtx, "Custom looks", "Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is.", func(gtx C) D {
+	return a.section(gtx, a.T("Custom looks"), a.T("Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is."), func(gtx C) D {
 		return fish.Column(gtx, fish.S5,
 			func(gtx C) D {
 				return fish.Column(gtx, fish.S3,
-					fish.Text(th, fish.LabelText, "One component").Muted().Layout,
+					fish.Text(th, fish.LabelText, a.T("One component")).Muted().Layout,
 					func(gtx C) D {
 						gtx.Constraints.Min = image.Point{}
 						return fish.Row(gtx, layout.Middle, fish.S3,
-							fish.Button(th, &m.lookBtns[0], "Default").Layout,
+							fish.Button(th, &m.lookBtns[0], a.T("Default")).Layout,
 							func(gtx C) D {
-								return th.Override(gtx, fish.Button(th, &m.lookBtns[1], "Red, square").Layout, dangerLook)
+								return th.Override(gtx, fish.Button(th, &m.lookBtns[1], a.T("Red, square")).Layout, dangerLook)
 							},
 							func(gtx C) D {
-								return th.Override(gtx, fish.Button(th, &m.lookBtns[2], "Pill").Layout, pillLook)
+								return th.Override(gtx, fish.Button(th, &m.lookBtns[2], a.T("Pill")).Layout, pillLook)
 							},
 							func(gtx C) D {
-								return th.Override(gtx, fish.Button(th, &m.lookBtns[3], "Emerald").Layout, emeraldLook)
+								return th.Override(gtx, fish.Button(th, &m.lookBtns[3], a.T("Emerald")).Layout, emeraldLook)
 							},
 						)
 					},
@@ -1009,17 +1011,17 @@ func (a *App) customLooks(gtx C) D {
 			},
 			func(gtx C) D {
 				return fish.Column(gtx, fish.S3,
-					fish.Text(th, fish.LabelText, "A whole section: dark, compact, small corners").Muted().Layout,
+					fish.Text(th, fish.LabelText, a.T("A whole section: dark, compact, small corners")).Muted().Layout,
 					func(gtx C) D {
 						return th.Override(gtx, func(gtx C) D {
 							return fish.Card(th).Layout(gtx, func(gtx C) D {
 								return fish.Column(gtx, fish.S3,
-									fish.Text(th, fish.Subheading, "Studio panel").Layout,
-									fish.Switch(th, &m.lookSwitch, "Monitor input").Layout,
-									fish.Slider(th, &m.lookSlider).Layout,
+									fish.Text(th, fish.Subheading, a.T("Studio panel")).Layout,
+									fish.Switch(th, &m.lookSwitch, a.T("Monitor input")).Layout,
+									fish.Slider(th, &m.lookSlider).WithLabel(a.T("Input level")).Layout,
 									func(gtx C) D {
 										gtx.Constraints.Min = image.Point{}
-										return fish.Button(th, &m.lookBtns[4], "Record").Layout(gtx)
+										return fish.Button(th, &m.lookBtns[4], a.T("Record")).Layout(gtx)
 									},
 								)
 							})

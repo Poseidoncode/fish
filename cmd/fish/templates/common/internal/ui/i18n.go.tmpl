@@ -1,0 +1,64 @@
+package ui
+
+import (
+	"log"
+	"sync"
+
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/fish/fonts"
+	"github.com/Poseidoncode/fish/i18n"
+
+	"[[.Module]]/locales"
+)
+
+// Tr translates the window's words. It starts in English, the language
+// the code is written in; SetLanguage picks another.
+var Tr = func() *i18n.Bundle {
+	b := i18n.NewBundle("en")
+	if err := b.LoadFS(locales.FS, "."); err != nil {
+		log.Printf("translations: %v", err)
+	}
+	return b
+}()
+
+// SetLanguage switches the window and Fish's own words to the loaded
+// language that best fits the tags, lays out right to left for Arabic,
+// and returns the language now used. A font for Chinese, Japanese,
+// Korean or Arabic is read from the system the first time it is needed,
+// which takes a moment.
+func SetLanguage(th *fish.Theme, tags ...string) string {
+	lang := Tr.SetLanguage(tags...)
+	th.Strings = Tr.FishStrings()
+	th.RTL = Tr.RTL()
+	loadFont(th, lang)
+	return lang
+}
+
+var (
+	fontMu sync.Mutex
+	fontOK = map[*fish.Theme]map[string]bool{}
+)
+
+// loadFont adds the system's font for lang to th once, if Inter lacks
+// the language's letters.
+func loadFont(th *fish.Theme, lang string) {
+	path := fonts.ForLanguage(lang)
+	if path == "" {
+		return
+	}
+	fontMu.Lock()
+	defer fontMu.Unlock()
+	if fontOK[th] == nil {
+		fontOK[th] = map[string]bool{}
+	}
+	if fontOK[th][path] {
+		return
+	}
+	faces, err := fonts.LoadOne(path, "Fallback")
+	if err != nil {
+		log.Printf("font for %s: %v", lang, err)
+		return
+	}
+	th.AddFallbackFonts(faces...)
+	fontOK[th][path] = true
+}

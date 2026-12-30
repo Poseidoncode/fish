@@ -6,13 +6,13 @@ import (
 	"image"
 	"testing"
 
-	"gioui.org/gpu/headless"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/system"
-	"gioui.org/layout"
-	"gioui.org/op/paint"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/gpu/headless"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Each test here covers a bug that was found after v0.2.0.

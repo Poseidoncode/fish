@@ -1,0 +1,26 @@
+# Run in a real X11 window (Xvfb) with Mesa llvmpipe, software GL, 4 vCPU, no GPU.
+# Xvfb has no vsync: intervals show how fast frames render, not a refresh rate.
+# canvasbench 2026-12-28 07:35, linux/amd64, 4 CPUs, gioui.org v0.10.3, pen fields: false
+# window 1600×1000 px, 1.00 px per dp; the GPU and the display's refresh rate are not known to the program: note them here.
+scenario       frames | interval p50 p95 p99   | layout p50 p95  | submit p50 p95  | over 16.7 / 8.3 ms
+4k-rest           132 |  15.09  17.22  18.77 |   0.03   0.08 |  14.99  17.16 | 12% / 100%
+4k-dab            128 |  15.47  18.24  20.78 |   0.25   0.50 |  15.16  17.91 | 20% / 100%
+4k-big-brush      101 |  20.04  23.10  24.93 |   0.72   1.19 |  19.24  22.38 | 100% / 100%
+4k-filter          39 |  51.89  55.76  59.16 |   9.24  11.59 |  42.38  46.30 | 100% / 100%
+4k-fit-dab        169 |  11.76  13.16  15.27 |   1.06   1.81 |  10.64  11.78 | 0% / 100%
+4k-pan            151 |  13.14  15.99  17.54 |   0.01   0.12 |  13.10  15.74 | 3% / 100%
+4k-pan-turned      97 |  20.64  23.07  25.73 |   0.02   0.09 |  20.59  22.75 | 100% / 100%
+4k-zoom           123 |  13.78  29.32  38.22 |   0.02   1.90 |  13.74  27.40 | 37% / 100%
+8k-fit            178 |  11.10  12.86  13.42 |   0.02   0.05 |  11.05  12.83 | 0% / 100%
+8k-fit-dab        155 |  12.55  15.57  17.59 |   1.72   2.73 |  10.81  13.18 | 3% / 100%
+
+4k-rest        4096² image at 1:1, nothing changes
+4k-dab         4096² at 1:1, a 24 px dab every frame
+4k-big-brush   4096² at 1:1, a 300 px dab every frame (several tiles)
+4k-filter      4096² at 1:1, every visible pixel changes each frame (a live filter)
+4k-fit-dab     4096² fitted in the window, a 24 px dab every frame
+4k-pan         4096² at 1.5x, panning 12 px a frame
+4k-pan-turned  4096² at 1.5x, turned 17°, panning 12 px a frame
+4k-zoom        4096², zooming in and out about the middle every frame
+8k-fit         8192² fitted in the window, nothing changes
+8k-fit-dab     8192² fitted, a 24 px dab every frame

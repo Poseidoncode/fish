@@ -6,14 +6,14 @@ import (
 	"image"
 	"strings"
 
-	"gioui.org/gesture"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Search is the state of a search bar with a suggestion list.
@@ -26,6 +26,7 @@ type Search struct {
 	highlight int // suggestion picked with the arrow keys, or -1
 	submitted string
 	has       bool
+	changed   bool
 	init      bool
 }
 
@@ -35,6 +36,15 @@ func (s *Search) Submitted() (string, bool) {
 	q, ok := s.submitted, s.has
 	s.has = false
 	return q, ok
+}
+
+// Changed reports whether the text changed since the last call, by
+// typing, clearing or picking a suggestion. Use it to filter live, as the
+// user types; Submitted reports only Enter and picked suggestions.
+func (s *Search) Changed() bool {
+	c := s.changed
+	s.changed = false
+	return c
 }
 
 // SearchBarStyle draws a pill-shaped search field that shows matching
@@ -87,6 +97,7 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 		e.SetText(q)
 		e.SetCaret(e.Len(), e.Len())
 		st.submitted, st.has = q, true
+		st.changed = true
 		st.highlight = -1
 		st.Popup.Close()
 	}
@@ -127,12 +138,14 @@ func (b SearchBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 			st.submitted, st.has = ev.Text, true
 			st.Popup.Close()
 		case widget.ChangeEvent:
+			st.changed = true
 			st.highlight = -1
 			st.Popup.Open()
 		}
 	}
 	if st.clear.Clicked(gtx) {
 		e.SetText("")
+		st.changed = true
 		st.highlight = -1
 		gtx.Execute(key.FocusCmd{Tag: e})
 	}

@@ -1,0 +1,2321 @@
+# Words to translate, collected by "fish i18n extract".
+msgid ""
+msgstr ""
+"Project-Id-Version: gallery\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extra.go:163 extra.go:497
+msgid "Menu"
+msgstr ""
+
+#: extra.go:163 extra.go:169
+#, go-format
+msgid "You picked “%s”."
+msgstr ""
+
+#: extra.go:166
+msgid "Published"
+msgstr ""
+
+#: extra.go:166
+msgid "Your post is live."
+msgstr ""
+
+#: extra.go:169
+msgid "Split button"
+msgstr ""
+
+#: extra.go:172
+#, go-format
+msgid "New %s"
+msgstr ""
+
+#: extra.go:176
+msgid "FAB pressed"
+msgstr ""
+
+#: extra.go:192 extra.go:320 extra.go:494 pages.go:273
+msgid "Search"
+msgstr ""
+
+#: extra.go:192
+#, go-format
+msgid "Searching for “%s”."
+msgstr ""
+
+#: extra.go:216
+msgid "Conversation archived"
+msgstr ""
+
+#: extra.go:216 extra.go:519 extra.go:524 more.go:260 more.go:608
+msgid "Undo"
+msgstr ""
+
+#: extra.go:225
+msgid "Restored"
+msgstr ""
+
+#: extra.go:225
+msgid "The conversation is back in your inbox."
+msgstr ""
+
+#: extra.go:231 extra.go:673
+msgid "Learn more"
+msgstr ""
+
+#: extra.go:231
+msgid "Docs would open here."
+msgstr ""
+
+#: extra.go:237 extra.go:268 more.go:607 pages.go:248
+msgid "Edit"
+msgstr ""
+
+#: extra.go:238
+msgid "Duplicate"
+msgstr ""
+
+#: extra.go:239 extra.go:524
+msgid "Share"
+msgstr ""
+
+#: extra.go:240
+msgid "Move to folder"
+msgstr ""
+
+#: extra.go:242 extra.go:731
+msgid "Archive"
+msgstr ""
+
+#: extra.go:243 pages.go:252
+msgid "Delete"
+msgstr ""
+
+#: extra.go:246
+msgid "Schedule for later"
+msgstr ""
+
+#: extra.go:247
+msgid "Save as draft"
+msgstr ""
+
+#: extra.go:248
+msgid "Publish to team only"
+msgstr ""
+
+#: extra.go:251
+msgid "Photo"
+msgstr ""
+
+#: extra.go:252
+msgid "Folder"
+msgstr ""
+
+#: extra.go:253
+msgid "Note"
+msgstr ""
+
+#: extra.go:255
+msgid "Design tokens"
+msgstr ""
+
+#: extra.go:255
+msgid "Dark mode"
+msgstr ""
+
+#: extra.go:255
+msgid "Date picker"
+msgstr ""
+
+#: extra.go:255
+msgid "Dialogs"
+msgstr ""
+
+#: extra.go:255 extra.go:554
+msgid "Navigation rail"
+msgstr ""
+
+#: extra.go:255
+msgid "Segmented buttons"
+msgstr ""
+
+#: extra.go:255 pages.go:292
+msgid "Sliders"
+msgstr ""
+
+#: extra.go:255
+msgid "Toasts"
+msgstr ""
+
+#: extra.go:267
+msgid "Floating action buttons"
+msgstr ""
+
+#: extra.go:267
+msgid "For the main action of a screen. Small, medium, large, tonal and extended."
+msgstr ""
+
+#: extra.go:270 extra.go:276 pages.go:251
+msgid "Add"
+msgstr ""
+
+#: extra.go:272 pages.go:250
+msgid "Star"
+msgstr ""
+
+#: extra.go:279 extra.go:565
+msgid "Compose"
+msgstr ""
+
+#: extra.go:284
+msgid "FAB menu, split button and button groups"
+msgstr ""
+
+#: extra.go:284
+msgid "The FAB menu opens a stack of related actions. The split button's arrow opens a menu."
+msgstr ""
+
+#: extra.go:290
+msgid "Publish"
+msgstr ""
+
+#: extra.go:294 pages.go:402
+msgid "Day"
+msgstr ""
+
+#: extra.go:294 pages.go:402
+msgid "Week"
+msgstr ""
+
+#: extra.go:294 pages.go:402
+msgid "Month"
+msgstr ""
+
+#: extra.go:298 extra.go:519
+msgid "Bold"
+msgstr ""
+
+#: extra.go:298 extra.go:519
+msgid "Italic"
+msgstr ""
+
+#: extra.go:298
+msgid "Underline"
+msgstr ""
+
+#: extra.go:320
+msgid "Type to filter suggestions; Enter or a click submits."
+msgstr ""
+
+#: extra.go:321
+msgid "Search the docs"
+msgstr ""
+
+#: extra.go:323
+msgid "Ada Lovelace"
+msgstr ""
+
+#: extra.go:331
+msgid "Range slider and select"
+msgstr ""
+
+#: extra.go:336 extra.go:716
+msgid "Price per night"
+msgstr ""
+
+#: extra.go:337
+#, go-format
+msgid "$%d – $%d"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:326 more.go:773
+msgid "Country"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Japan"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "South Korea"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Taiwan"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Thailand"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Vietnam"
+msgstr ""
+
+#: extra.go:346
+msgid "More chips"
+msgstr ""
+
+#: extra.go:346
+msgid "Assist chips start actions, suggestion chips fill in text, input chips stand for entered items."
+msgstr ""
+
+#: extra.go:359
+msgid "Book a flight"
+msgstr ""
+
+#: extra.go:360
+msgid "Directions"
+msgstr ""
+
+#: extra.go:361
+msgid "Set reminder"
+msgstr ""
+
+#: extra.go:373
+msgid "All recipients removed."
+msgstr ""
+
+#: extra.go:397
+msgid "Menus"
+msgstr ""
+
+#: extra.go:397
+msgid "Icons, shortcuts, dividers, disabled and destructive items."
+msgstr ""
+
+#: extra.go:402
+msgid "Actions"
+msgstr ""
+
+#: extra.go:409
+msgid "Date and time fields"
+msgstr ""
+
+#: extra.go:409
+msgid "Fields that open a calendar or a time picker."
+msgstr ""
+
+#: extra.go:410
+msgid "Check-in"
+msgstr ""
+
+#: extra.go:412
+msgid "Arrival time"
+msgstr ""
+
+#: extra.go:419
+msgid "24-hour clock"
+msgstr ""
+
+#: extra.go:420
+msgid "中文日期"
+msgstr ""
+
+#: extra.go:429 pages.go:403
+msgid "Calendar"
+msgstr ""
+
+#: extra.go:429
+msgid "Range selection: pick a start and an end."
+msgstr ""
+
+#: extra.go:440
+msgid "Time picker"
+msgstr ""
+
+#: extra.go:440
+msgid "Scroll, drag or click the wheels."
+msgstr ""
+
+#: extra.go:447
+msgid "Scroll fields"
+msgstr ""
+
+#: extra.go:447
+msgid "Any list of options as a wheel."
+msgstr ""
+
+#: extra.go:490
+msgid "Top app bars"
+msgstr ""
+
+#: extra.go:490
+msgid "Small, centered, medium and large. A tinted bar shows content scrolled under it."
+msgstr ""
+
+#: extra.go:494 more.go:593 pages.go:253
+msgid "More"
+msgstr ""
+
+#: extra.go:499 more.go:494 more.go:881
+msgid "Back"
+msgstr ""
+
+#: extra.go:506 extra.go:546 extra.go:562 extra.go:601 extra.go:731 more.go:826
+#: more.go:835
+msgid "Inbox"
+msgstr ""
+
+#: extra.go:507 pages.go:249
+msgid "Settings"
+msgstr ""
+
+#: extra.go:508
+msgid "Photos"
+msgstr ""
+
+#: extra.go:509
+msgid "Library"
+msgstr ""
+
+#: extra.go:514
+msgid "Toolbars"
+msgstr ""
+
+#: extra.go:514
+msgid "Floating and docked."
+msgstr ""
+
+#: extra.go:519 extra.go:524 more.go:609
+msgid "Redo"
+msgstr ""
+
+#: extra.go:520
+msgid "Left"
+msgstr ""
+
+#: extra.go:520
+msgid "Center"
+msgstr ""
+
+#: extra.go:520
+msgid "Right"
+msgstr ""
+
+#: extra.go:532
+msgid "Navigation bar"
+msgstr ""
+
+#: extra.go:532
+msgid "For narrow windows and phones."
+msgstr ""
+
+#: extra.go:544 extra.go:560 extra.go:601 more.go:825 more.go:835
+msgid "Home"
+msgstr ""
+
+#: extra.go:545 extra.go:561 extra.go:601 more.go:827 more.go:835
+msgid "Explore"
+msgstr ""
+
+#: extra.go:547 extra.go:601 more.go:828 more.go:835
+msgid "Profile"
+msgstr ""
+
+#: extra.go:554
+msgid "For medium windows, with an optional FAB."
+msgstr ""
+
+#: extra.go:583
+msgid "Carousel"
+msgstr ""
+
+#: extra.go:583
+msgid "Scroll sideways, or use the arrows."
+msgstr ""
+
+#: extra.go:590
+msgid "Sheets and drawers"
+msgstr ""
+
+#: extra.go:590
+msgid "Panels that slide in from an edge of the window."
+msgstr ""
+
+#: extra.go:592
+msgid "Bottom sheet"
+msgstr ""
+
+#: extra.go:593
+msgid "Side sheet"
+msgstr ""
+
+#: extra.go:594
+msgid "Navigation drawer"
+msgstr ""
+
+#: extra.go:607 more.go:875
+msgid "Kyoto"
+msgstr ""
+
+#: extra.go:607
+msgid "Temples and autumn leaves"
+msgstr ""
+
+#: extra.go:608 more.go:875
+msgid "Reykjavík"
+msgstr ""
+
+#: extra.go:608
+msgid "Northern lights"
+msgstr ""
+
+#: extra.go:609 more.go:117 more.go:875
+msgid "Lisbon"
+msgstr ""
+
+#: extra.go:609
+msgid "Tiles, trams and pastries"
+msgstr ""
+
+#: extra.go:610
+msgid "Taroko Gorge"
+msgstr ""
+
+#: extra.go:610
+msgid "Marble canyons"
+msgstr ""
+
+#: extra.go:611
+msgid "Marrakesh"
+msgstr ""
+
+#: extra.go:611
+msgid "Markets and gardens"
+msgstr ""
+
+#: extra.go:612
+msgid "Patagonia"
+msgstr ""
+
+#: extra.go:612
+msgid "Glaciers and peaks"
+msgstr ""
+
+#: extra.go:664
+msgid "Snackbar with an action"
+msgstr ""
+
+#: extra.go:664
+msgid "Notifications can offer one action, such as Undo."
+msgstr ""
+
+#: extra.go:666
+msgid "Archive conversation"
+msgstr ""
+
+#: extra.go:670
+msgid "Rich tooltip"
+msgstr ""
+
+#: extra.go:670
+msgid "A tooltip with a title, more text and an action. It stays open while you hover it."
+msgstr ""
+
+#: extra.go:672
+msgid "Smart compose"
+msgstr ""
+
+#: extra.go:672
+msgid "Suggestions appear as you type. Press Tab to accept one, or keep typing to ignore it."
+msgstr ""
+
+#: extra.go:676
+msgid "What is smart compose?"
+msgstr ""
+
+#: extra.go:688
+msgid "Share “Apollo”"
+msgstr ""
+
+#: extra.go:690
+msgid "People with the link can view the project. Invite teammates to let them edit."
+msgstr ""
+
+#: extra.go:697
+msgid "Can edit"
+msgstr ""
+
+#: extra.go:705
+msgid "Copy link"
+msgstr ""
+
+#: extra.go:711
+msgid "Filters"
+msgstr ""
+
+#: extra.go:720
+msgid "Free cancellation only"
+msgstr ""
+
+#: extra.go:724 more.go:762 themeeditor.go:247
+msgid "Reset"
+msgstr ""
+
+#: extra.go:725
+msgid "Show 128 stays"
+msgstr ""
+
+#: extra.go:731
+msgid "Starred"
+msgstr ""
+
+#: extra.go:731
+msgid "Sent"
+msgstr ""
+
+#: extra.go:735
+msgid "Mail"
+msgstr ""
+
+#: extra.go:754
+msgid "Black"
+msgstr ""
+
+#: extra.go:754
+msgid "Navy"
+msgstr ""
+
+#: extra.go:754
+msgid "Olive"
+msgstr ""
+
+#: extra.go:754
+msgid "Sand"
+msgstr ""
+
+#: extra.go:754
+msgid "White"
+msgstr ""
+
+#: gallery.go:50
+msgid "Overview"
+msgstr ""
+
+#: gallery.go:50
+msgid "A sample dashboard built only from Fish components."
+msgstr ""
+
+#: gallery.go:51
+msgid "Buttons"
+msgstr ""
+
+#: gallery.go:51
+msgid "Emphasis levels, sizes, FABs, split buttons and button groups."
+msgstr ""
+
+#: gallery.go:52
+msgid "Forms"
+msgstr ""
+
+#: gallery.go:52
+msgid "Text fields, sliders, check boxes, radios, switches and chips."
+msgstr ""
+
+#: gallery.go:53
+msgid "Pickers"
+msgstr ""
+
+#: gallery.go:53
+msgid "Menus, selects, dates, times and scroll fields."
+msgstr ""
+
+#: gallery.go:54
+msgid "Navigation"
+msgstr ""
+
+#: gallery.go:54
+msgid "Tabs, segmented controls, list rows and avatars."
+msgstr ""
+
+#: gallery.go:55
+msgid "App structure"
+msgstr ""
+
+#: gallery.go:55
+msgid "App bars, toolbars, navigation bars and rails, carousels and sheets."
+msgstr ""
+
+#: gallery.go:56
+msgid "Data"
+msgstr ""
+
+#: gallery.go:56
+msgid "Tables, trees, accordions, steppers, reordering and swipe to delete."
+msgstr ""
+
+#: gallery.go:57
+msgid "Content"
+msgstr ""
+
+#: gallery.go:57
+msgid "Menu bars, Markdown, rich text, links, images, colors and files."
+msgstr ""
+
+#: gallery.go:58
+msgid "Feedback"
+msgstr ""
+
+#: gallery.go:58
+msgid "Progress, badges, tooltips, snackbars and dialogs."
+msgstr ""
+
+#: gallery.go:59
+msgid "Foundations"
+msgstr ""
+
+#: gallery.go:59
+msgid "Color tokens and the type scale behind every component."
+msgstr ""
+
+#: gallery.go:60 themeeditor.go:231
+msgid "Theme editor"
+msgstr ""
+
+#: gallery.go:60
+msgid "Build a theme, preview it and copy the Go code."
+msgstr ""
+
+#: gallery.go:261
+msgid "You're all caught up"
+msgstr ""
+
+#: gallery.go:261
+msgid "No new notifications since this morning."
+msgstr ""
+
+#: gallery.go:268
+msgid "New version available"
+msgstr ""
+
+#: gallery.go:268
+msgid "Fish 1.1 adds date pickers and menus."
+msgstr ""
+
+#: gallery.go:269
+msgid "Changes saved"
+msgstr ""
+
+#: gallery.go:269
+msgid "Your profile was updated."
+msgstr ""
+
+#: gallery.go:270
+msgid "Storage almost full"
+msgstr ""
+
+#: gallery.go:270
+msgid "You have used 92% of your 10 GB plan."
+msgstr ""
+
+#: gallery.go:271
+msgid "Upload failed"
+msgstr ""
+
+#: gallery.go:271
+msgid "The server could not be reached. Try again."
+msgstr ""
+
+#: gallery.go:286
+msgid "Project deleted"
+msgstr ""
+
+#: gallery.go:286
+msgid "“Apollo” and its 24 files were removed."
+msgstr ""
+
+#: gallery.go:300
+msgid "Project created"
+msgstr ""
+
+#: gallery.go:300
+msgid "“Untitled project” is ready."
+msgstr ""
+
+#: gallery.go:303
+msgid "Export started"
+msgstr ""
+
+#: gallery.go:303
+msgid "We'll email you the CSV when it's ready."
+msgstr ""
+
+#: gallery.go:329
+msgid "Delete “Apollo”?"
+msgstr ""
+
+#: gallery.go:330
+msgid "This permanently removes the project, its 24 files and its history. This cannot be undone."
+msgstr ""
+
+#: gallery.go:332
+msgid "Also delete the linked repository"
+msgstr ""
+
+#: gallery.go:334 themeeditor.go:301
+msgid "Cancel"
+msgstr ""
+
+#: gallery.go:335
+msgid "Delete project"
+msgstr ""
+
+#: gallery.go:356
+msgid "COMPONENTS"
+msgstr ""
+
+#: gallery.go:431
+msgid "Fish UI"
+msgstr ""
+
+#: gallery.go:432
+msgid "Modern widgets for Gio"
+msgstr ""
+
+#: gallery.go:445
+msgid "Appearance"
+msgstr ""
+
+#: gallery.go:604
+msgid "Switch to dark mode"
+msgstr ""
+
+#: gallery.go:606
+msgid "Switch to light mode"
+msgstr ""
+
+#: gallery.go:617 more.go:599
+msgid "Export"
+msgstr ""
+
+#: gallery.go:619
+msgid "New project"
+msgstr ""
+
+#: gallery.go:621 gallery.go:622 pages.go:448 themeeditor.go:306
+msgid "Notifications"
+msgstr ""
+
+#: gallery.go:662
+msgid "Light"
+msgstr ""
+
+#: gallery.go:662 themeeditor.go:264
+msgid "Dark"
+msgstr ""
+
+#: more.go:116 pages.go:364
+msgid "Design"
+msgstr ""
+
+#: more.go:116
+msgid "Platform"
+msgstr ""
+
+#: more.go:116
+msgid "Mobile"
+msgstr ""
+
+#: more.go:116
+msgid "Growth"
+msgstr ""
+
+#: more.go:116
+msgid "Research"
+msgstr ""
+
+#: more.go:116
+msgid "Security"
+msgstr ""
+
+#: more.go:117 more.go:875
+msgid "Taipei"
+msgstr ""
+
+#: more.go:117
+msgid "Berlin"
+msgstr ""
+
+#: more.go:117
+msgid "Lagos"
+msgstr ""
+
+#: more.go:117
+msgid "Tokyo"
+msgstr ""
+
+#: more.go:117
+msgid "Toronto"
+msgstr ""
+
+#: more.go:117
+msgid "Seoul"
+msgstr ""
+
+#: more.go:117
+msgid "Nairobi"
+msgstr ""
+
+#: more.go:117
+msgid "Oslo"
+msgstr ""
+
+#: more.go:117
+msgid "Austin"
+msgstr ""
+
+#: more.go:118
+msgid "Argentina"
+msgstr ""
+
+#: more.go:118
+msgid "Australia"
+msgstr ""
+
+#: more.go:118
+msgid "Austria"
+msgstr ""
+
+#: more.go:118
+msgid "Belgium"
+msgstr ""
+
+#: more.go:118
+msgid "Brazil"
+msgstr ""
+
+#: more.go:118
+msgid "Canada"
+msgstr ""
+
+#: more.go:118
+msgid "Chile"
+msgstr ""
+
+#: more.go:118
+msgid "Denmark"
+msgstr ""
+
+#: more.go:118
+msgid "Egypt"
+msgstr ""
+
+#: more.go:118
+msgid "Finland"
+msgstr ""
+
+#: more.go:118
+msgid "France"
+msgstr ""
+
+#: more.go:118
+msgid "Germany"
+msgstr ""
+
+#: more.go:118
+msgid "Ghana"
+msgstr ""
+
+#: more.go:118
+msgid "Greece"
+msgstr ""
+
+#: more.go:118
+msgid "India"
+msgstr ""
+
+#: more.go:118
+msgid "Indonesia"
+msgstr ""
+
+#: more.go:118
+msgid "Ireland"
+msgstr ""
+
+#: more.go:118
+msgid "Italy"
+msgstr ""
+
+#: more.go:118
+msgid "Kenya"
+msgstr ""
+
+#: more.go:118
+msgid "Malaysia"
+msgstr ""
+
+#: more.go:118
+msgid "Mexico"
+msgstr ""
+
+#: more.go:118
+msgid "Netherlands"
+msgstr ""
+
+#: more.go:118
+msgid "New Zealand"
+msgstr ""
+
+#: more.go:118
+msgid "Nigeria"
+msgstr ""
+
+#: more.go:118
+msgid "Norway"
+msgstr ""
+
+#: more.go:118
+msgid "Peru"
+msgstr ""
+
+#: more.go:118
+msgid "Philippines"
+msgstr ""
+
+#: more.go:118
+msgid "Poland"
+msgstr ""
+
+#: more.go:118
+msgid "Portugal"
+msgstr ""
+
+#: more.go:118
+msgid "Singapore"
+msgstr ""
+
+#: more.go:118
+msgid "Spain"
+msgstr ""
+
+#: more.go:118
+msgid "Sweden"
+msgstr ""
+
+#: more.go:118
+msgid "Switzerland"
+msgstr ""
+
+#: more.go:118
+msgid "Turkey"
+msgstr ""
+
+#: more.go:118
+msgid "United Kingdom"
+msgstr ""
+
+#: more.go:118
+msgid "United States"
+msgstr ""
+
+#: more.go:173
+msgid "Write the release notes"
+msgstr ""
+
+#: more.go:173
+msgid "Record the demo video"
+msgstr ""
+
+#: more.go:173
+msgid "Update the screenshots"
+msgstr ""
+
+#: more.go:173
+msgid "Tag version 1.2"
+msgstr ""
+
+#: more.go:173
+msgid "Announce on the forum"
+msgstr ""
+
+#: more.go:174
+msgid "Design review moved to Friday"
+msgstr ""
+
+#: more.go:174
+msgid "Your invoice for December"
+msgstr ""
+
+#: more.go:174
+msgid "New comment on “Fish tables”"
+msgstr ""
+
+#: more.go:174
+msgid "Weekly digest"
+msgstr ""
+
+#: more.go:260
+#, go-format
+msgid "Deleted “%s”"
+msgstr ""
+
+#: more.go:289 more.go:630
+msgid "Menu bar"
+msgstr ""
+
+#: more.go:293 more.go:298
+msgid "File dialogs"
+msgstr ""
+
+#: more.go:293 more.go:298
+msgid "Native dialogs are available in the desktop demo."
+msgstr ""
+
+#: more.go:306
+msgid "Could not open"
+msgstr ""
+
+#: more.go:317
+msgid "Account created"
+msgstr ""
+
+#: more.go:317
+#, go-format
+msgid "Welcome, %s."
+msgstr ""
+
+#: more.go:372
+msgid "Opening link"
+msgstr ""
+
+#: more.go:382
+msgid "Data table"
+msgstr ""
+
+#: more.go:382
+msgid "1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select."
+msgstr ""
+
+#: more.go:384
+msgid "Name"
+msgstr ""
+
+#: more.go:385 more.go:770 pages.go:335
+msgid "Team"
+msgstr ""
+
+#: more.go:386
+msgid "City"
+msgstr ""
+
+#: more.go:387
+msgid "Age"
+msgstr ""
+
+#: more.go:388
+msgid "Salary"
+msgstr ""
+
+#: more.go:431
+msgid "No row selected."
+msgstr ""
+
+#: more.go:433
+#, go-format
+msgid "Selected: %s, %s team in %s."
+msgstr ""
+
+#: more.go:443
+msgid "Tree view"
+msgstr ""
+
+#: more.go:443
+msgid "Arrow keys move, Right opens a folder and Left closes it."
+msgstr ""
+
+#: more.go:450
+msgid "Accordion"
+msgstr ""
+
+#: more.go:450
+msgid "Only one answer stays open at a time."
+msgstr ""
+
+#: more.go:452
+msgid "Is Fish free to use?"
+msgstr ""
+
+#: more.go:452
+msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
+msgstr ""
+
+#: more.go:453
+msgid "Does it replace Gio?"
+msgstr ""
+
+#: more.go:453
+msgid "No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer."
+msgstr ""
+
+#: more.go:454
+msgid "Can I use my own colors?"
+msgstr ""
+
+#: more.go:454
+msgid "Pick one of six accents, or build a Scheme from any color you like."
+msgstr ""
+
+#: more.go:455
+msgid "Which platforms work?"
+msgstr ""
+
+#: more.go:455
+msgid "Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web."
+msgstr ""
+
+#: more.go:475
+msgid "Steppers"
+msgstr ""
+
+#: more.go:475
+msgid "Show progress through a task, across or down."
+msgstr ""
+
+#: more.go:476
+msgid "Account"
+msgstr ""
+
+#: more.go:476
+msgid "Workspace"
+msgstr ""
+
+#: more.go:476
+msgid "Invite team"
+msgstr ""
+
+#: more.go:476
+msgid "Done"
+msgstr ""
+
+#: more.go:489
+msgid "Next"
+msgstr ""
+
+#: more.go:491
+msgid "Start over"
+msgstr ""
+
+#: more.go:506
+msgid "Reorder by dragging"
+msgstr ""
+
+#: more.go:506
+msgid "Drag a handle, or focus it with Tab and press Up or Down."
+msgstr ""
+
+#: more.go:518
+msgid "Swipe to delete"
+msgstr ""
+
+#: more.go:518
+msgid "Drag a message sideways past a third of its width."
+msgstr ""
+
+#: more.go:536
+msgid "Bring messages back"
+msgstr ""
+
+#: more.go:547
+msgid "Choose a name and an email address for your account."
+msgstr ""
+
+#: more.go:548
+msgid "Name the workspace your team will share."
+msgstr ""
+
+#: more.go:549
+msgid "Invite people by email. You can skip this for now."
+msgstr ""
+
+#: more.go:550
+msgid "You're all set. Your workspace is ready."
+msgstr ""
+
+#: more.go:587
+msgid "File"
+msgstr ""
+
+#: more.go:588
+msgid "New file"
+msgstr ""
+
+#: more.go:589
+msgid "Open…"
+msgstr ""
+
+#: more.go:590
+msgid "Open recent"
+msgstr ""
+
+#: more.go:601
+msgid "PNG image"
+msgstr ""
+
+#: more.go:605
+msgid "Quit"
+msgstr ""
+
+#: more.go:611
+msgid "Cut"
+msgstr ""
+
+#: more.go:612
+msgid "Copy"
+msgstr ""
+
+#: more.go:613
+msgid "Paste"
+msgstr ""
+
+#: more.go:615
+msgid "View"
+msgstr ""
+
+#: more.go:616
+msgid "Show sidebar"
+msgstr ""
+
+#: more.go:617
+msgid "Zoom"
+msgstr ""
+
+#: more.go:618
+msgid "Zoom in"
+msgstr ""
+
+#: more.go:619
+msgid "Zoom out"
+msgstr ""
+
+#: more.go:620
+msgid "Actual size"
+msgstr ""
+
+#: more.go:623
+msgid "Help"
+msgstr ""
+
+#: more.go:624
+msgid "Documentation"
+msgstr ""
+
+#: more.go:625
+msgid "About Fish"
+msgstr ""
+
+#: more.go:630
+msgid "Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape."
+msgstr ""
+
+#: more.go:640
+msgid "Pick something from the menus above."
+msgstr ""
+
+#: more.go:642
+#, go-format
+msgid "Last picked: %s"
+msgstr ""
+
+#: more.go:651
+msgid "Markdown"
+msgstr ""
+
+#: more.go:651
+msgid "Edit on the left; the preview renders headings, emphasis, lists, code and links."
+msgstr ""
+
+#: more.go:654
+msgid "Markdown source"
+msgstr ""
+
+#: more.go:664
+msgid "Rich text and links"
+msgstr ""
+
+#: more.go:664
+msgid "Mixed weights, code and inline links in one paragraph."
+msgstr ""
+
+#: more.go:667
+msgid "Fish keeps "
+msgstr ""
+
+#: more.go:668
+msgid "Gio's speed"
+msgstr ""
+
+#: more.go:669
+msgid " and adds a modern look. Call "
+msgstr ""
+
+#: more.go:671
+msgid " once, then use any component. "
+msgstr ""
+
+#: more.go:672
+msgid "Read the Gio docs"
+msgstr ""
+
+#: more.go:673
+msgid " or "
+msgstr ""
+
+#: more.go:674
+msgid "browse Material 3"
+msgstr ""
+
+#: more.go:681
+msgid "Material 3 guidelines"
+msgstr ""
+
+#: more.go:688
+msgid "Images"
+msgstr ""
+
+#: more.go:688
+msgid "Cover or contain, rounded corners, round avatars and a placeholder."
+msgstr ""
+
+#: more.go:696
+msgid "Cover"
+msgstr ""
+
+#: more.go:696
+msgid "Contain"
+msgstr ""
+
+#: more.go:722
+msgid "Color picker"
+msgstr ""
+
+#: more.go:722
+msgid "Drag in the square and along the hue bar, type a hex value or pick a swatch."
+msgstr ""
+
+#: more.go:727
+msgid "Files and colors in forms"
+msgstr ""
+
+#: more.go:727
+msgid "The file buttons open the system's own dialogs."
+msgstr ""
+
+#: more.go:728
+msgid "Attachment"
+msgstr ""
+
+#: more.go:728
+msgid "Choose a file"
+msgstr ""
+
+#: more.go:729
+msgid "PNG, JPG, TXT or Markdown"
+msgstr ""
+
+#: more.go:731
+msgid "Export folder"
+msgstr ""
+
+#: more.go:731
+msgid "Choose a folder"
+msgstr ""
+
+#: more.go:732
+msgid "Where exported files are saved"
+msgstr ""
+
+#: more.go:737
+msgid "Brand color"
+msgstr ""
+
+#: more.go:753
+msgid "Form validation"
+msgstr ""
+
+#: more.go:753
+msgid "Errors appear when you leave a field or submit, then update as you type."
+msgstr ""
+
+#: more.go:755 pages.go:278
+msgid "Full name"
+msgstr ""
+
+#: more.go:755
+msgid "Your name"
+msgstr ""
+
+#: more.go:756 pages.go:267
+msgid "Email"
+msgstr ""
+
+#: more.go:757 pages.go:270
+msgid "Password"
+msgstr ""
+
+#: more.go:757
+msgid "At least 8 characters"
+msgstr ""
+
+#: more.go:761
+msgid "Create account"
+msgstr ""
+
+#: more.go:769
+msgid "Autocomplete and combo box"
+msgstr ""
+
+#: more.go:769
+msgid "Type to filter; Up and Down pick, Enter accepts."
+msgstr ""
+
+#: more.go:770
+msgid "Pick or type a team"
+msgstr ""
+
+#: more.go:773
+msgid "Start typing, e.g. “ta”"
+msgstr ""
+
+#: more.go:789
+msgid "Page navigation"
+msgstr ""
+
+#: more.go:789
+msgid "A stack of pages with animated transitions. Alt+Left goes back."
+msgstr ""
+
+#: more.go:794
+msgid "Shared axis"
+msgstr ""
+
+#: more.go:794
+msgid "Slide over"
+msgstr ""
+
+#: more.go:794
+msgid "Fade"
+msgstr ""
+
+#: more.go:810
+msgid "Adaptive layout"
+msgstr ""
+
+#: more.go:810
+msgid "One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width."
+msgstr ""
+
+#: more.go:816
+msgid "Phone"
+msgstr ""
+
+#: more.go:816
+msgid "Tablet"
+msgstr ""
+
+#: more.go:816
+msgid "Desktop"
+msgstr ""
+
+#: more.go:830
+msgid "Fish Mail"
+msgstr ""
+
+#: more.go:875
+msgid "Temples, gardens and quiet streets"
+msgstr ""
+
+#: more.go:875
+msgid "Hills, trams and the Atlantic"
+msgstr ""
+
+#: more.go:875
+msgid "Northern lights and hot springs"
+msgstr ""
+
+#: more.go:875
+msgid "Night markets and mountain trails"
+msgstr ""
+
+#: more.go:896
+#, go-format
+msgid "%s. Use the back button or Alt+Left to return to the list."
+msgstr ""
+
+#: more.go:905
+msgid "Destinations"
+msgstr ""
+
+#: more.go:935
+msgid "Accessibility and language"
+msgstr ""
+
+#: more.go:935
+msgid "Settings that apply to every component."
+msgstr ""
+
+#: more.go:937 themeeditor.go:265
+msgid "High contrast"
+msgstr ""
+
+#: more.go:938
+msgid "Compact density"
+msgstr ""
+
+#: more.go:939
+msgid "Performance overlay"
+msgstr ""
+
+#: more.go:940
+msgid "Right-to-left layout"
+msgstr ""
+
+#: more.go:943
+msgid "Language"
+msgstr ""
+
+#: more.go:948
+msgid "Changes the gallery's words and Fish's own: placeholders, date names and validation messages. Arabic lays out right to left."
+msgstr ""
+
+#: more.go:955
+msgid "Data binding"
+msgstr ""
+
+#: more.go:955
+msgid "Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine."
+msgstr ""
+
+#: more.go:960
+#, go-format
+msgid "Shared value: %.0f%%"
+msgstr ""
+
+#: more.go:965 more.go:966
+msgid "Online"
+msgstr ""
+
+#: more.go:971
+msgid "Change from code"
+msgstr ""
+
+#: more.go:990
+msgid "Custom looks"
+msgstr ""
+
+#: more.go:990
+msgid "Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is."
+msgstr ""
+
+#: more.go:994
+msgid "One component"
+msgstr ""
+
+#: more.go:998
+msgid "Default"
+msgstr ""
+
+#: more.go:1000
+msgid "Red, square"
+msgstr ""
+
+#: more.go:1003
+msgid "Pill"
+msgstr ""
+
+#: more.go:1006
+msgid "Emerald"
+msgstr ""
+
+#: more.go:1014
+msgid "A whole section: dark, compact, small corners"
+msgstr ""
+
+#: more.go:1019
+msgid "Studio panel"
+msgstr ""
+
+#: more.go:1020
+msgid "Monitor input"
+msgstr ""
+
+#: more.go:1024
+msgid "Record"
+msgstr ""
+
+#: pages.go:28
+msgid "Monthly revenue"
+msgstr ""
+
+#: pages.go:31
+msgid "Active users"
+msgstr ""
+
+#: pages.go:34
+msgid "Churn rate"
+msgstr ""
+
+#: pages.go:88
+msgid "vs. last month"
+msgstr ""
+
+#: pages.go:119
+msgid "merged “Redesign settings page”"
+msgstr ""
+
+#: pages.go:119
+msgid "2 min ago"
+msgstr ""
+
+#: pages.go:120
+msgid "commented on “Dark mode contrast”"
+msgstr ""
+
+#: pages.go:120
+msgid "18 min ago"
+msgstr ""
+
+#: pages.go:121
+msgid "opened “Tooltip delay is too long”"
+msgstr ""
+
+#: pages.go:121
+msgid "1 hour ago"
+msgstr ""
+
+#: pages.go:122
+msgid "deployed v1.4.2 to production"
+msgstr ""
+
+#: pages.go:122
+msgid "3 hours ago"
+msgstr ""
+
+#: pages.go:123
+msgid "invited 3 people to Apollo"
+msgstr ""
+
+#: pages.go:123
+msgid "Yesterday"
+msgstr ""
+
+#: pages.go:128
+msgid "Recent activity"
+msgstr ""
+
+#: pages.go:128
+msgid "What your team did today"
+msgstr ""
+
+#: pages.go:142
+msgid "Quick settings"
+msgstr ""
+
+#: pages.go:144 pages.go:144
+msgid "Email notifications"
+msgstr ""
+
+#: pages.go:145 pages.go:145
+msgid "Auto-sync files"
+msgstr ""
+
+#: pages.go:149 pages.go:298
+msgid "Volume"
+msgstr ""
+
+#: pages.go:160
+msgid "Projects"
+msgstr ""
+
+#: pages.go:160
+msgid "Progress this sprint"
+msgstr ""
+
+#: pages.go:189
+msgid "Variants"
+msgstr ""
+
+#: pages.go:189
+msgid "Pick one primary action per view; use the others for everything else."
+msgstr ""
+
+#: pages.go:191 pages.go:230 pages.go:533
+msgid "Primary"
+msgstr ""
+
+#: pages.go:192 pages.go:231
+msgid "Secondary"
+msgstr ""
+
+#: pages.go:193 pages.go:232
+msgid "Outline"
+msgstr ""
+
+#: pages.go:194
+msgid "Ghost"
+msgstr ""
+
+#: pages.go:195 pages.go:233
+msgid "Destructive"
+msgstr ""
+
+#: pages.go:200
+msgid "Sizes"
+msgstr ""
+
+#: pages.go:200
+msgid "Small, medium and large share the same proportions."
+msgstr ""
+
+#: pages.go:202 pages.go:205
+msgid "Small"
+msgstr ""
+
+#: pages.go:203 pages.go:206 pages.go:304
+msgid "Medium"
+msgstr ""
+
+#: pages.go:204 pages.go:207
+msgid "Large"
+msgstr ""
+
+#: pages.go:212
+msgid "Icons and loading"
+msgstr ""
+
+#: pages.go:212
+msgid "Click “Save changes” to see its loading state."
+msgstr ""
+
+#: pages.go:213
+msgid "Save changes"
+msgstr ""
+
+#: pages.go:215
+msgid "Continue"
+msgstr ""
+
+#: pages.go:218
+msgid "Send message"
+msgstr ""
+
+#: pages.go:221
+msgid "Download"
+msgstr ""
+
+#: pages.go:222
+msgid "Favorite"
+msgstr ""
+
+#: pages.go:227 pages.go:344 pages.go:356
+msgid "Disabled"
+msgstr ""
+
+#: pages.go:227
+msgid "Disabled controls keep their shape but drop their color."
+msgstr ""
+
+#: pages.go:238
+msgid "Icon buttons"
+msgstr ""
+
+#: pages.go:238
+msgid "Square or round, in any variant. Hover them to see their tooltips."
+msgstr ""
+
+#: pages.go:266
+msgid "Text fields"
+msgstr ""
+
+#: pages.go:266
+msgid "Click into a field to see its focus ring."
+msgstr ""
+
+#: pages.go:269
+msgid "We'll never share your email."
+msgstr ""
+
+#: pages.go:272
+msgid "Use at least 8 characters."
+msgstr ""
+
+#: pages.go:273
+msgid "Search components…"
+msgstr ""
+
+#: pages.go:282
+msgid "Workspace ID"
+msgstr ""
+
+#: pages.go:287
+msgid "About you"
+msgstr ""
+
+#: pages.go:287
+msgid "Write a few sentences…"
+msgstr ""
+
+#: pages.go:292
+msgid "Free and stepped."
+msgstr ""
+
+#: pages.go:304
+msgid "Low"
+msgstr ""
+
+#: pages.go:304
+msgid "High"
+msgstr ""
+
+#: pages.go:304
+msgid "Ultra"
+msgstr ""
+
+#: pages.go:304
+msgid "Max"
+msgstr ""
+
+#: pages.go:306
+msgid "Render quality"
+msgstr ""
+
+#: pages.go:315
+msgid "Number fields"
+msgstr ""
+
+#: pages.go:315
+msgid "Drag sideways to change, Shift for big steps and Alt for small ones; click to type, sums such as 1920/2 included."
+msgstr ""
+
+#: pages.go:320
+msgid "Opacity"
+msgstr ""
+
+#: pages.go:322
+msgid "Angle"
+msgstr ""
+
+#: pages.go:328
+msgid "Selection"
+msgstr ""
+
+#: pages.go:328
+msgid "Check boxes, radio buttons and switches, with optional descriptions."
+msgstr ""
+
+#: pages.go:329
+msgid "Product updates"
+msgstr ""
+
+#: pages.go:330
+msgid "A short email when we ship something new."
+msgstr ""
+
+#: pages.go:331
+msgid "Free"
+msgstr ""
+
+#: pages.go:332
+msgid "Up to 3 projects"
+msgstr ""
+
+#: pages.go:333
+msgid "Pro"
+msgstr ""
+
+#: pages.go:334
+msgid "Unlimited projects, $12/month"
+msgstr ""
+
+#: pages.go:336
+msgid "Shared workspaces and roles"
+msgstr ""
+
+#: pages.go:340
+msgid "CHECK BOXES"
+msgstr ""
+
+#: pages.go:341
+msgid "I accept the terms"
+msgstr ""
+
+#: pages.go:343
+msgid "Join the beta"
+msgstr ""
+
+#: pages.go:348
+msgid "RADIO BUTTONS"
+msgstr ""
+
+#: pages.go:352
+msgid "SWITCHES"
+msgstr ""
+
+#: pages.go:353
+msgid "Wi-Fi"
+msgstr ""
+
+#: pages.go:354
+msgid "Bluetooth"
+msgstr ""
+
+#: pages.go:355
+msgid "Focus mode"
+msgstr ""
+
+#: pages.go:363
+msgid "Chips"
+msgstr ""
+
+#: pages.go:363
+msgid "Toggleable filters."
+msgstr ""
+
+#: pages.go:364
+msgid "Engineering"
+msgstr ""
+
+#: pages.go:364
+msgid "Marketing"
+msgstr ""
+
+#: pages.go:364
+msgid "Sales"
+msgstr ""
+
+#: pages.go:364
+msgid "Support"
+msgstr ""
+
+#: pages.go:382
+msgid "Tabs"
+msgstr ""
+
+#: pages.go:382
+msgid "The indicator slides to the selected tab."
+msgstr ""
+
+#: pages.go:384
+msgid "Overview of the account: plan, usage and billing contact."
+msgstr ""
+
+#: pages.go:385
+msgid "Members can be invited by email and given a role."
+msgstr ""
+
+#: pages.go:386
+msgid "Every change in the last 90 days, newest first."
+msgstr ""
+
+#: pages.go:387
+msgid "Danger zone: transfer or delete the workspace."
+msgstr ""
+
+#: pages.go:391
+msgid "General"
+msgstr ""
+
+#: pages.go:391
+msgid "Members"
+msgstr ""
+
+#: pages.go:391
+msgid "Activity"
+msgstr ""
+
+#: pages.go:391
+msgid "Advanced"
+msgstr ""
+
+#: pages.go:400
+msgid "Segmented controls"
+msgstr ""
+
+#: pages.go:400
+msgid "For switching views of the same content."
+msgstr ""
+
+#: pages.go:402
+msgid "Year"
+msgstr ""
+
+#: pages.go:403
+msgid "List"
+msgstr ""
+
+#: pages.go:403
+msgid "Board"
+msgstr ""
+
+#: pages.go:408
+msgid "List rows"
+msgstr ""
+
+#: pages.go:408
+msgid "Rows highlight on hover and show the selection."
+msgstr ""
+
+#: pages.go:427
+msgid "Avatars"
+msgstr ""
+
+#: pages.go:427
+msgid "Initials on a color derived from the name."
+msgstr ""
+
+#: pages.go:448
+msgid "Toasts stack in the corner and dismiss themselves."
+msgstr ""
+
+#: pages.go:450
+msgid "Info"
+msgstr ""
+
+#: pages.go:451 pages.go:534
+msgid "Success"
+msgstr ""
+
+#: pages.go:452 pages.go:534
+msgid "Warning"
+msgstr ""
+
+#: pages.go:453
+msgid "Error"
+msgstr ""
+
+#: pages.go:458
+msgid "Dialog"
+msgstr ""
+
+#: pages.go:458
+msgid "Modal confirmation with a dimmed backdrop. Escape or a click outside closes it."
+msgstr ""
+
+#: pages.go:460
+msgid "Delete project…"
+msgstr ""
+
+#: pages.go:464
+msgid "Progress"
+msgstr ""
+
+#: pages.go:464
+msgid "Determinate bars animate to new values."
+msgstr ""
+
+#: pages.go:470
+msgid "Uploading 24 files"
+msgstr ""
+
+#: pages.go:476
+msgid "Preparing workspace"
+msgstr ""
+
+#: pages.go:489
+msgid "Advance progress"
+msgstr ""
+
+#: pages.go:497
+msgid "Badges"
+msgstr ""
+
+#: pages.go:497
+msgid "Soft, solid and with a status dot."
+msgstr ""
+
+#: pages.go:499
+msgid "Draft"
+msgstr ""
+
+#: pages.go:499
+msgid "In review"
+msgstr ""
+
+#: pages.go:499 themeeditor.go:302
+msgid "Active"
+msgstr ""
+
+#: pages.go:499
+msgid "Pending"
+msgstr ""
+
+#: pages.go:499
+msgid "Failed"
+msgstr ""
+
+#: pages.go:525
+msgid "Color tokens"
+msgstr ""
+
+#: pages.go:525
+msgid "Generated from the accent; switch the theme or accent in the sidebar."
+msgstr ""
+
+#: pages.go:532
+msgid "Background"
+msgstr ""
+
+#: pages.go:532
+msgid "Surface"
+msgstr ""
+
+#: pages.go:532
+msgid "Sunken"
+msgstr ""
+
+#: pages.go:532
+msgid "Border"
+msgstr ""
+
+#: pages.go:533
+msgid "Text"
+msgstr ""
+
+#: pages.go:533
+msgid "Text muted"
+msgstr ""
+
+#: pages.go:533
+msgid "Primary soft"
+msgstr ""
+
+#: pages.go:534
+msgid "Danger"
+msgstr ""
+
+#: pages.go:534
+msgid "Inverse"
+msgstr ""
+
+#: pages.go:546
+msgid "Type scale"
+msgstr ""
+
+#: pages.go:546
+msgid "Inter, with tuned sizes, weights and line heights."
+msgstr ""
+
+#: pages.go:553
+msgid "Display"
+msgstr ""
+
+#: pages.go:553
+msgid "Title"
+msgstr ""
+
+#: pages.go:553
+msgid "Heading"
+msgstr ""
+
+#: pages.go:554
+msgid "Subheading"
+msgstr ""
+
+#: pages.go:554
+msgid "Body"
+msgstr ""
+
+#: pages.go:554
+msgid "Label"
+msgstr ""
+
+#: pages.go:554
+msgid "Caption"
+msgstr ""
+
+#: pages.go:568
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr ""
+
+#: pages.go:611
+msgid "Apollo website"
+msgstr ""
+
+#: pages.go:611
+msgid "Mobile app v2"
+msgstr ""
+
+#: pages.go:611
+msgid "Design system"
+msgstr ""
+
+#: themeeditor.go:146
+msgid "Custom"
+msgstr ""
+
+#: themeeditor.go:147
+msgid "Comfortable"
+msgstr ""
+
+#: themeeditor.go:147
+msgid "Compact"
+msgstr ""
+
+#: themeeditor.go:231
+msgid "Change the theme and see it on a few components. The code below builds the same theme."
+msgstr ""
+
+#: themeeditor.go:241
+msgid "Code"
+msgstr ""
+
+#: themeeditor.go:241
+msgid "Paste it into your program; it needs only the fish package."
+msgstr ""
+
+#: themeeditor.go:246
+msgid "Copy code"
+msgstr ""
+
+#: themeeditor.go:266
+msgid "Accent"
+msgstr ""
+
+#: themeeditor.go:277
+#, go-format
+msgid "Corner radius: %v dp"
+msgstr ""
+
+#: themeeditor.go:278
+#, go-format
+msgid "Type scale: %v%%"
+msgstr ""
+
+#: themeeditor.go:283
+msgid "Density"
+msgstr ""
+
+#: themeeditor.go:296
+msgid "Preview"
+msgstr ""
+
+#: themeeditor.go:300
+msgid "Save"
+msgstr ""
+
+#: themeeditor.go:305
+msgid "Project name"
+msgstr ""
+
+#: themeeditor.go:305
+msgid "Fish"
+msgstr ""
+
+#: themeeditor.go:307
+msgid "Remember me"
+msgstr ""
+
+#: themeeditor.go:310
+msgid "Cards, fields and buttons follow the radius and type scale."
+msgstr ""
+
+msgid "Shared value"
+msgstr ""
+
+msgid "Input level"
+msgstr ""
+
+msgid "Corner radius"
+msgstr ""

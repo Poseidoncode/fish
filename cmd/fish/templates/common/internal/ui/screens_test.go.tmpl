@@ -1,0 +1,65 @@
+package ui
+
+import (
+	"flag"
+	"testing"
+	"time"
+
+	"github.com/Poseidoncode/loaves/layout"
+
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/fish/fonts"
+	"github.com/Poseidoncode/fish/fishtest"
+)
+
+// The -update flag records the screenshots again; fishtest reads it.
+var _ = flag.Bool("update", false, "record the screenshots in testdata again")
+
+// testStart is the clock of the test window: noon, 24 December 2026, UTC.
+var testStart = time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+
+// open returns a window without a display that draws lay. Clicks, keys
+// and focus go through a real input router, so they behave as in a
+// window, and its clock moves 16 ms each frame from testStart. Find its
+// controls by the names a screen reader reads (fishtest package).
+func open(t testing.TB, th *fish.Theme, lay layout.Widget) *fishtest.Window {
+	t.Helper()
+	return fishtest.New(t, lay, fishtest.Theme(th), fishtest.Size(screen.X, screen.Y),
+		fishtest.Start(testStart))
+}
+
+// TestScreens draws the window in light and dark with the GPU and
+// compares it with testdata/screen-*.png. The first run records the
+// screenshots; after an intended change, record them again with
+//
+//	go test ./internal/ui -run Screens -update
+//
+// It needs a GPU without a display; on Linux set EGL_PLATFORM=surfaceless.
+// Without one it is skipped.
+func TestScreens(t *testing.T) {
+	shots := []struct {
+		name string
+		dark bool
+		lang string
+	}{
+		{"screen-light", false, "en"},
+		{"screen-dark", true, "en"},
+		// Arabic is laid out right to left. It needs a font with Arabic
+		// letters (DejaVu Sans or Noto Sans Arabic on Linux) and is
+		// skipped without one.
+		{"screen-ar", false, "ar"},
+	}
+	for _, s := range shots {
+		t.Run(s.name, func(t *testing.T) {
+			if s.lang != "en" && fonts.ForLanguage(s.lang) == "" {
+				t.Skipf("no font for %s installed", s.lang)
+			}
+			th := fish.NewTheme(fish.WithDark(s.dark))
+			SetLanguage(th, s.lang)
+			defer SetLanguage(th, "en")
+			w := open(t, th, testUI(th).Layout)
+			w.Frames(2)
+			w.Match(s.name)
+		})
+	}
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package files opens the operating system's own file dialogs from a Gio
-// window, without blocking the UI. It wraps gioui.org/x/explorer.
+// window, without blocking the UI. It wraps github.com/Poseidoncode/loaves/x/explorer.
 //
 //	dlg := files.New(w)
 //	for {
@@ -24,9 +24,9 @@ import (
 	"path/filepath"
 	"sync"
 
-	"gioui.org/app"
-	"gioui.org/io/event"
-	"gioui.org/x/explorer"
+	"github.com/Poseidoncode/loaves/app"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/x/explorer"
 )
 
 // ErrCanceled is reported when the user closes a dialog without choosing.

@@ -1,0 +1,11 @@
+# v1.3 controls benchmarks, stock Gio v0.10.3, 2026-12-28, Linux amd64 container (4 CPUs), go test ./controls -bench . -count 3
+cpu: Intel(R) Xeon(R) Processor @ 2.80GHz
+BenchmarkAlarmScroll-4      	     100	    857636 ns/op	  633902 B/op	    1061 allocs/op
+BenchmarkAlarmScroll-4      	     100	    761285 ns/op	  633902 B/op	    1061 allocs/op
+BenchmarkAlarmScroll-4      	     100	    807814 ns/op	  633958 B/op	    1061 allocs/op
+BenchmarkAlarmSet-4         	     100	  18414979 ns/op	  537036 B/op	    1318 allocs/op
+BenchmarkAlarmSet-4         	     100	  18281173 ns/op	  537037 B/op	    1318 allocs/op
+BenchmarkAlarmSet-4         	     100	  18563132 ns/op	  537036 B/op	    1318 allocs/op
+BenchmarkControlsSteady-4   	     100	      9310 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControlsSteady-4   	     100	      9863 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControlsSteady-4   	     100	      9848 ns/op	       0 B/op	       0 allocs/op

@@ -7,13 +7,13 @@ import (
 	"reflect"
 	"time"
 
-	"gioui.org/f32"
-	"gioui.org/io/key"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // Route is a page in a Navigator: a name and an optional argument.

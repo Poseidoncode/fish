@@ -1,0 +1,22 @@
+name: Feature request
+description: Something Fish could do. 功能建議（中英文皆可）
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to build, and what gets in the way?
+      description: The program and the user's task matter more than the API you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: textarea
+    id: today
+    attributes:
+      label: How you work around it today
+  - type: markdown
+    attributes:
+      value: New public API goes through an RFC first (docs/rfc/README.md). A maintainer will say whether this needs one.

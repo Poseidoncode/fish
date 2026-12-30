@@ -1,0 +1,106 @@
+# Translation into Japanese.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: internal/ui/data.go:33
+msgid "Hardware"
+msgstr "金物"
+
+#: internal/ui/data.go:33
+msgid "Electrical"
+msgstr "電気"
+
+#: internal/ui/data.go:33
+msgid "Plumbing"
+msgstr "配管"
+
+#: internal/ui/data.go:33
+msgid "Garden"
+msgstr "園芸"
+
+#: internal/ui/data.go:33
+msgid "Tools"
+msgstr "工具"
+
+#: internal/ui/data.go:33
+msgid "Paint"
+msgstr "塗料"
+
+#: internal/ui/ui.go:25 internal/ui/ui.go:295
+msgid "SKU"
+msgstr "品番"
+
+#: internal/ui/ui.go:26
+msgid "Name"
+msgstr "名前"
+
+#: internal/ui/ui.go:27 internal/ui/ui.go:296
+msgid "Category"
+msgstr "カテゴリ"
+
+#: internal/ui/ui.go:28 internal/ui/ui.go:297
+msgid "Stock"
+msgstr "在庫"
+
+#: internal/ui/ui.go:29 internal/ui/ui.go:298
+msgid "Price"
+msgstr "価格"
+
+#: internal/ui/ui.go:68
+msgid "All categories"
+msgstr "すべてのカテゴリ"
+
+#: internal/ui/ui.go:158
+msgid "Export failed"
+msgstr "エクスポートに失敗しました"
+
+#: internal/ui/ui.go:161
+msgid "Exported"
+msgstr "エクスポートしました"
+
+#: internal/ui/ui.go:161
+#, go-format
+msgid "%d row written."
+msgid_plural "%d rows written."
+msgstr[0] "%d 行を書き出しました。"
+
+#. TRANSLATORS: %[2]s is the number of items shown, %[3]s of all items.
+#: internal/ui/ui.go:198
+#, go-format
+msgid "%[2]s of %[3]s item"
+msgid_plural "%[2]s of %[3]s items"
+msgstr[0] "%[3]s 件中 %[2]s 件"
+
+#: internal/ui/ui.go:208
+msgid "Search SKU, name or category"
+msgstr "品番、名前、カテゴリで検索"
+
+#: internal/ui/ui.go:217
+msgid "Export CSV"
+msgstr "CSV をエクスポート"
+
+#: internal/ui/ui.go:275
+msgid "No item selected"
+msgstr "項目が選択されていません"
+
+#: internal/ui/ui.go:276
+msgid "Pick a row to see its details. Arrow keys move the selection."
+msgstr "行を選ぶと詳細が表示されます。矢印キーで選択を移動できます。"
+
+#: internal/ui/ui.go:291
+msgid "Low stock"
+msgstr "在庫わずか"
+
+#: internal/ui/ui.go:293
+msgid "In stock"
+msgstr "在庫あり"
+
+#: main.go:58
+msgid "items"
+msgstr "項目"

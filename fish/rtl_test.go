@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"gioui.org/layout"
-	"gioui.org/text"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // rtlHarness lays out w in right-to-left layout, w wide at the top left.

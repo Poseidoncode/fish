@@ -1,0 +1,77 @@
+package ui
+
+import (
+	"image"
+	"testing"
+	"time"
+
+	"github.com/Poseidoncode/fish/controls"
+	"github.com/Poseidoncode/fish/fish"
+)
+
+// spike is a source that runs hot after a moment, to try the alarm.
+type spike struct{ from float64 }
+
+func (s spike) At(t float64) Reading {
+	r := Sim{}.At(t)
+	if t >= s.from {
+		r.Temperature = AlarmAt + 5
+	}
+	return r
+}
+
+func TestAlarmIsRaisedAndAcknowledged(t *testing.T) {
+	th := fish.NewTheme()
+	u := New(th)
+	u.SetLocation(time.UTC)
+	u.Source = spike{from: float64(testStart.Add(time.Second).UnixMilli()) / 1000}
+	var raised []controls.Alarm
+	u.OnAlarm = func(a controls.Alarm) { raised = append(raised, a) }
+	w := open(t, th, u.Layout)
+	if u.Unacknowledged() != 0 {
+		t.Fatalf("alarms before the spike: %d", u.Unacknowledged())
+	}
+	w.Wait("the alarm", func() bool { return u.Unacknowledged() == 1 })
+	if len(raised) != 1 {
+		t.Fatalf("%d alarms raised, want 1", len(raised))
+	}
+	if u.status() != controls.Fault {
+		t.Errorf("status = %v, want Fault", u.status())
+	}
+	ack := w.Find("Acknowledge all")
+	if ack.Disabled() {
+		t.Fatal("Acknowledge all is disabled with an alarm waiting")
+	}
+	ack.Click()
+	if u.Unacknowledged() != 0 {
+		t.Errorf("after Acknowledge all: %d unacknowledged", u.Unacknowledged())
+	}
+}
+
+func TestPauseStopsSampling(t *testing.T) {
+	th := fish.NewTheme()
+	u := New(th)
+	w := open(t, th, u.Layout)
+	w.Find("Pause").Click()
+	before := u.temp.Len()
+	w.Advance(5 * time.Second)
+	if u.temp.Len() != before {
+		t.Errorf("samples while paused: %d -> %d", before, u.temp.Len())
+	}
+	w.Find("Pause").Click()
+	w.Advance(2 * time.Second)
+	if u.temp.Len() == before {
+		t.Error("no samples after resuming")
+	}
+}
+
+// screen is the size of the test window, in dp.
+var screen = image.Pt(1280, 800)
+
+// testUI returns the window for the screenshots: labels in UTC, so the
+// pictures don't depend on the machine's time zone.
+func testUI(th *fish.Theme) *UI {
+	u := New(th)
+	u.SetLocation(time.UTC)
+	return u
+}

@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 func TestOverrideAppliesAndRestores(t *testing.T) {

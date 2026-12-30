@@ -1,0 +1,61 @@
+# Fish m9-data (plan M9, for v1.2), Gio stock (go.mod)
+# go version go1.27.5 linux/amd64
+# Linux 6.18.44-fc-v5796 x86_64, 4 vCPU cloud container, Mesa llvmpipe (software GPU), not a real GPU
+# go run ./bench/datagrid; go run ./bench/datagrid -gpu; go test -run '^$' -bench . -benchmem -count 3 ./data
+# github.com/Poseidoncode/fish/data
+gc 1 @0.131s 4%: 0.14+27+0.082 ms clock, 0.56+0.54/27/0+0.32 ms cpu, 67->71->28 MB, 70 MB goal, 0 MB stacks, 1 MB globals, 4 P
+# github.com/Poseidoncode/fish/bench/datagrid
+gc 1 @0.001s 9%: 0.046+0.97+0.052 ms clock, 0.18+0.28/0.61/1.1+0.21 ms cpu, 3->4->3 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 2 @0.004s 9%: 0.023+0.91+0.048 ms clock, 0.093+0.019/0.72/1.1+0.19 ms cpu, 6->7->6 MB, 7 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 3 @0.009s 7%: 0.035+0.45+0.003 ms clock, 0.14+0.41/0.40/0.63+0.012 ms cpu, 12->12->11 MB, 12 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 4 @0.040s 2%: 0.040+0.91+0.045 ms clock, 0.16+0/0.69/1.1+0.18 ms cpu, 20->20->18 MB, 22 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 5 @0.100s 1%: 0.050+2.3+0.048 ms clock, 0.20+0/2.1/1.9+0.19 ms cpu, 35->35->16 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 6 @0.148s 1%: 0.046+1.3+0.043 ms clock, 0.18+0.051/1.0/1.2+0.17 ms cpu, 31->31->20 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 4 P
+# data scenarios, 10000000 rows, go1.27.5 linux/amd64, 4 CPUs
+BenchmarkDataLoad10M-4	1	682746576 ns/op
+BenchmarkDataGridScroll10M/cpu-4	300	1364485 ns/op	1381259 p50-ns	1924671 p99-ns
+BenchmarkDataSortFloat10M-4	1	1605479736 ns/op
+BenchmarkDataSortText10M-4	1	1028919002 ns/op
+BenchmarkDataFilter10M-4	1	107146070 ns/op
+BenchmarkDataGroup10M-4	1	1270694607 ns/op
+BenchmarkDataGridScrollSorted10M/cpu-4	300	981115 ns/op	938363 p50-ns	1517831 p99-ns
+# github.com/Poseidoncode/fish/data
+gc 1 @0.131s 4%: 0.14+27+0.082 ms clock, 0.56+0.54/27/0+0.32 ms cpu, 67->71->28 MB, 70 MB goal, 0 MB stacks, 1 MB globals, 4 P
+# github.com/Poseidoncode/fish/bench/datagrid
+gc 1 @0.001s 9%: 0.046+0.97+0.052 ms clock, 0.18+0.28/0.61/1.1+0.21 ms cpu, 3->4->3 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 2 @0.004s 9%: 0.023+0.91+0.048 ms clock, 0.093+0.019/0.72/1.1+0.19 ms cpu, 6->7->6 MB, 7 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 3 @0.009s 7%: 0.035+0.45+0.003 ms clock, 0.14+0.41/0.40/0.63+0.012 ms cpu, 12->12->11 MB, 12 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 4 @0.040s 2%: 0.040+0.91+0.045 ms clock, 0.16+0/0.69/1.1+0.18 ms cpu, 20->20->18 MB, 22 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 5 @0.100s 1%: 0.050+2.3+0.048 ms clock, 0.20+0/2.1/1.9+0.19 ms cpu, 35->35->16 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 4 P
+gc 6 @0.148s 1%: 0.046+1.3+0.043 ms clock, 0.18+0.051/1.0/1.2+0.17 ms cpu, 31->31->20 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 4 P
+BenchmarkDataLoad10M-4	1	868874198 ns/op
+BenchmarkDataGridScroll10M/gpu-4	300	19805786 ns/op	19170540 p50-ns	28969338 p99-ns
+BenchmarkDataSortFloat10M-4	1	1441566035 ns/op
+BenchmarkDataSortText10M-4	1	1010032312 ns/op
+BenchmarkDataFilter10M-4	1	107587114 ns/op
+BenchmarkDataGroup10M-4	1	1299264608 ns/op
+BenchmarkDataGridScrollSorted10M/gpu-4	300	22607103 ns/op	21645324 p50-ns	32640339 p99-ns
+goos: linux
+goarch: amd64
+pkg: github.com/Poseidoncode/fish/data
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkGridScroll10M-4         	     924	   1220506 ns/op	 1694398 B/op	    3103 allocs/op
+BenchmarkGridScroll10M-4         	    1184	   1034883 ns/op	 1697666 B/op	    3105 allocs/op
+BenchmarkGridScroll10M-4         	    1173	   1011439 ns/op	 1697614 B/op	    3105 allocs/op
+BenchmarkGridScroll10MSorted-4   	     968	   1047560 ns/op	 1546949 B/op	    2663 allocs/op
+BenchmarkGridScroll10MSorted-4   	    1219	    956604 ns/op	 1542370 B/op	    2656 allocs/op
+BenchmarkGridScroll10MSorted-4   	    1207	   1046449 ns/op	 1542671 B/op	    2657 allocs/op
+BenchmarkSort10M-4               	       1	1272096475 ns/op	80145864 B/op	    1725 allocs/op
+BenchmarkSort10M-4               	       1	1398357382 ns/op	80184536 B/op	    2178 allocs/op
+BenchmarkSort10M-4               	       1	1506993907 ns/op	80154112 B/op	    1819 allocs/op
+BenchmarkSortString10M-4         	       2	1168441688 ns/op	80129520 B/op	    1432 allocs/op
+BenchmarkSortString10M-4         	       2	 921271326 ns/op	80097716 B/op	    1039 allocs/op
+BenchmarkSortString10M-4         	       2	 821895819 ns/op	80092612 B/op	     979 allocs/op
+BenchmarkFilter10M-4             	      12	  96468270 ns/op	 7362248 B/op	     166 allocs/op
+BenchmarkFilter10M-4             	      12	  90612954 ns/op	 7360712 B/op	     146 allocs/op
+BenchmarkFilter10M-4             	      14	  84763781 ns/op	 7360165 B/op	     137 allocs/op
+BenchmarkGroup10M-4              	       1	1212506916 ns/op	80160312 B/op	    1916 allocs/op
+BenchmarkGroup10M-4              	       1	1160934210 ns/op	80145888 B/op	    1741 allocs/op
+BenchmarkGroup10M-4              	       1	1306719723 ns/op	80161304 B/op	    1928 allocs/op
+PASS
+ok  	github.com/Poseidoncode/fish/data	29.704s

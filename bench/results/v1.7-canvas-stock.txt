@@ -1,0 +1,9 @@
+# canvas benchmarks, stock Gio v0.10.3, 2026-12-28, this container: 4 vCPU, Mesa llvmpipe (software GL)
+# go test -run '^$' -bench . -benchtime 60x ./canvas
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkView4KSteady-4         	      60	  11378809 ns/op	        11.25 ms/frame
+BenchmarkView4KDab-4            	      60	  13594705 ns/op	        13.48 ms/frame
+BenchmarkView4KFitDab-4         	      60	  13256083 ns/op	        13.14 ms/frame
+BenchmarkView4KPanTurned-4      	      60	  20993357 ns/op	        20.88 ms/frame
+BenchmarkView8KFit-4            	      60	  10952588 ns/op	        10.78 ms/frame
+BenchmarkView4KTurnedSteady-4   	      60	  20796618 ns/op	        20.68 ms/frame

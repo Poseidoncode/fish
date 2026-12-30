@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "size": [1100, 760],
+  "steps": [
+    {"do": "click", "target": "Forms"},
+    {"do": "click", "target": "Full name", "nth": 1},
+    {"do": "type", "text": "Ada"},
+    {"do": "key", "keys": "Tab"},
+    {"do": "click", "target": "Dark"},
+    {"do": "wait", "wait": "300ms"},
+    {"do": "scroll", "target": "Text fields", "scroll": [0, 120]},
+    {"do": "click", "target": "Data"},
+    {"do": "find", "target": "Data"}
+  ]
+}

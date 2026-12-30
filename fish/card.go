@@ -6,11 +6,11 @@ import (
 	"image"
 	"image/color"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // CardStyle is a rounded surface that groups related content.
@@ -65,11 +65,18 @@ func (c CardStyle) layout(gtx layout.Context, w layout.Widget, st interaction) l
 	lift := st.hover - 0.6*st.press
 	elev := c.Elevation + unit.Dp(float32(Mid-c.Elevation)*max(lift, 0))
 	t := op.Offset(image.Pt(0, -int(float32(gtx.Dp(2))*max(lift, 0)))).Push(gtx.Ops)
-	Shadow(gtx, th, rect, rr, elev)
-	fillRRect(gtx, rect, rr, c.Background)
-	if c.Bordered {
-		strokeRRect(gtx, rect, rr, float32(gtx.Dp(1)), Mix(sc.Border, sc.BorderStrong, st.hover))
+	k := chromeKey{
+		kind: chromeCard, rect: rect, corners: uniform(rr), elev: elev,
+		fill: c.Background, width: float32(gtx.Dp(1)),
 	}
+	if c.Bordered {
+		k.border = Mix(sc.Border, sc.BorderStrong, st.hover)
+	}
+	th.chrome(gtx, k, func(gtx layout.Context) {
+		Shadow(gtx, th, k.rect, rr, k.elev)
+		fillRRect(gtx, k.rect, rr, k.fill)
+		strokeRRect(gtx, k.rect, rr, k.width, k.border)
+	})
 	off := op.Offset(image.Pt(pad, pad)).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	off.Pop()

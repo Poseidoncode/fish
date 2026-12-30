@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish gallery</title>
+<style>
+html, body { margin: 0; height: 100%; background: #f5f6f8; font-family: system-ui, sans-serif; }
+#giowindow { width: 100%; height: 100%; }
+#loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5d6470; }
+</style>
+<script src="wasm_exec.js"></script>
+</head>
+<body>
+<div id="loading">Loading the Fish gallery… / 正在載入 Fish 元件展示…</div>
+<div id="giowindow"></div>
+<script>
+const go = new Go();
+// The gallery reads its language and theme from the address, such as
+// ?lang=zh-TW&dark=1; without lang it follows the browser.
+const q = new URLSearchParams(location.search);
+go.argv = ["gallery"];
+go.argv.push("-lang", q.get("lang") || navigator.language || "en");
+if (q.get("dark") === "1") go.argv.push("-dark");
+WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then((r) => {
+  document.getElementById("loading").remove();
+  go.run(r.instance);
+}).catch((e) => {
+  document.getElementById("loading").textContent = "The gallery could not start: " + e;
+});
+</script>
+</body>
+</html>

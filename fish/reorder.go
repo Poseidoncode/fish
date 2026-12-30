@@ -6,16 +6,16 @@ import (
 	"cmp"
 	"image"
 
-	"gioui.org/f32"
-	"gioui.org/gesture"
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // Reorder is the state of a list the user can reorder by dragging.

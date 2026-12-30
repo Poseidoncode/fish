@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "size": [480, 560],
+  "steps": [
+    {"do": "click", "target": "New task", "nth": 1},
+    {"do": "type", "text": "Feed the cat"},
+    {"do": "key", "keys": "Enter"},
+    {"do": "click", "target": "New task", "nth": 1},
+    {"do": "type", "text": "Wash up"},
+    {"do": "click", "target": "Add"},
+    {"do": "click", "target": "Feed the cat"},
+    {"do": "click", "desc": "Delete Wash up"},
+    {"do": "gone", "target": "Wash up"}
+  ]
+}

@@ -1,0 +1,106 @@
+# Translation into Chinese (Traditional).
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: zh-TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:255
+msgid "General"
+msgstr "一般"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:220
+msgid "Appearance"
+msgstr "外觀"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:242
+msgid "Notifications"
+msgstr "通知"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:249
+msgid "About"
+msgstr "關於"
+
+#: internal/ui/ui.go:151
+msgid "System language"
+msgstr "系統語言"
+
+#: internal/ui/ui.go:182
+msgid "Not saved"
+msgstr "未儲存"
+
+#: internal/ui/ui.go:185
+msgid "Settings saved"
+msgstr "已儲存設定"
+
+#: internal/ui/ui.go:189
+msgid "Saved settings could not be read"
+msgstr "無法讀取已儲存的設定"
+
+#: internal/ui/ui.go:221
+msgid "Dark mode"
+msgstr "深色模式"
+
+#: internal/ui/ui.go:228
+msgid "Accent color"
+msgstr "強調色"
+
+#: internal/ui/ui.go:234
+#, go-format
+msgid "Text size: %d%%"
+msgstr "文字大小：%d%%"
+
+#: internal/ui/ui.go:236
+msgid "Takes effect the next time the program starts."
+msgstr "下次啟動程式時生效。"
+
+#: internal/ui/ui.go:243
+msgid "Tell me about new versions"
+msgstr "有新版本時通知我"
+
+#: internal/ui/ui.go:244
+msgid "Send a weekly summary"
+msgstr "每週寄送摘要"
+
+#: internal/ui/ui.go:245
+msgid "Play a sound"
+msgstr "播放音效"
+
+#: internal/ui/ui.go:251
+msgid "Made with Fish, a widget library for Gio."
+msgstr "以 Fish 製作，一套 Gio 的元件庫。"
+
+#: internal/ui/ui.go:256
+msgid "Display name"
+msgstr "顯示名稱"
+
+#: internal/ui/ui.go:258
+msgid "Email (optional)"
+msgstr "電子郵件（選填）"
+
+#: internal/ui/ui.go:259
+msgid "Used only for the weekly summary."
+msgstr "只用於每週摘要。"
+
+#: internal/ui/ui.go:263
+msgid "Language"
+msgstr "語言"
+
+#: internal/ui/ui.go:273
+msgid "All changes saved"
+msgstr "所有變更已儲存"
+
+#: internal/ui/ui.go:275
+msgid "Unsaved changes"
+msgstr "有未儲存的變更"
+
+#: internal/ui/ui.go:278
+msgid "Save"
+msgstr "儲存"
+
+#: internal/ui/ui.go:279
+msgid "Revert"
+msgstr "還原"

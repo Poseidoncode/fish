@@ -6,12 +6,13 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 
-	"gioui.org/f32"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
 )
 
 func fillRRect(gtx layout.Context, r image.Rectangle, radius int, c color.NRGBA) {
@@ -24,7 +25,64 @@ func fillRRect(gtx layout.Context, r image.Rectangle, radius int, c color.NRGBA)
 		paint.FillShape(gtx.Ops, c, clip.Rect(r).Op())
 		return
 	}
-	paint.FillShape(gtx.Ops, c, rrect(r, radius).Op(gtx.Ops))
+	fillRRectSplit(gtx, rrect(r, radius), c)
+}
+
+// fillRRectSplit fills rr as plain rectangles and a small rounded square
+// at each rounded corner. Gio draws a rounded rectangle by first drawing
+// its whole area into a stencil, in every frame, while plain rectangles
+// need no stencil and a corner is small enough for Loaves to keep
+// from one frame to the next. Its edges are whole pixels, so the corners
+// cover exactly the pixels the whole shape would.
+func fillRRectSplit(gtx layout.Context, rr clip.RRect, c color.NRGBA) {
+	r := rr.Rect
+	if c.A == 0 || r.Empty() {
+		return
+	}
+	if rr.NW <= 0 && rr.NE <= 0 && rr.SE <= 0 && rr.SW <= 0 {
+		paint.FillShape(gtx.Ops, c, clip.Rect(r).Op())
+		return
+	}
+	nw, ne, se, sw := max(rr.NW, 0), max(rr.NE, 0), max(rr.SE, 0), max(rr.SW, 0)
+	// The rectangle less the corners' squares, in horizontal bands.
+	ys := []int{r.Min.Y, r.Min.Y + nw, r.Min.Y + ne, r.Max.Y - se, r.Max.Y - sw, r.Max.Y}
+	slices.Sort(ys)
+	ys = slices.Compact(ys)
+	for i := 0; i+1 < len(ys); i++ {
+		y0, y1 := ys[i], ys[i+1]
+		x0, x1 := r.Min.X, r.Max.X
+		if y0 < r.Min.Y+nw {
+			x0 = r.Min.X + nw
+		}
+		if y1 > r.Max.Y-sw {
+			x0 = max(x0, r.Min.X+sw)
+		}
+		if y0 < r.Min.Y+ne {
+			x1 = r.Max.X - ne
+		}
+		if y1 > r.Max.Y-se {
+			x1 = min(x1, r.Max.X-se)
+		}
+		if x1 > x0 && y1 > y0 {
+			paint.FillShape(gtx.Ops, c, clip.Rect(image.Rect(x0, y0, x1, y1)).Op())
+		}
+	}
+	if nw > 0 {
+		box := image.Rect(r.Min.X, r.Min.Y, r.Min.X+nw, r.Min.Y+nw)
+		paint.FillShape(gtx.Ops, c, clip.RRect{Rect: box, NW: nw}.Op(gtx.Ops))
+	}
+	if ne > 0 {
+		box := image.Rect(r.Max.X-ne, r.Min.Y, r.Max.X, r.Min.Y+ne)
+		paint.FillShape(gtx.Ops, c, clip.RRect{Rect: box, NE: ne}.Op(gtx.Ops))
+	}
+	if se > 0 {
+		box := image.Rect(r.Max.X-se, r.Max.Y-se, r.Max.X, r.Max.Y)
+		paint.FillShape(gtx.Ops, c, clip.RRect{Rect: box, SE: se}.Op(gtx.Ops))
+	}
+	if sw > 0 {
+		box := image.Rect(r.Min.X, r.Max.Y-sw, r.Min.X+sw, r.Max.Y)
+		paint.FillShape(gtx.Ops, c, clip.RRect{Rect: box, SW: sw}.Op(gtx.Ops))
+	}
 }
 
 func strokeRRect(gtx layout.Context, r image.Rectangle, radius int, width float32, c color.NRGBA) {
@@ -149,7 +207,7 @@ func fillCorners(gtx layout.Context, r image.Rectangle, c corners, col color.NRG
 	if col.A == 0 {
 		return
 	}
-	paint.FillShape(gtx.Ops, col, c.rrect(r).Op(gtx.Ops))
+	fillRRectSplit(gtx, c.rrect(r), col)
 }
 
 func strokeCorners(gtx layout.Context, r image.Rectangle, c corners, width float32, col color.NRGBA) {

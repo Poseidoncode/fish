@@ -1,0 +1,25 @@
+# v1.2 charts benchmarks, stock Gio v0.10.3, 2026-12-28, Linux amd64 container (4 CPUs), go test ./charts -bench . -count 3
+goos: linux
+goarch: amd64
+cpu: Intel(R) Xeon(R) Processor @ 2.80GHz
+BenchmarkLinePan/points=100000-4         	     200	    881496 ns/op	      6054 points/frame	   51497 B/op	      81 allocs/op
+BenchmarkLinePan/points=100000-4         	     200	    893982 ns/op	      6054 points/frame	   51498 B/op	      81 allocs/op
+BenchmarkLinePan/points=100000-4         	     200	    889295 ns/op	      6054 points/frame	   51498 B/op	      81 allocs/op
+BenchmarkLinePan/points=1000000-4        	     200	   3056807 ns/op	      6238 points/frame	   35030 B/op	      57 allocs/op
+BenchmarkLinePan/points=1000000-4        	     200	   2987520 ns/op	      6238 points/frame	   35029 B/op	      57 allocs/op
+BenchmarkLinePan/points=1000000-4        	     200	   3011429 ns/op	      6238 points/frame	   35029 B/op	      57 allocs/op
+BenchmarkLinePanMarks-4                  	     200	   3047632 ns/op	   35378 B/op	      57 allocs/op
+BenchmarkLinePanMarks-4                  	     200	   3048118 ns/op	   35378 B/op	      57 allocs/op
+BenchmarkLinePanMarks-4                  	     200	   3037695 ns/op	   35378 B/op	      57 allocs/op
+BenchmarkLinePanDual-4                   	     200	   6147246 ns/op	   35656 B/op	      56 allocs/op
+BenchmarkLinePanDual-4                   	     200	   6145870 ns/op	   35656 B/op	      56 allocs/op
+BenchmarkLinePanDual-4                   	     200	   6110155 ns/op	   35656 B/op	      56 allocs/op
+BenchmarkLineFull-4                      	     200	   5294840 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     200	   5335833 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     200	   5258876 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	     200	    427908 ns/op	     472 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	     200	    425994 ns/op	     472 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	     200	    428287 ns/op	     472 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	     200	     24517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	     200	     23792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	     200	     23968 ns/op	       0 B/op	       0 allocs/op

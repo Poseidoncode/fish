@@ -1,0 +1,2323 @@
+# Translation into German.
+msgid ""
+msgstr ""
+"Project-Id-Version: gallery\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: extra.go:163 extra.go:497
+msgid "Menu"
+msgstr "Menü"
+
+#: extra.go:163 extra.go:169
+#, go-format
+msgid "You picked “%s”."
+msgstr "Ausgewählt: „%s“."
+
+#: extra.go:166
+msgid "Published"
+msgstr "Veröffentlicht"
+
+#: extra.go:166
+msgid "Your post is live."
+msgstr "Dein Beitrag ist online."
+
+#: extra.go:169
+msgid "Split button"
+msgstr "Split-Button"
+
+#: extra.go:172
+#, go-format
+msgid "New %s"
+msgstr "Neu: %s"
+
+#: extra.go:176
+msgid "FAB pressed"
+msgstr "FAB gedrückt"
+
+#: extra.go:192 extra.go:320 extra.go:494 pages.go:273
+msgid "Search"
+msgstr "Suchen"
+
+#: extra.go:192
+#, go-format
+msgid "Searching for “%s”."
+msgstr "Suche nach „%s“."
+
+#: extra.go:216
+msgid "Conversation archived"
+msgstr "Unterhaltung archiviert"
+
+#: extra.go:216 extra.go:519 extra.go:524 more.go:260 more.go:608
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: extra.go:225
+msgid "Restored"
+msgstr "Wiederhergestellt"
+
+#: extra.go:225
+msgid "The conversation is back in your inbox."
+msgstr "Die Unterhaltung ist wieder im Posteingang."
+
+#: extra.go:231 extra.go:673
+msgid "Learn more"
+msgstr "Mehr erfahren"
+
+#: extra.go:231
+msgid "Docs would open here."
+msgstr "Hier würde die Dokumentation geöffnet."
+
+#: extra.go:237 extra.go:268 more.go:607 pages.go:248
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: extra.go:238
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: extra.go:239 extra.go:524
+msgid "Share"
+msgstr "Teilen"
+
+#: extra.go:240
+msgid "Move to folder"
+msgstr "In Ordner verschieben"
+
+#: extra.go:242 extra.go:731
+msgid "Archive"
+msgstr "Archivieren"
+
+#: extra.go:243 pages.go:252
+msgid "Delete"
+msgstr "Löschen"
+
+#: extra.go:246
+msgid "Schedule for later"
+msgstr "Für später planen"
+
+#: extra.go:247
+msgid "Save as draft"
+msgstr "Als Entwurf speichern"
+
+#: extra.go:248
+msgid "Publish to team only"
+msgstr "Nur im Team veröffentlichen"
+
+#: extra.go:251
+msgid "Photo"
+msgstr "Foto"
+
+#: extra.go:252
+msgid "Folder"
+msgstr "Ordner"
+
+#: extra.go:253
+msgid "Note"
+msgstr "Notiz"
+
+#: extra.go:255
+msgid "Design tokens"
+msgstr "Design-Tokens"
+
+#: extra.go:255
+msgid "Dark mode"
+msgstr "Dunkelmodus"
+
+#: extra.go:255
+msgid "Date picker"
+msgstr "Datumsauswahl"
+
+#: extra.go:255
+msgid "Dialogs"
+msgstr "Dialoge"
+
+#: extra.go:255 extra.go:554
+msgid "Navigation rail"
+msgstr "Navigationsleiste"
+
+#: extra.go:255
+msgid "Segmented buttons"
+msgstr "Segmentierte Schaltflächen"
+
+#: extra.go:255 pages.go:292
+msgid "Sliders"
+msgstr "Schieberegler"
+
+#: extra.go:255
+msgid "Toasts"
+msgstr "Toasts"
+
+#: extra.go:267
+msgid "Floating action buttons"
+msgstr "Floating Action Buttons"
+
+#: extra.go:267
+msgid "For the main action of a screen. Small, medium, large, tonal and extended."
+msgstr "Für die Hauptaktion eines Bildschirms. Klein, mittel, groß, tonal und erweitert."
+
+#: extra.go:270 extra.go:276 pages.go:251
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: extra.go:272 pages.go:250
+msgid "Star"
+msgstr "Markieren"
+
+#: extra.go:279 extra.go:565
+msgid "Compose"
+msgstr "Verfassen"
+
+#: extra.go:284
+msgid "FAB menu, split button and button groups"
+msgstr "FAB-Menü, Split-Button und Button-Gruppen"
+
+#: extra.go:284
+msgid "The FAB menu opens a stack of related actions. The split button's arrow opens a menu."
+msgstr "Das FAB-Menü öffnet verwandte Aktionen. Der Pfeil des Split-Buttons öffnet ein Menü."
+
+#: extra.go:290
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: extra.go:294 pages.go:402
+msgid "Day"
+msgstr "Tag"
+
+#: extra.go:294 pages.go:402
+msgid "Week"
+msgstr "Woche"
+
+#: extra.go:294 pages.go:402
+msgid "Month"
+msgstr "Monat"
+
+#: extra.go:298 extra.go:519
+msgid "Bold"
+msgstr "Fett"
+
+#: extra.go:298 extra.go:519
+msgid "Italic"
+msgstr "Kursiv"
+
+#: extra.go:298
+msgid "Underline"
+msgstr "Unterstrichen"
+
+#: extra.go:320
+msgid "Type to filter suggestions; Enter or a click submits."
+msgstr "Tippen filtert die Vorschläge; Enter oder ein Klick sendet ab."
+
+#: extra.go:321
+msgid "Search the docs"
+msgstr "Dokumentation durchsuchen"
+
+#: extra.go:323
+msgid "Ada Lovelace"
+msgstr ""
+
+#: extra.go:331
+msgid "Range slider and select"
+msgstr "Bereichsregler und Auswahl"
+
+#: extra.go:336 extra.go:716
+msgid "Price per night"
+msgstr "Preis pro Nacht"
+
+#: extra.go:337
+#, go-format
+msgid "$%d – $%d"
+msgstr "%d $ – %d $"
+
+#: extra.go:341 extra.go:713 more.go:326 more.go:773
+msgid "Country"
+msgstr "Land"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Japan"
+msgstr "Japan"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "South Korea"
+msgstr "Südkorea"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Taiwan"
+msgstr "Taiwan"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Thailand"
+msgstr "Thailand"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Vietnam"
+msgstr "Vietnam"
+
+#: extra.go:346
+msgid "More chips"
+msgstr "Weitere Chips"
+
+#: extra.go:346
+msgid "Assist chips start actions, suggestion chips fill in text, input chips stand for entered items."
+msgstr "Assist-Chips starten Aktionen, Vorschlags-Chips füllen Text ein, Eingabe-Chips stehen für eingegebene Einträge."
+
+#: extra.go:359
+msgid "Book a flight"
+msgstr "Flug buchen"
+
+#: extra.go:360
+msgid "Directions"
+msgstr "Route"
+
+#: extra.go:361
+msgid "Set reminder"
+msgstr "Erinnerung einrichten"
+
+#: extra.go:373
+msgid "All recipients removed."
+msgstr "Alle Empfänger entfernt."
+
+#: extra.go:397
+msgid "Menus"
+msgstr "Menüs"
+
+#: extra.go:397
+msgid "Icons, shortcuts, dividers, disabled and destructive items."
+msgstr "Symbole, Tastenkürzel, Trennlinien, deaktivierte und destruktive Einträge."
+
+#: extra.go:402
+msgid "Actions"
+msgstr "Aktionen"
+
+#: extra.go:409
+msgid "Date and time fields"
+msgstr "Datums- und Zeitfelder"
+
+#: extra.go:409
+msgid "Fields that open a calendar or a time picker."
+msgstr "Felder, die einen Kalender oder eine Zeitauswahl öffnen."
+
+#: extra.go:410
+msgid "Check-in"
+msgstr "Check-in"
+
+#: extra.go:412
+msgid "Arrival time"
+msgstr "Ankunftszeit"
+
+#: extra.go:419
+msgid "24-hour clock"
+msgstr "24-Stunden-Format"
+
+#: extra.go:420
+msgid "中文日期"
+msgstr "Chinesisches Datum"
+
+#: extra.go:429 pages.go:403
+msgid "Calendar"
+msgstr "Kalender"
+
+#: extra.go:429
+msgid "Range selection: pick a start and an end."
+msgstr "Bereichsauswahl: Anfang und Ende wählen."
+
+#: extra.go:440
+msgid "Time picker"
+msgstr "Zeitauswahl"
+
+#: extra.go:440
+msgid "Scroll, drag or click the wheels."
+msgstr "Räder scrollen, ziehen oder anklicken."
+
+#: extra.go:447
+msgid "Scroll fields"
+msgstr "Scrollfelder"
+
+#: extra.go:447
+msgid "Any list of options as a wheel."
+msgstr "Jede Optionsliste als Rad."
+
+#: extra.go:490
+msgid "Top app bars"
+msgstr "Obere App-Leisten"
+
+#: extra.go:490
+msgid "Small, centered, medium and large. A tinted bar shows content scrolled under it."
+msgstr "Klein, zentriert, mittel und groß. Eine getönte Leiste zeigt darunter gescrollten Inhalt."
+
+#: extra.go:494 more.go:593 pages.go:253
+msgid "More"
+msgstr "Mehr"
+
+#: extra.go:499 more.go:494 more.go:881
+msgid "Back"
+msgstr "Zurück"
+
+#: extra.go:506 extra.go:546 extra.go:562 extra.go:601 extra.go:731 more.go:826
+#: more.go:835
+msgid "Inbox"
+msgstr "Posteingang"
+
+#: extra.go:507 pages.go:249
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: extra.go:508
+msgid "Photos"
+msgstr "Fotos"
+
+#: extra.go:509
+msgid "Library"
+msgstr "Mediathek"
+
+#: extra.go:514
+msgid "Toolbars"
+msgstr "Werkzeugleisten"
+
+#: extra.go:514
+msgid "Floating and docked."
+msgstr "Schwebend und angedockt."
+
+#: extra.go:519 extra.go:524 more.go:609
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: extra.go:520
+msgid "Left"
+msgstr "Links"
+
+#: extra.go:520
+msgid "Center"
+msgstr "Mitte"
+
+#: extra.go:520
+msgid "Right"
+msgstr "Rechts"
+
+#: extra.go:532
+msgid "Navigation bar"
+msgstr "Navigationsleiste unten"
+
+#: extra.go:532
+msgid "For narrow windows and phones."
+msgstr "Für schmale Fenster und Telefone."
+
+#: extra.go:544 extra.go:560 extra.go:601 more.go:825 more.go:835
+msgid "Home"
+msgstr "Start"
+
+#: extra.go:545 extra.go:561 extra.go:601 more.go:827 more.go:835
+msgid "Explore"
+msgstr "Entdecken"
+
+#: extra.go:547 extra.go:601 more.go:828 more.go:835
+msgid "Profile"
+msgstr "Profil"
+
+#: extra.go:554
+msgid "For medium windows, with an optional FAB."
+msgstr "Für mittelgroße Fenster, optional mit FAB."
+
+#: extra.go:583
+msgid "Carousel"
+msgstr "Karussell"
+
+#: extra.go:583
+msgid "Scroll sideways, or use the arrows."
+msgstr "Seitwärts scrollen oder die Pfeile nutzen."
+
+#: extra.go:590
+msgid "Sheets and drawers"
+msgstr "Sheets und Schubladen"
+
+#: extra.go:590
+msgid "Panels that slide in from an edge of the window."
+msgstr "Bereiche, die vom Fensterrand hereingleiten."
+
+#: extra.go:592
+msgid "Bottom sheet"
+msgstr "Untere Sheet"
+
+#: extra.go:593
+msgid "Side sheet"
+msgstr "Seitliche Sheet"
+
+#: extra.go:594
+msgid "Navigation drawer"
+msgstr "Navigationsschublade"
+
+#: extra.go:607 more.go:875
+msgid "Kyoto"
+msgstr "Kyoto"
+
+#: extra.go:607
+msgid "Temples and autumn leaves"
+msgstr "Tempel und Herbstlaub"
+
+#: extra.go:608 more.go:875
+msgid "Reykjavík"
+msgstr "Reykjavík"
+
+#: extra.go:608
+msgid "Northern lights"
+msgstr "Nordlichter"
+
+#: extra.go:609 more.go:117 more.go:875
+msgid "Lisbon"
+msgstr "Lissabon"
+
+#: extra.go:609
+msgid "Tiles, trams and pastries"
+msgstr "Fliesen, Straßenbahnen und Gebäck"
+
+#: extra.go:610
+msgid "Taroko Gorge"
+msgstr "Taroko-Schlucht"
+
+#: extra.go:610
+msgid "Marble canyons"
+msgstr "Marmorschluchten"
+
+#: extra.go:611
+msgid "Marrakesh"
+msgstr "Marrakesch"
+
+#: extra.go:611
+msgid "Markets and gardens"
+msgstr "Märkte und Gärten"
+
+#: extra.go:612
+msgid "Patagonia"
+msgstr "Patagonien"
+
+#: extra.go:612
+msgid "Glaciers and peaks"
+msgstr "Gletscher und Gipfel"
+
+#: extra.go:664
+msgid "Snackbar with an action"
+msgstr "Snackbar mit Aktion"
+
+#: extra.go:664
+msgid "Notifications can offer one action, such as Undo."
+msgstr "Benachrichtigungen können eine Aktion anbieten, etwa Rückgängig."
+
+#: extra.go:666
+msgid "Archive conversation"
+msgstr "Unterhaltung archivieren"
+
+#: extra.go:670
+msgid "Rich tooltip"
+msgstr "Ausführlicher Tooltip"
+
+#: extra.go:670
+msgid "A tooltip with a title, more text and an action. It stays open while you hover it."
+msgstr "Ein Tooltip mit Titel, mehr Text und einer Aktion. Er bleibt offen, solange du darüberfährst."
+
+#: extra.go:672
+msgid "Smart compose"
+msgstr "Intelligentes Schreiben"
+
+#: extra.go:672
+msgid "Suggestions appear as you type. Press Tab to accept one, or keep typing to ignore it."
+msgstr "Beim Tippen erscheinen Vorschläge. Mit Tab übernehmen oder weitertippen, um sie zu ignorieren."
+
+#: extra.go:676
+msgid "What is smart compose?"
+msgstr "Was ist intelligentes Schreiben?"
+
+#: extra.go:688
+msgid "Share “Apollo”"
+msgstr "„Apollo“ teilen"
+
+#: extra.go:690
+msgid "People with the link can view the project. Invite teammates to let them edit."
+msgstr "Wer den Link hat, kann das Projekt ansehen. Lade Teammitglieder ein, damit sie es bearbeiten können."
+
+#: extra.go:697
+msgid "Can edit"
+msgstr "Darf bearbeiten"
+
+#: extra.go:705
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: extra.go:711
+msgid "Filters"
+msgstr "Filter"
+
+#: extra.go:720
+msgid "Free cancellation only"
+msgstr "Nur kostenlose Stornierung"
+
+#: extra.go:724 more.go:762 themeeditor.go:247
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: extra.go:725
+msgid "Show 128 stays"
+msgstr "128 Unterkünfte anzeigen"
+
+#: extra.go:731
+msgid "Starred"
+msgstr "Markiert"
+
+#: extra.go:731
+msgid "Sent"
+msgstr "Gesendet"
+
+#: extra.go:735
+msgid "Mail"
+msgstr "Mail"
+
+#: extra.go:754
+msgid "Black"
+msgstr "Schwarz"
+
+#: extra.go:754
+msgid "Navy"
+msgstr "Marineblau"
+
+#: extra.go:754
+msgid "Olive"
+msgstr "Oliv"
+
+#: extra.go:754
+msgid "Sand"
+msgstr "Sand"
+
+#: extra.go:754
+msgid "White"
+msgstr "Weiß"
+
+#: gallery.go:50
+msgid "Overview"
+msgstr "Übersicht"
+
+#: gallery.go:50
+msgid "A sample dashboard built only from Fish components."
+msgstr "Ein Beispiel-Dashboard nur aus Fish-Komponenten."
+
+#: gallery.go:51
+msgid "Buttons"
+msgstr "Schaltflächen"
+
+#: gallery.go:51
+msgid "Emphasis levels, sizes, FABs, split buttons and button groups."
+msgstr "Betonungsstufen, Größen, FABs, Split-Buttons und Button-Gruppen."
+
+#: gallery.go:52
+msgid "Forms"
+msgstr "Formulare"
+
+#: gallery.go:52
+msgid "Text fields, sliders, check boxes, radios, switches and chips."
+msgstr "Textfelder, Schieberegler, Kontrollkästchen, Optionsfelder, Schalter und Chips."
+
+#: gallery.go:53
+msgid "Pickers"
+msgstr "Auswahlen"
+
+#: gallery.go:53
+msgid "Menus, selects, dates, times and scroll fields."
+msgstr "Menüs, Auswahllisten, Datum, Uhrzeit und Scrollfelder."
+
+#: gallery.go:54
+msgid "Navigation"
+msgstr "Navigation"
+
+#: gallery.go:54
+msgid "Tabs, segmented controls, list rows and avatars."
+msgstr "Tabs, segmentierte Steuerelemente, Listenzeilen und Avatare."
+
+#: gallery.go:55
+msgid "App structure"
+msgstr "App-Struktur"
+
+#: gallery.go:55
+msgid "App bars, toolbars, navigation bars and rails, carousels and sheets."
+msgstr "App-Leisten, Werkzeugleisten, Navigationsleisten, Karussells und Sheets."
+
+#: gallery.go:56
+msgid "Data"
+msgstr "Daten"
+
+#: gallery.go:56
+msgid "Tables, trees, accordions, steppers, reordering and swipe to delete."
+msgstr "Tabellen, Bäume, Akkordeons, Schrittanzeigen, Umsortieren und Wischen zum Löschen."
+
+#: gallery.go:57
+msgid "Content"
+msgstr "Inhalte"
+
+#: gallery.go:57
+msgid "Menu bars, Markdown, rich text, links, images, colors and files."
+msgstr "Menüleisten, Markdown, formatierter Text, Links, Bilder, Farben und Dateien."
+
+#: gallery.go:58
+msgid "Feedback"
+msgstr "Rückmeldung"
+
+#: gallery.go:58
+msgid "Progress, badges, tooltips, snackbars and dialogs."
+msgstr "Fortschritt, Badges, Tooltips, Snackbars und Dialoge."
+
+#: gallery.go:59
+msgid "Foundations"
+msgstr "Grundlagen"
+
+#: gallery.go:59
+msgid "Color tokens and the type scale behind every component."
+msgstr "Farb-Tokens und Schriftskala hinter jeder Komponente."
+
+#: gallery.go:60 themeeditor.go:231
+msgid "Theme editor"
+msgstr "Theme-Editor"
+
+#: gallery.go:60
+msgid "Build a theme, preview it and copy the Go code."
+msgstr "Ein Theme bauen, ansehen und den Go-Code kopieren."
+
+#: gallery.go:261
+msgid "You're all caught up"
+msgstr "Du bist auf dem neuesten Stand"
+
+#: gallery.go:261
+msgid "No new notifications since this morning."
+msgstr "Seit heute Morgen keine neuen Benachrichtigungen."
+
+#: gallery.go:268
+msgid "New version available"
+msgstr "Neue Version verfügbar"
+
+#: gallery.go:268
+msgid "Fish 1.1 adds date pickers and menus."
+msgstr "Fish 1.1 bringt Datumsauswahl und Menüs."
+
+#: gallery.go:269
+msgid "Changes saved"
+msgstr "Änderungen gespeichert"
+
+#: gallery.go:269
+msgid "Your profile was updated."
+msgstr "Dein Profil wurde aktualisiert."
+
+#: gallery.go:270
+msgid "Storage almost full"
+msgstr "Speicher fast voll"
+
+#: gallery.go:270
+msgid "You have used 92% of your 10 GB plan."
+msgstr "Du hast 92 % deines 10-GB-Tarifs belegt."
+
+#: gallery.go:271
+msgid "Upload failed"
+msgstr "Hochladen fehlgeschlagen"
+
+#: gallery.go:271
+msgid "The server could not be reached. Try again."
+msgstr "Der Server war nicht erreichbar. Bitte erneut versuchen."
+
+#: gallery.go:286
+msgid "Project deleted"
+msgstr "Projekt gelöscht"
+
+#: gallery.go:286
+msgid "“Apollo” and its 24 files were removed."
+msgstr "„Apollo“ und seine 24 Dateien wurden entfernt."
+
+#: gallery.go:300
+msgid "Project created"
+msgstr "Projekt erstellt"
+
+#: gallery.go:300
+msgid "“Untitled project” is ready."
+msgstr "„Unbenanntes Projekt“ ist bereit."
+
+#: gallery.go:303
+msgid "Export started"
+msgstr "Export gestartet"
+
+#: gallery.go:303
+msgid "We'll email you the CSV when it's ready."
+msgstr "Wir schicken dir die CSV per E-Mail, sobald sie fertig ist."
+
+#: gallery.go:329
+msgid "Delete “Apollo”?"
+msgstr "„Apollo“ löschen?"
+
+#: gallery.go:330
+msgid "This permanently removes the project, its 24 files and its history. This cannot be undone."
+msgstr "Dadurch werden das Projekt, seine 24 Dateien und sein Verlauf dauerhaft entfernt. Das lässt sich nicht rückgängig machen."
+
+#: gallery.go:332
+msgid "Also delete the linked repository"
+msgstr "Auch das verknüpfte Repository löschen"
+
+#: gallery.go:334 themeeditor.go:301
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: gallery.go:335
+msgid "Delete project"
+msgstr "Projekt löschen"
+
+#: gallery.go:356
+msgid "COMPONENTS"
+msgstr "KOMPONENTEN"
+
+#: gallery.go:431
+msgid "Fish UI"
+msgstr ""
+
+#: gallery.go:432
+msgid "Modern widgets for Gio"
+msgstr "Moderne Widgets für Gio"
+
+#: gallery.go:445
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: gallery.go:604
+msgid "Switch to dark mode"
+msgstr "Zum Dunkelmodus wechseln"
+
+#: gallery.go:606
+msgid "Switch to light mode"
+msgstr "Zum hellen Modus wechseln"
+
+#: gallery.go:617 more.go:599
+msgid "Export"
+msgstr "Exportieren"
+
+#: gallery.go:619
+msgid "New project"
+msgstr "Neues Projekt"
+
+#: gallery.go:621 gallery.go:622 pages.go:448 themeeditor.go:306
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: gallery.go:662
+msgid "Light"
+msgstr "Hell"
+
+#: gallery.go:662 themeeditor.go:264
+msgid "Dark"
+msgstr "Dunkel"
+
+#: more.go:116 pages.go:364
+msgid "Design"
+msgstr "Design"
+
+#: more.go:116
+msgid "Platform"
+msgstr "Plattform"
+
+#: more.go:116
+msgid "Mobile"
+msgstr "Mobil"
+
+#: more.go:116
+msgid "Growth"
+msgstr "Wachstum"
+
+#: more.go:116
+msgid "Research"
+msgstr "Forschung"
+
+#: more.go:116
+msgid "Security"
+msgstr "Sicherheit"
+
+#: more.go:117 more.go:875
+msgid "Taipei"
+msgstr "Taipeh"
+
+#: more.go:117
+msgid "Berlin"
+msgstr "Berlin"
+
+#: more.go:117
+msgid "Lagos"
+msgstr "Lagos"
+
+#: more.go:117
+msgid "Tokyo"
+msgstr "Tokio"
+
+#: more.go:117
+msgid "Toronto"
+msgstr "Toronto"
+
+#: more.go:117
+msgid "Seoul"
+msgstr "Seoul"
+
+#: more.go:117
+msgid "Nairobi"
+msgstr "Nairobi"
+
+#: more.go:117
+msgid "Oslo"
+msgstr "Oslo"
+
+#: more.go:117
+msgid "Austin"
+msgstr "Austin"
+
+#: more.go:118
+msgid "Argentina"
+msgstr "Argentinien"
+
+#: more.go:118
+msgid "Australia"
+msgstr "Australien"
+
+#: more.go:118
+msgid "Austria"
+msgstr "Österreich"
+
+#: more.go:118
+msgid "Belgium"
+msgstr "Belgien"
+
+#: more.go:118
+msgid "Brazil"
+msgstr "Brasilien"
+
+#: more.go:118
+msgid "Canada"
+msgstr "Kanada"
+
+#: more.go:118
+msgid "Chile"
+msgstr "Chile"
+
+#: more.go:118
+msgid "Denmark"
+msgstr "Dänemark"
+
+#: more.go:118
+msgid "Egypt"
+msgstr "Ägypten"
+
+#: more.go:118
+msgid "Finland"
+msgstr "Finnland"
+
+#: more.go:118
+msgid "France"
+msgstr "Frankreich"
+
+#: more.go:118
+msgid "Germany"
+msgstr "Deutschland"
+
+#: more.go:118
+msgid "Ghana"
+msgstr "Ghana"
+
+#: more.go:118
+msgid "Greece"
+msgstr "Griechenland"
+
+#: more.go:118
+msgid "India"
+msgstr "Indien"
+
+#: more.go:118
+msgid "Indonesia"
+msgstr "Indonesien"
+
+#: more.go:118
+msgid "Ireland"
+msgstr "Irland"
+
+#: more.go:118
+msgid "Italy"
+msgstr "Italien"
+
+#: more.go:118
+msgid "Kenya"
+msgstr "Kenia"
+
+#: more.go:118
+msgid "Malaysia"
+msgstr "Malaysia"
+
+#: more.go:118
+msgid "Mexico"
+msgstr "Mexiko"
+
+#: more.go:118
+msgid "Netherlands"
+msgstr "Niederlande"
+
+#: more.go:118
+msgid "New Zealand"
+msgstr "Neuseeland"
+
+#: more.go:118
+msgid "Nigeria"
+msgstr "Nigeria"
+
+#: more.go:118
+msgid "Norway"
+msgstr "Norwegen"
+
+#: more.go:118
+msgid "Peru"
+msgstr "Peru"
+
+#: more.go:118
+msgid "Philippines"
+msgstr "Philippinen"
+
+#: more.go:118
+msgid "Poland"
+msgstr "Polen"
+
+#: more.go:118
+msgid "Portugal"
+msgstr "Portugal"
+
+#: more.go:118
+msgid "Singapore"
+msgstr "Singapur"
+
+#: more.go:118
+msgid "Spain"
+msgstr "Spanien"
+
+#: more.go:118
+msgid "Sweden"
+msgstr "Schweden"
+
+#: more.go:118
+msgid "Switzerland"
+msgstr "Schweiz"
+
+#: more.go:118
+msgid "Turkey"
+msgstr "Türkei"
+
+#: more.go:118
+msgid "United Kingdom"
+msgstr "Vereinigtes Königreich"
+
+#: more.go:118
+msgid "United States"
+msgstr "Vereinigte Staaten"
+
+#: more.go:173
+msgid "Write the release notes"
+msgstr "Versionshinweise schreiben"
+
+#: more.go:173
+msgid "Record the demo video"
+msgstr "Demovideo aufnehmen"
+
+#: more.go:173
+msgid "Update the screenshots"
+msgstr "Screenshots aktualisieren"
+
+#: more.go:173
+msgid "Tag version 1.2"
+msgstr "Version 1.2 taggen"
+
+#: more.go:173
+msgid "Announce on the forum"
+msgstr "Im Forum ankündigen"
+
+#: more.go:174
+msgid "Design review moved to Friday"
+msgstr "Design-Review auf Freitag verschoben"
+
+#: more.go:174
+msgid "Your invoice for December"
+msgstr "Deine Rechnung für Dezember"
+
+#: more.go:174
+msgid "New comment on “Fish tables”"
+msgstr "Neuer Kommentar zu „Fish-Tabellen“"
+
+#: more.go:174
+msgid "Weekly digest"
+msgstr "Wochenübersicht"
+
+#: more.go:260
+#, go-format
+msgid "Deleted “%s”"
+msgstr "„%s“ gelöscht"
+
+#: more.go:289 more.go:630
+msgid "Menu bar"
+msgstr "Menüleiste"
+
+#: more.go:293 more.go:298
+msgid "File dialogs"
+msgstr "Dateidialoge"
+
+#: more.go:293 more.go:298
+msgid "Native dialogs are available in the desktop demo."
+msgstr "Native Dialoge gibt es in der Desktop-Demo."
+
+#: more.go:306
+msgid "Could not open"
+msgstr "Konnte nicht geöffnet werden"
+
+#: more.go:317
+msgid "Account created"
+msgstr "Konto erstellt"
+
+#: more.go:317
+#, go-format
+msgid "Welcome, %s."
+msgstr "Willkommen, %s."
+
+#: more.go:372
+msgid "Opening link"
+msgstr "Link wird geöffnet"
+
+#: more.go:382
+msgid "Data table"
+msgstr "Datentabelle"
+
+#: more.go:382
+msgid "1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select."
+msgstr "1.000 Zeilen, nur bei Bedarf gezeichnet. Kopfzeile klicken zum Sortieren, Zeile klicken oder Pfeiltasten zum Auswählen."
+
+#: more.go:384
+msgid "Name"
+msgstr "Name"
+
+#: more.go:385 more.go:770 pages.go:335
+msgid "Team"
+msgstr "Team"
+
+#: more.go:386
+msgid "City"
+msgstr "Stadt"
+
+#: more.go:387
+msgid "Age"
+msgstr "Alter"
+
+#: more.go:388
+msgid "Salary"
+msgstr "Gehalt"
+
+#: more.go:431
+msgid "No row selected."
+msgstr "Keine Zeile ausgewählt."
+
+#: more.go:433
+#, go-format
+msgid "Selected: %s, %s team in %s."
+msgstr "Ausgewählt: %s, Team %s in %s."
+
+#: more.go:443
+msgid "Tree view"
+msgstr "Baumansicht"
+
+#: more.go:443
+msgid "Arrow keys move, Right opens a folder and Left closes it."
+msgstr "Pfeiltasten bewegen, Rechts öffnet einen Ordner, Links schließt ihn."
+
+#: more.go:450
+msgid "Accordion"
+msgstr "Akkordeon"
+
+#: more.go:450
+msgid "Only one answer stays open at a time."
+msgstr "Es bleibt immer nur eine Antwort offen."
+
+#: more.go:452
+msgid "Is Fish free to use?"
+msgstr "Ist Fish kostenlos?"
+
+#: more.go:452
+msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
+msgstr "Ja. Fish ist Open Source unter der Apache License 2.0, Gio unter Unlicense oder MIT."
+
+#: more.go:453
+msgid "Does it replace Gio?"
+msgstr "Ersetzt es Gio?"
+
+#: more.go:453
+msgid "No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer."
+msgstr "Nein. Fish ist eine Widget- und Theme-Schicht über Gios Layout, Text und GPU-Renderer."
+
+#: more.go:454
+msgid "Can I use my own colors?"
+msgstr "Kann ich eigene Farben nutzen?"
+
+#: more.go:454
+msgid "Pick one of six accents, or build a Scheme from any color you like."
+msgstr "Wähle eine von sechs Akzentfarben oder baue ein Schema aus einer beliebigen Farbe."
+
+#: more.go:455
+msgid "Which platforms work?"
+msgstr "Welche Plattformen laufen?"
+
+#: more.go:455
+msgid "Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web."
+msgstr "Alle Plattformen, die Gio unterstützt: Windows, macOS, Linux, Android, iOS und das Web."
+
+#: more.go:475
+msgid "Steppers"
+msgstr "Schrittanzeigen"
+
+#: more.go:475
+msgid "Show progress through a task, across or down."
+msgstr "Zeigt den Fortschritt einer Aufgabe, waagerecht oder senkrecht."
+
+#: more.go:476
+msgid "Account"
+msgstr "Konto"
+
+#: more.go:476
+msgid "Workspace"
+msgstr "Arbeitsbereich"
+
+#: more.go:476
+msgid "Invite team"
+msgstr "Team einladen"
+
+#: more.go:476
+msgid "Done"
+msgstr "Fertig"
+
+#: more.go:489
+msgid "Next"
+msgstr "Weiter"
+
+#: more.go:491
+msgid "Start over"
+msgstr "Neu beginnen"
+
+#: more.go:506
+msgid "Reorder by dragging"
+msgstr "Durch Ziehen umsortieren"
+
+#: more.go:506
+msgid "Drag a handle, or focus it with Tab and press Up or Down."
+msgstr "Griff ziehen oder mit Tab fokussieren und Pfeil hoch oder runter drücken."
+
+#: more.go:518
+msgid "Swipe to delete"
+msgstr "Zum Löschen wischen"
+
+#: more.go:518
+msgid "Drag a message sideways past a third of its width."
+msgstr "Eine Nachricht um mehr als ein Drittel ihrer Breite zur Seite ziehen."
+
+#: more.go:536
+msgid "Bring messages back"
+msgstr "Nachrichten zurückholen"
+
+#: more.go:547
+msgid "Choose a name and an email address for your account."
+msgstr "Wähle einen Namen und eine E-Mail-Adresse für dein Konto."
+
+#: more.go:548
+msgid "Name the workspace your team will share."
+msgstr "Benenne den Arbeitsbereich, den dein Team teilt."
+
+#: more.go:549
+msgid "Invite people by email. You can skip this for now."
+msgstr "Lade Personen per E-Mail ein. Du kannst das vorerst überspringen."
+
+#: more.go:550
+msgid "You're all set. Your workspace is ready."
+msgstr "Alles erledigt. Dein Arbeitsbereich ist bereit."
+
+#: more.go:587
+msgid "File"
+msgstr "Datei"
+
+#: more.go:588
+msgid "New file"
+msgstr "Neue Datei"
+
+#: more.go:589
+msgid "Open…"
+msgstr "Öffnen…"
+
+#: more.go:590
+msgid "Open recent"
+msgstr "Zuletzt geöffnet"
+
+#: more.go:601
+msgid "PNG image"
+msgstr "PNG-Bild"
+
+#: more.go:605
+msgid "Quit"
+msgstr "Beenden"
+
+#: more.go:611
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#: more.go:612
+msgid "Copy"
+msgstr "Kopieren"
+
+#: more.go:613
+msgid "Paste"
+msgstr "Einfügen"
+
+#: more.go:615
+msgid "View"
+msgstr "Ansicht"
+
+#: more.go:616
+msgid "Show sidebar"
+msgstr "Seitenleiste anzeigen"
+
+#: more.go:617
+msgid "Zoom"
+msgstr "Zoom"
+
+#: more.go:618
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+#: more.go:619
+msgid "Zoom out"
+msgstr "Verkleinern"
+
+#: more.go:620
+msgid "Actual size"
+msgstr "Originalgröße"
+
+#: more.go:623
+msgid "Help"
+msgstr "Hilfe"
+
+#: more.go:624
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: more.go:625
+msgid "About Fish"
+msgstr "Über Fish"
+
+#: more.go:630
+msgid "Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape."
+msgstr "Desktop-Menüs mit verschachtelten Untermenüs. Über die Titel fahren oder Pfeiltasten, Enter und Escape nutzen."
+
+#: more.go:640
+msgid "Pick something from the menus above."
+msgstr "Wähle etwas aus den Menüs oben."
+
+#: more.go:642
+#, go-format
+msgid "Last picked: %s"
+msgstr "Zuletzt gewählt: %s"
+
+#: more.go:651
+msgid "Markdown"
+msgstr ""
+
+#: more.go:651
+msgid "Edit on the left; the preview renders headings, emphasis, lists, code and links."
+msgstr "Links bearbeiten; die Vorschau zeigt Überschriften, Hervorhebungen, Listen, Code und Links."
+
+#: more.go:654
+msgid "Markdown source"
+msgstr "Markdown-Quelltext"
+
+#: more.go:664
+msgid "Rich text and links"
+msgstr "Formatierter Text und Links"
+
+#: more.go:664
+msgid "Mixed weights, code and inline links in one paragraph."
+msgstr "Gemischte Schriftstärken, Code und Links in einem Absatz."
+
+#: more.go:667
+msgid "Fish keeps "
+msgstr "Fish behält "
+
+#: more.go:668
+msgid "Gio's speed"
+msgstr "Gios Tempo"
+
+#: more.go:669
+msgid " and adds a modern look. Call "
+msgstr " und ergänzt ein modernes Aussehen. Rufe "
+
+#: more.go:671
+msgid " once, then use any component. "
+msgstr " einmal auf und nutze dann jede Komponente. "
+
+#: more.go:672
+msgid "Read the Gio docs"
+msgstr "Gio-Dokumentation lesen"
+
+#: more.go:673
+msgid " or "
+msgstr " oder "
+
+#: more.go:674
+msgid "browse Material 3"
+msgstr "Material 3 ansehen"
+
+#: more.go:681
+msgid "Material 3 guidelines"
+msgstr "Material-3-Richtlinien"
+
+#: more.go:688
+msgid "Images"
+msgstr "Bilder"
+
+#: more.go:688
+msgid "Cover or contain, rounded corners, round avatars and a placeholder."
+msgstr "Füllen oder einpassen, abgerundete Ecken, runde Avatare und ein Platzhalter."
+
+#: more.go:696
+msgid "Cover"
+msgstr "Füllen"
+
+#: more.go:696
+msgid "Contain"
+msgstr "Einpassen"
+
+#: more.go:722
+msgid "Color picker"
+msgstr "Farbauswahl"
+
+#: more.go:722
+msgid "Drag in the square and along the hue bar, type a hex value or pick a swatch."
+msgstr "Im Quadrat und am Farbtonbalken ziehen, einen Hex-Wert tippen oder ein Farbfeld wählen."
+
+#: more.go:727
+msgid "Files and colors in forms"
+msgstr "Dateien und Farben in Formularen"
+
+#: more.go:727
+msgid "The file buttons open the system's own dialogs."
+msgstr "Die Dateischaltflächen öffnen die Dialoge des Systems."
+
+#: more.go:728
+msgid "Attachment"
+msgstr "Anhang"
+
+#: more.go:728
+msgid "Choose a file"
+msgstr "Datei wählen"
+
+#: more.go:729
+msgid "PNG, JPG, TXT or Markdown"
+msgstr "PNG, JPG, TXT oder Markdown"
+
+#: more.go:731
+msgid "Export folder"
+msgstr "Exportordner"
+
+#: more.go:731
+msgid "Choose a folder"
+msgstr "Ordner wählen"
+
+#: more.go:732
+msgid "Where exported files are saved"
+msgstr "Hier werden exportierte Dateien gespeichert"
+
+#: more.go:737
+msgid "Brand color"
+msgstr "Markenfarbe"
+
+#: more.go:753
+msgid "Form validation"
+msgstr "Formularprüfung"
+
+#: more.go:753
+msgid "Errors appear when you leave a field or submit, then update as you type."
+msgstr "Fehler erscheinen beim Verlassen eines Felds oder beim Absenden und ändern sich beim Tippen."
+
+#: more.go:755 pages.go:278
+msgid "Full name"
+msgstr "Vollständiger Name"
+
+#: more.go:755
+msgid "Your name"
+msgstr "Dein Name"
+
+#: more.go:756 pages.go:267
+msgid "Email"
+msgstr "E-Mail"
+
+#: more.go:757 pages.go:270
+msgid "Password"
+msgstr "Passwort"
+
+#: more.go:757
+msgid "At least 8 characters"
+msgstr "Mindestens 8 Zeichen"
+
+#: more.go:761
+msgid "Create account"
+msgstr "Konto erstellen"
+
+#: more.go:769
+msgid "Autocomplete and combo box"
+msgstr "Autovervollständigung und Kombinationsfeld"
+
+#: more.go:769
+msgid "Type to filter; Up and Down pick, Enter accepts."
+msgstr "Tippen filtert; Pfeil hoch und runter wählen, Enter übernimmt."
+
+#: more.go:770
+msgid "Pick or type a team"
+msgstr "Team wählen oder eingeben"
+
+#: more.go:773
+msgid "Start typing, e.g. “ta”"
+msgstr "Tippe los, z. B. „ta“"
+
+#: more.go:789
+msgid "Page navigation"
+msgstr "Seitennavigation"
+
+#: more.go:789
+msgid "A stack of pages with animated transitions. Alt+Left goes back."
+msgstr "Ein Seitenstapel mit animierten Übergängen. Alt+Links geht zurück."
+
+#: more.go:794
+msgid "Shared axis"
+msgstr "Gemeinsame Achse"
+
+#: more.go:794
+msgid "Slide over"
+msgstr "Überschieben"
+
+#: more.go:794
+msgid "Fade"
+msgstr "Überblenden"
+
+#: more.go:810
+msgid "Adaptive layout"
+msgstr "Adaptives Layout"
+
+#: more.go:810
+msgid "One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width."
+msgstr "Ein Gerüst: unten eine Leiste auf Telefonen, eine Navigationsleiste auf Tablets und eine Seitenleiste auf Desktops, je nach Breite."
+
+#: more.go:816
+msgid "Phone"
+msgstr "Telefon"
+
+#: more.go:816
+msgid "Tablet"
+msgstr "Tablet"
+
+#: more.go:816
+msgid "Desktop"
+msgstr "Desktop"
+
+#: more.go:830
+msgid "Fish Mail"
+msgstr ""
+
+#: more.go:875
+msgid "Temples, gardens and quiet streets"
+msgstr "Tempel, Gärten und ruhige Straßen"
+
+#: more.go:875
+msgid "Hills, trams and the Atlantic"
+msgstr "Hügel, Straßenbahnen und der Atlantik"
+
+#: more.go:875
+msgid "Northern lights and hot springs"
+msgstr "Nordlichter und heiße Quellen"
+
+#: more.go:875
+msgid "Night markets and mountain trails"
+msgstr "Nachtmärkte und Bergpfade"
+
+#: more.go:896
+#, go-format
+msgid "%s. Use the back button or Alt+Left to return to the list."
+msgstr "%s. Mit der Zurück-Taste oder Alt+Links zurück zur Liste."
+
+#: more.go:905
+msgid "Destinations"
+msgstr "Reiseziele"
+
+#: more.go:935
+msgid "Accessibility and language"
+msgstr "Barrierefreiheit und Sprache"
+
+#: more.go:935
+msgid "Settings that apply to every component."
+msgstr "Einstellungen für alle Komponenten."
+
+#: more.go:937 themeeditor.go:265
+msgid "High contrast"
+msgstr "Hoher Kontrast"
+
+#: more.go:938
+msgid "Compact density"
+msgstr "Kompakte Dichte"
+
+#: more.go:939
+msgid "Performance overlay"
+msgstr "Leistungsanzeige"
+
+#: more.go:940
+msgid "Right-to-left layout"
+msgstr "Rechts-nach-links-Layout"
+
+#: more.go:943
+msgid "Language"
+msgstr "Sprache"
+
+#: more.go:948
+msgid "Changes the gallery's words and Fish's own: placeholders, date names and validation messages. Arabic lays out right to left."
+msgstr "Ändert die Texte der Galerie und von Fish selbst: Platzhalter, Datumsnamen und Prüfmeldungen. Arabisch wird von rechts nach links angeordnet."
+
+#: more.go:955
+msgid "Data binding"
+msgstr "Datenbindung"
+
+#: more.go:955
+msgid "Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine."
+msgstr "Zwei Schieberegler und zwei Schalter teilen sich je einen Wert. Ändert sich einer, folgt der andere, auch aus einer anderen Goroutine."
+
+#: more.go:960
+#, go-format
+msgid "Shared value: %.0f%%"
+msgstr "Gemeinsamer Wert: %.0f %%"
+
+#: more.go:965 more.go:966
+msgid "Online"
+msgstr "Online"
+
+#: more.go:971
+msgid "Change from code"
+msgstr "Aus dem Code ändern"
+
+#: more.go:990
+msgid "Custom looks"
+msgstr "Eigene Optik"
+
+#: more.go:990
+msgid "Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is."
+msgstr "Theme.Override gestaltet eine Komponente oder einen ganzen Bereich um, wie ein Klassenname oder CSS-Variablen, und lässt den Rest des Fensters unverändert."
+
+#: more.go:994
+msgid "One component"
+msgstr "Eine Komponente"
+
+#: more.go:998
+msgid "Default"
+msgstr "Standard"
+
+#: more.go:1000
+msgid "Red, square"
+msgstr "Rot, eckig"
+
+#: more.go:1003
+msgid "Pill"
+msgstr "Pille"
+
+#: more.go:1006
+msgid "Emerald"
+msgstr "Smaragd"
+
+#: more.go:1014
+msgid "A whole section: dark, compact, small corners"
+msgstr "Ein ganzer Bereich: dunkel, kompakt, kleine Ecken"
+
+#: more.go:1019
+msgid "Studio panel"
+msgstr "Studio-Panel"
+
+#: more.go:1020
+msgid "Monitor input"
+msgstr "Eingang abhören"
+
+#: more.go:1024
+msgid "Record"
+msgstr "Aufnehmen"
+
+#: pages.go:28
+msgid "Monthly revenue"
+msgstr "Monatsumsatz"
+
+#: pages.go:31
+msgid "Active users"
+msgstr "Aktive Nutzer"
+
+#: pages.go:34
+msgid "Churn rate"
+msgstr "Abwanderungsrate"
+
+#: pages.go:88
+msgid "vs. last month"
+msgstr "ggü. Vormonat"
+
+#: pages.go:119
+msgid "merged “Redesign settings page”"
+msgstr "hat „Einstellungsseite neu gestalten“ gemergt"
+
+#: pages.go:119
+msgid "2 min ago"
+msgstr "vor 2 Min."
+
+#: pages.go:120
+msgid "commented on “Dark mode contrast”"
+msgstr "hat „Kontrast im Dunkelmodus“ kommentiert"
+
+#: pages.go:120
+msgid "18 min ago"
+msgstr "vor 18 Min."
+
+#: pages.go:121
+msgid "opened “Tooltip delay is too long”"
+msgstr "hat „Tooltip-Verzögerung zu lang“ eröffnet"
+
+#: pages.go:121
+msgid "1 hour ago"
+msgstr "vor 1 Stunde"
+
+#: pages.go:122
+msgid "deployed v1.4.2 to production"
+msgstr "hat v1.4.2 in Produktion gebracht"
+
+#: pages.go:122
+msgid "3 hours ago"
+msgstr "vor 3 Stunden"
+
+#: pages.go:123
+msgid "invited 3 people to Apollo"
+msgstr "hat 3 Personen zu Apollo eingeladen"
+
+#: pages.go:123
+msgid "Yesterday"
+msgstr "Gestern"
+
+#: pages.go:128
+msgid "Recent activity"
+msgstr "Letzte Aktivitäten"
+
+#: pages.go:128
+msgid "What your team did today"
+msgstr "Was dein Team heute gemacht hat"
+
+#: pages.go:142
+msgid "Quick settings"
+msgstr "Schnelleinstellungen"
+
+#: pages.go:144 pages.go:144
+msgid "Email notifications"
+msgstr "E-Mail-Benachrichtigungen"
+
+#: pages.go:145 pages.go:145
+msgid "Auto-sync files"
+msgstr "Dateien automatisch synchronisieren"
+
+#: pages.go:149 pages.go:298
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: pages.go:160
+msgid "Projects"
+msgstr "Projekte"
+
+#: pages.go:160
+msgid "Progress this sprint"
+msgstr "Fortschritt in diesem Sprint"
+
+#: pages.go:189
+msgid "Variants"
+msgstr "Varianten"
+
+#: pages.go:189
+msgid "Pick one primary action per view; use the others for everything else."
+msgstr "Pro Ansicht eine Hauptaktion wählen; für alles andere die übrigen."
+
+#: pages.go:191 pages.go:230 pages.go:533
+msgid "Primary"
+msgstr "Primär"
+
+#: pages.go:192 pages.go:231
+msgid "Secondary"
+msgstr "Sekundär"
+
+#: pages.go:193 pages.go:232
+msgid "Outline"
+msgstr "Kontur"
+
+#: pages.go:194
+msgid "Ghost"
+msgstr "Ghost"
+
+#: pages.go:195 pages.go:233
+msgid "Destructive"
+msgstr "Destruktiv"
+
+#: pages.go:200
+msgid "Sizes"
+msgstr "Größen"
+
+#: pages.go:200
+msgid "Small, medium and large share the same proportions."
+msgstr "Klein, mittel und groß haben dieselben Proportionen."
+
+#: pages.go:202 pages.go:205
+msgid "Small"
+msgstr "Klein"
+
+#: pages.go:203 pages.go:206 pages.go:304
+msgid "Medium"
+msgstr "Mittel"
+
+#: pages.go:204 pages.go:207
+msgid "Large"
+msgstr "Groß"
+
+#: pages.go:212
+msgid "Icons and loading"
+msgstr "Symbole und Laden"
+
+#: pages.go:212
+msgid "Click “Save changes” to see its loading state."
+msgstr "Klicke auf „Änderungen speichern“, um den Ladezustand zu sehen."
+
+#: pages.go:213
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: pages.go:215
+msgid "Continue"
+msgstr "Weiter"
+
+#: pages.go:218
+msgid "Send message"
+msgstr "Nachricht senden"
+
+#: pages.go:221
+msgid "Download"
+msgstr "Herunterladen"
+
+#: pages.go:222
+msgid "Favorite"
+msgstr "Favorit"
+
+#: pages.go:227 pages.go:344 pages.go:356
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: pages.go:227
+msgid "Disabled controls keep their shape but drop their color."
+msgstr "Deaktivierte Steuerelemente behalten ihre Form, verlieren aber die Farbe."
+
+#: pages.go:238
+msgid "Icon buttons"
+msgstr "Symbolschaltflächen"
+
+#: pages.go:238
+msgid "Square or round, in any variant. Hover them to see their tooltips."
+msgstr "Eckig oder rund, in jeder Variante. Darüberfahren zeigt ihre Tooltips."
+
+#: pages.go:266
+msgid "Text fields"
+msgstr "Textfelder"
+
+#: pages.go:266
+msgid "Click into a field to see its focus ring."
+msgstr "Klicke in ein Feld, um den Fokusrahmen zu sehen."
+
+#: pages.go:269
+msgid "We'll never share your email."
+msgstr "Wir geben deine E-Mail-Adresse nie weiter."
+
+#: pages.go:272
+msgid "Use at least 8 characters."
+msgstr "Mindestens 8 Zeichen verwenden."
+
+#: pages.go:273
+msgid "Search components…"
+msgstr "Komponenten suchen…"
+
+#: pages.go:282
+msgid "Workspace ID"
+msgstr "Arbeitsbereich-ID"
+
+#: pages.go:287
+msgid "About you"
+msgstr "Über dich"
+
+#: pages.go:287
+msgid "Write a few sentences…"
+msgstr "Schreib ein paar Sätze…"
+
+#: pages.go:292
+msgid "Free and stepped."
+msgstr "Stufenlos und gestuft."
+
+#: pages.go:304
+msgid "Low"
+msgstr "Niedrig"
+
+#: pages.go:304
+msgid "High"
+msgstr "Hoch"
+
+#: pages.go:304
+msgid "Ultra"
+msgstr "Ultra"
+
+#: pages.go:304
+msgid "Max"
+msgstr "Max"
+
+#: pages.go:306
+msgid "Render quality"
+msgstr "Renderqualität"
+
+#: pages.go:315
+msgid "Number fields"
+msgstr "Zahlenfelder"
+
+#: pages.go:315
+msgid "Drag sideways to change, Shift for big steps and Alt for small ones; click to type, sums such as 1920/2 included."
+msgstr "Seitwärts ziehen ändert den Wert, Umschalt für große und Alt für kleine Schritte; klicken zum Tippen, auch Rechnungen wie 1920/2."
+
+#: pages.go:320
+msgid "Opacity"
+msgstr "Deckkraft"
+
+#: pages.go:322
+msgid "Angle"
+msgstr "Winkel"
+
+#: pages.go:328
+msgid "Selection"
+msgstr "Auswahl"
+
+#: pages.go:328
+msgid "Check boxes, radio buttons and switches, with optional descriptions."
+msgstr "Kontrollkästchen, Optionsfelder und Schalter, optional mit Beschreibung."
+
+#: pages.go:329
+msgid "Product updates"
+msgstr "Produktneuigkeiten"
+
+#: pages.go:330
+msgid "A short email when we ship something new."
+msgstr "Eine kurze E-Mail, wenn es etwas Neues gibt."
+
+#: pages.go:331
+msgid "Free"
+msgstr "Kostenlos"
+
+#: pages.go:332
+msgid "Up to 3 projects"
+msgstr "Bis zu 3 Projekte"
+
+#: pages.go:333
+msgid "Pro"
+msgstr "Pro"
+
+#: pages.go:334
+msgid "Unlimited projects, $12/month"
+msgstr "Unbegrenzte Projekte, 12 $/Monat"
+
+#: pages.go:336
+msgid "Shared workspaces and roles"
+msgstr "Gemeinsame Arbeitsbereiche und Rollen"
+
+#: pages.go:340
+msgid "CHECK BOXES"
+msgstr "KONTROLLKÄSTCHEN"
+
+#: pages.go:341
+msgid "I accept the terms"
+msgstr "Ich akzeptiere die Bedingungen"
+
+#: pages.go:343
+msgid "Join the beta"
+msgstr "An der Beta teilnehmen"
+
+#: pages.go:348
+msgid "RADIO BUTTONS"
+msgstr "OPTIONSFELDER"
+
+#: pages.go:352
+msgid "SWITCHES"
+msgstr "SCHALTER"
+
+#: pages.go:353
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: pages.go:354
+msgid "Bluetooth"
+msgstr ""
+
+#: pages.go:355
+msgid "Focus mode"
+msgstr "Fokusmodus"
+
+#: pages.go:363
+msgid "Chips"
+msgstr "Chips"
+
+#: pages.go:363
+msgid "Toggleable filters."
+msgstr "Umschaltbare Filter."
+
+#: pages.go:364
+msgid "Engineering"
+msgstr "Technik"
+
+#: pages.go:364
+msgid "Marketing"
+msgstr "Marketing"
+
+#: pages.go:364
+msgid "Sales"
+msgstr "Vertrieb"
+
+#: pages.go:364
+msgid "Support"
+msgstr "Support"
+
+#: pages.go:382
+msgid "Tabs"
+msgstr "Tabs"
+
+#: pages.go:382
+msgid "The indicator slides to the selected tab."
+msgstr "Die Markierung gleitet zum gewählten Tab."
+
+#: pages.go:384
+msgid "Overview of the account: plan, usage and billing contact."
+msgstr "Kontoübersicht: Tarif, Nutzung und Rechnungskontakt."
+
+#: pages.go:385
+msgid "Members can be invited by email and given a role."
+msgstr "Mitglieder können per E-Mail eingeladen werden und eine Rolle erhalten."
+
+#: pages.go:386
+msgid "Every change in the last 90 days, newest first."
+msgstr "Alle Änderungen der letzten 90 Tage, neueste zuerst."
+
+#: pages.go:387
+msgid "Danger zone: transfer or delete the workspace."
+msgstr "Gefahrenzone: Arbeitsbereich übertragen oder löschen."
+
+#: pages.go:391
+msgid "General"
+msgstr "Allgemein"
+
+#: pages.go:391
+msgid "Members"
+msgstr "Mitglieder"
+
+#: pages.go:391
+msgid "Activity"
+msgstr "Aktivität"
+
+#: pages.go:391
+msgid "Advanced"
+msgstr "Erweitert"
+
+#: pages.go:400
+msgid "Segmented controls"
+msgstr "Segmentierte Steuerelemente"
+
+#: pages.go:400
+msgid "For switching views of the same content."
+msgstr "Zum Umschalten zwischen Ansichten desselben Inhalts."
+
+#: pages.go:402
+msgid "Year"
+msgstr "Jahr"
+
+#: pages.go:403
+msgid "List"
+msgstr "Liste"
+
+#: pages.go:403
+msgid "Board"
+msgstr "Board"
+
+#: pages.go:408
+msgid "List rows"
+msgstr "Listenzeilen"
+
+#: pages.go:408
+msgid "Rows highlight on hover and show the selection."
+msgstr "Zeilen werden beim Darüberfahren hervorgehoben und zeigen die Auswahl."
+
+#: pages.go:427
+msgid "Avatars"
+msgstr "Avatare"
+
+#: pages.go:427
+msgid "Initials on a color derived from the name."
+msgstr "Initialen auf einer Farbe, die sich aus dem Namen ergibt."
+
+#: pages.go:448
+msgid "Toasts stack in the corner and dismiss themselves."
+msgstr "Toasts stapeln sich in der Ecke und verschwinden von selbst."
+
+#: pages.go:450
+msgid "Info"
+msgstr "Info"
+
+#: pages.go:451 pages.go:534
+msgid "Success"
+msgstr "Erfolg"
+
+#: pages.go:452 pages.go:534
+msgid "Warning"
+msgstr "Warnung"
+
+#: pages.go:453
+msgid "Error"
+msgstr "Fehler"
+
+#: pages.go:458
+msgid "Dialog"
+msgstr "Dialog"
+
+#: pages.go:458
+msgid "Modal confirmation with a dimmed backdrop. Escape or a click outside closes it."
+msgstr "Modale Bestätigung mit abgedunkeltem Hintergrund. Escape oder ein Klick daneben schließt sie."
+
+#: pages.go:460
+msgid "Delete project…"
+msgstr "Projekt löschen…"
+
+#: pages.go:464
+msgid "Progress"
+msgstr "Fortschritt"
+
+#: pages.go:464
+msgid "Determinate bars animate to new values."
+msgstr "Bestimmte Balken gleiten animiert zu neuen Werten."
+
+#: pages.go:470
+msgid "Uploading 24 files"
+msgstr "24 Dateien werden hochgeladen"
+
+#: pages.go:476
+msgid "Preparing workspace"
+msgstr "Arbeitsbereich wird vorbereitet"
+
+#: pages.go:489
+msgid "Advance progress"
+msgstr "Fortschritt erhöhen"
+
+#: pages.go:497
+msgid "Badges"
+msgstr "Badges"
+
+#: pages.go:497
+msgid "Soft, solid and with a status dot."
+msgstr "Weich, vollflächig und mit Statuspunkt."
+
+#: pages.go:499
+msgid "Draft"
+msgstr "Entwurf"
+
+#: pages.go:499
+msgid "In review"
+msgstr "In Prüfung"
+
+#: pages.go:499 themeeditor.go:302
+msgid "Active"
+msgstr "Aktiv"
+
+#: pages.go:499
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: pages.go:499
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: pages.go:525
+msgid "Color tokens"
+msgstr "Farb-Tokens"
+
+#: pages.go:525
+msgid "Generated from the accent; switch the theme or accent in the sidebar."
+msgstr "Aus der Akzentfarbe erzeugt; Theme oder Akzent in der Seitenleiste wechseln."
+
+#: pages.go:532
+msgid "Background"
+msgstr "Hintergrund"
+
+#: pages.go:532
+msgid "Surface"
+msgstr "Oberfläche"
+
+#: pages.go:532
+msgid "Sunken"
+msgstr "Vertieft"
+
+#: pages.go:532
+msgid "Border"
+msgstr "Rahmen"
+
+#: pages.go:533
+msgid "Text"
+msgstr "Text"
+
+#: pages.go:533
+msgid "Text muted"
+msgstr "Gedämpfter Text"
+
+#: pages.go:533
+msgid "Primary soft"
+msgstr "Primär weich"
+
+#: pages.go:534
+msgid "Danger"
+msgstr "Gefahr"
+
+#: pages.go:534
+msgid "Inverse"
+msgstr "Invers"
+
+#: pages.go:546
+msgid "Type scale"
+msgstr "Schriftskala"
+
+#: pages.go:546
+msgid "Inter, with tuned sizes, weights and line heights."
+msgstr "Inter, mit abgestimmten Größen, Stärken und Zeilenhöhen."
+
+#: pages.go:553
+msgid "Display"
+msgstr "Display"
+
+#: pages.go:553
+msgid "Title"
+msgstr "Titel"
+
+#: pages.go:553
+msgid "Heading"
+msgstr "Überschrift"
+
+#: pages.go:554
+msgid "Subheading"
+msgstr "Zwischenüberschrift"
+
+#: pages.go:554
+msgid "Body"
+msgstr "Fließtext"
+
+#: pages.go:554
+msgid "Label"
+msgstr "Beschriftung"
+
+#: pages.go:554
+msgid "Caption"
+msgstr "Bildunterschrift"
+
+#: pages.go:568
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr "Franz jagt im komplett verwahrlosten Taxi quer durch Bayern"
+
+#: pages.go:611
+msgid "Apollo website"
+msgstr "Apollo-Website"
+
+#: pages.go:611
+msgid "Mobile app v2"
+msgstr "Mobile App v2"
+
+#: pages.go:611
+msgid "Design system"
+msgstr "Designsystem"
+
+#: themeeditor.go:146
+msgid "Custom"
+msgstr "Eigene"
+
+#: themeeditor.go:147
+msgid "Comfortable"
+msgstr "Komfortabel"
+
+#: themeeditor.go:147
+msgid "Compact"
+msgstr "Kompakt"
+
+#: themeeditor.go:231
+msgid "Change the theme and see it on a few components. The code below builds the same theme."
+msgstr "Ändere das Theme und sieh es an einigen Komponenten. Der Code unten baut dasselbe Theme."
+
+#: themeeditor.go:241
+msgid "Code"
+msgstr "Code"
+
+#: themeeditor.go:241
+msgid "Paste it into your program; it needs only the fish package."
+msgstr "Füge ihn in dein Programm ein; er braucht nur das Paket fish."
+
+#: themeeditor.go:246
+msgid "Copy code"
+msgstr "Code kopieren"
+
+#: themeeditor.go:266
+msgid "Accent"
+msgstr "Akzent"
+
+#: themeeditor.go:277
+#, go-format
+msgid "Corner radius: %v dp"
+msgstr "Eckenradius: %v dp"
+
+#: themeeditor.go:278
+#, go-format
+msgid "Type scale: %v%%"
+msgstr "Schriftskala: %v %%"
+
+#: themeeditor.go:283
+msgid "Density"
+msgstr "Dichte"
+
+#: themeeditor.go:296
+msgid "Preview"
+msgstr "Vorschau"
+
+#: themeeditor.go:300
+msgid "Save"
+msgstr "Speichern"
+
+#: themeeditor.go:305
+msgid "Project name"
+msgstr "Projektname"
+
+#: themeeditor.go:305
+msgid "Fish"
+msgstr ""
+
+#: themeeditor.go:307
+msgid "Remember me"
+msgstr "Angemeldet bleiben"
+
+#: themeeditor.go:310
+msgid "Cards, fields and buttons follow the radius and type scale."
+msgstr "Karten, Felder und Schaltflächen folgen Radius und Schriftskala."
+
+msgid "Shared value"
+msgstr "Gemeinsamer Wert"
+
+msgid "Input level"
+msgstr "Eingangspegel"
+
+msgid "Corner radius"
+msgstr "Eckenradius"

@@ -1,0 +1,129 @@
+// Command [[.Name]] is a monitoring console made with Fish: live gauges,
+// a chart with limits and an alarm list. The data is simulated; replace
+// internal/ui/sim.go with your equipment.
+//
+// It joins the desktop with Fish's fishapp module: one running copy, a
+// tray icon with a menu, a notification for each new alarm, and dark
+// mode that follows the system.
+package main
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"fmt"
+	"image/png"
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/Poseidoncode/loaves/app"
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+
+	"github.com/Poseidoncode/fish/controls"
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/fishapp"
+
+	"[[.Module]]/internal/ui"
+)
+
+// version is set by "fish build" and "fish package".
+var version = "dev"
+
+//go:embed icon.png
+var iconPNG []byte
+
+const (
+	appID   = "[[gostr .AppID]]"
+	appName = "[[gostr .Title]]"
+)
+
+func main() {
+	// A second launch brings the running window forward instead.
+	inst, first, err := fishapp.SingleInstance(appID)
+	if err == nil && !first {
+		os.Exit(0)
+	}
+	go func() {
+		w := new(app.Window)
+		w.Option(app.Title(appName), app.Size(unit.Dp(1280), unit.Dp(800)), app.MinSize(unit.Dp(640), unit.Dp(480)))
+		if err := run(w, inst); err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	}()
+	app.Main()
+}
+
+func run(w *app.Window, inst *fishapp.Instance) error {
+	th := fish.NewTheme()
+	// The system's language, if the program has it. Translators can add
+	// or fix a language by putting a PO file in a locales folder next to
+	// the program.
+	if exe, err := os.Executable(); err == nil {
+		ui.Tr.LoadDir(filepath.Join(filepath.Dir(exe), "locales"))
+	}
+	ui.SetLanguage(th, fishapp.Languages()...)
+	u := ui.New(th)
+	stop := u.Start(w.Invalidate)
+	defer stop()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	if inst != nil {
+		defer inst.Close()
+		go func() {
+			for range inst.Messages() {
+				w.Perform(system.ActionRaise)
+			}
+		}()
+	}
+
+	// The tray icon, where the desktop has a tray; the program works
+	// without one.
+	icon, _ := png.Decode(bytes.NewReader(iconPNG))
+	tray, err := fishapp.NewTray(fishapp.TrayOptions{
+		ID: appID, Title: appName, Tooltip: appName, Icon: icon,
+		OnActivate: func() { w.Perform(system.ActionRaise) },
+		Menu: []fishapp.MenuItem{
+			{Label: ui.Tr.Tf("Show %s", appName), OnClick: func() { w.Perform(system.ActionRaise) }},
+			{Label: ui.Tr.T("Pause"), Checkable: true, OnClick: func() { u.Do(func() { u.SetPaused(!u.Paused()) }); w.Invalidate() }},
+			{Separator: true},
+			{Label: ui.Tr.T("Quit"), OnClick: func() { w.Perform(system.ActionClose) }},
+		},
+	})
+	if err != nil {
+		log.Printf("no tray icon: %v", err)
+	}
+	if tray != nil {
+		defer tray.Close()
+	}
+	u.OnAlarm = func(a controls.Alarm) {
+		msg := fmt.Sprintf("%s: %s", a.Source, a.Message)
+		if tray != nil {
+			tray.Notify(appName, msg)
+		} else {
+			fishapp.Notify(appName, appName, msg)
+		}
+	}
+
+	// Light or dark as the system is set, and again when it changes.
+	go fishapp.WatchAppearance(ctx, func(dark bool) {
+		u.Do(func() { th.SetDark(dark) })
+		w.Invalidate()
+	})
+
+	var ops op.Ops
+	for {
+		switch e := w.Event().(type) {
+		case app.DestroyEvent:
+			return e.Err
+		case app.FrameEvent:
+			gtx := app.NewContext(&ops, e)
+			th.Root(gtx, u.Layout)
+			e.Frame(gtx.Ops)
+		}
+	}
+}

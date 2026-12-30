@@ -1,0 +1,80 @@
+// Command [[.Name]] is a data tool made with Fish: a large table you
+// can search, sort and filter, a detail pane and CSV export. The data is
+// made up; replace internal/ui/data.go with yours.
+package main
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/Poseidoncode/loaves/app"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/fish/files"
+	"github.com/Poseidoncode/fish/fishapp"
+
+	"[[.Module]]/internal/ui"
+)
+
+// version is set by "fish build" and "fish package".
+var version = "dev"
+
+func main() {
+	go func() {
+		w := new(app.Window)
+		w.Option(app.Title("[[gostr .Title]]"), app.Size(unit.Dp(1180), unit.Dp(760)), app.MinSize(unit.Dp(640), unit.Dp(480)))
+		if err := run(w); err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	}()
+	app.Main()
+}
+
+func run(w *app.Window) error {
+	th := fish.NewTheme()
+	// The system's language, if the program has it. Translators can add
+	// or fix a language by putting a PO file in a locales folder next to
+	// the program.
+	if exe, err := os.Executable(); err == nil {
+		ui.Tr.LoadDir(filepath.Join(filepath.Dir(exe), "locales"))
+	}
+	ui.SetLanguage(th, fishapp.Languages()...)
+	u := ui.New(th, ui.MakeItems(50_000))
+	// Sorting and filtering run in the background; show their results
+	// as soon as they are ready.
+	u.SetInvalidate(w.Invalidate)
+	dialogs := files.New(w)
+	var ops op.Ops
+	for {
+		e := w.Event()
+		dialogs.ListenEvents(e)
+		switch e := e.(type) {
+		case app.DestroyEvent:
+			return e.Err
+		case app.FrameEvent:
+			gtx := app.NewContext(&ops, e)
+			if u.ExportRequested() {
+				dialogs.Save(ui.Tr.T("items") + ".csv")
+			}
+			if res, ok := dialogs.Result(); ok {
+				switch {
+				case res.Canceled():
+				case res.Err != nil:
+					u.Done(res.Err)
+				case res.Writer != nil:
+					err := u.WriteCSV(res.Writer)
+					if cerr := res.Writer.Close(); err == nil {
+						err = cerr
+					}
+					u.Done(err)
+				}
+			}
+			th.Root(gtx, u.Layout)
+			e.Frame(gtx.Ops)
+		}
+	}
+}

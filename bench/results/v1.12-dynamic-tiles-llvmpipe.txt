@@ -1,0 +1,28 @@
+# Run in a real X11 window (Xvfb) with Mesa llvmpipe, software GL, 4 vCPU, no GPU.
+# The same scenarios with stock Gio (tiles sent as new ImageOps) and with Fish's Gio fork
+# (-tags fishgio, tiles as paint.DynamicImage updated in place). On a software renderer
+# uploads are memory copies, so only the layout column shows the saving (no tile copies).
+
+# canvasbench 2026-12-28 09:58, linux/amd64, 4 CPUs, gioui.org v0.10.3, pen fields: false, dynamic tiles: false
+# window 1600×1000 px, 1.00 px per dp; the GPU and the display's refresh rate are not known to the program: note them here.
+scenario       frames | interval p50 p95 p99   | layout p50 p95  | submit p50 p95  | over 16.7 / 8.3 ms
+4k-dab            240 |  12.39  14.13  15.05 |   0.19   0.41 |  12.15  13.84 | 0% / 100%
+4k-big-brush      184 |  16.24  19.58  21.74 |   0.49   1.06 |  15.56  18.51 | 35% / 100%
+4k-filter          69 |  43.87  47.55  48.76 |   8.22  10.86 |  35.58  38.80 | 100% / 100%
+4k-fit-dab        281 |  10.51  12.15  13.47 |   0.95   1.84 |   9.51  10.73 | 0% / 100%
+8k-fit-dab        279 |  10.57  12.35  13.17 |   1.49   2.38 |   9.00  10.56 | 0% / 100%
+
+# canvasbench 2026-12-28 10:01, linux/amd64, 4 CPUs, gioui.org v0.10.3 => /home/user/work/gio (devel), pen fields: true, dynamic tiles: true
+# window 1600×1000 px, 1.00 px per dp; the GPU and the display's refresh rate are not known to the program: note them here.
+scenario       frames | interval p50 p95 p99   | layout p50 p95  | submit p50 p95  | over 16.7 / 8.3 ms
+4k-dab            205 |  14.64  16.24  17.47 |   0.11   0.22 |  14.49  16.04 | 3% / 100%
+4k-big-brush      166 |  18.00  21.97  24.84 |   0.45   0.90 |  17.35  21.05 | 78% / 100%
+4k-filter          66 |  46.40  49.60  58.60 |   8.54   9.90 |  37.31  40.85 | 100% / 100%
+4k-fit-dab        231 |  12.76  15.37  17.58 |   1.05   2.09 |  11.51  14.17 | 2% / 100%
+8k-fit-dab        236 |  12.38  15.04  16.12 |   1.54   2.54 |  10.79  13.04 | 1% / 100%
+
+4k-dab         4096² at 1:1, a 24 px dab every frame
+4k-big-brush   4096² at 1:1, a 300 px dab every frame (several tiles)
+4k-filter      4096² at 1:1, every visible pixel changes each frame (a live filter)
+4k-fit-dab     4096² fitted in the window, a 24 px dab every frame
+8k-fit-dab     8192² fitted, a 24 px dab every frame

@@ -1,0 +1,79 @@
+# Interleaved A/B on the same machine, 5 runs each, alternating v0.4-measurable and v1.0-rc
+# old = v0.4-measurable, new = v1.0-rc, stock Gio v0.10.3
+
+                               │  ab-old.txt  │             ab-new.txt             │
+                               │    sec/op    │    sec/op     vs base              │
+GalleryFrame/Overview-4          180.2µ ± ∞ ¹   212.2µ ± ∞ ¹       ~ (p=0.421 n=5)
+GalleryFrame/Buttons-4           255.1µ ± ∞ ¹   283.3µ ± ∞ ¹       ~ (p=0.841 n=5)
+GalleryFrame/Forms-4             196.3µ ± ∞ ¹   211.1µ ± ∞ ¹       ~ (p=0.151 n=5)
+GalleryFrame/Pickers-4           275.0µ ± ∞ ¹   232.4µ ± ∞ ¹       ~ (p=0.151 n=5)
+GalleryFrame/Navigation-4        195.4µ ± ∞ ¹   153.6µ ± ∞ ¹       ~ (p=0.421 n=5)
+GalleryFrame/Structure-4         239.0µ ± ∞ ¹   206.4µ ± ∞ ¹       ~ (p=0.151 n=5)
+GalleryFrame/Data-4              229.2µ ± ∞ ¹   257.1µ ± ∞ ¹       ~ (p=0.421 n=5)
+GalleryFrame/Content-4           234.9µ ± ∞ ¹   253.9µ ± ∞ ¹       ~ (p=1.000 n=5)
+GalleryFrame/Feedback-4          204.3µ ± ∞ ¹   178.5µ ± ∞ ¹       ~ (p=0.841 n=5)
+GalleryFrame/Foundations-4       265.8µ ± ∞ ¹   251.0µ ± ∞ ¹       ~ (p=0.841 n=5)
+GalleryFrameLive/Overview-4      322.4µ ± ∞ ¹   303.3µ ± ∞ ¹       ~ (p=0.841 n=5)
+GalleryFrameLive/Buttons-4       417.3µ ± ∞ ¹   429.4µ ± ∞ ¹       ~ (p=0.690 n=5)
+GalleryFrameLive/Forms-4         270.3µ ± ∞ ¹   282.6µ ± ∞ ¹       ~ (p=0.841 n=5)
+GalleryFrameLive/Pickers-4       351.4µ ± ∞ ¹   390.6µ ± ∞ ¹       ~ (p=0.421 n=5)
+GalleryFrameLive/Navigation-4    188.4µ ± ∞ ¹   213.9µ ± ∞ ¹       ~ (p=0.548 n=5)
+GalleryFrameLive/Structure-4     306.8µ ± ∞ ¹   291.9µ ± ∞ ¹       ~ (p=0.151 n=5)
+GalleryFrameLive/Data-4          366.6µ ± ∞ ¹   351.2µ ± ∞ ¹       ~ (p=0.310 n=5)
+GalleryFrameLive/Content-4       341.9µ ± ∞ ¹   380.3µ ± ∞ ¹       ~ (p=0.056 n=5)
+GalleryFrameLive/Feedback-4      222.0µ ± ∞ ¹   226.3µ ± ∞ ¹       ~ (p=1.000 n=5)
+GalleryFrameLive/Foundations-4   347.2µ ± ∞ ¹   379.1µ ± ∞ ¹       ~ (p=0.222 n=5)
+geomean                          262.5µ         264.5µ        +0.76%
+¹ need >= 6 samples for confidence interval at level 0.95
+
+                               │  ab-old.txt   │              ab-new.txt               │
+                               │     B/op      │     B/op       vs base                │
+GalleryFrame/Overview-4          1.336Ki ± ∞ ¹   1.336Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Buttons-4           1.914Ki ± ∞ ¹   1.914Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Forms-4             1.828Ki ± ∞ ¹   1.828Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Pickers-4           1.625Ki ± ∞ ¹   1.625Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Navigation-4        1.078Ki ± ∞ ¹   1.078Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Structure-4         1.234Ki ± ∞ ¹   1.234Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Data-4                936.0 ± ∞ ¹     936.0 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Content-4           1.672Ki ± ∞ ¹   1.672Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Feedback-4          1.058Ki ± ∞ ¹   1.058Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Foundations-4       1.609Ki ± ∞ ¹   1.609Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Overview-4      2.045Ki ± ∞ ¹   2.045Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Buttons-4       1.898Ki ± ∞ ¹   1.898Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Forms-4         2.024Ki ± ∞ ¹   2.024Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Pickers-4       10.90Ki ± ∞ ¹   10.89Ki ± ∞ ¹       ~ (p=0.651 n=5)
+GalleryFrameLive/Navigation-4    2.188Ki ± ∞ ¹   2.188Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Structure-4     1.617Ki ± ∞ ¹   1.617Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Data-4          1.664Ki ± ∞ ¹   1.664Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Content-4       5.164Ki ± ∞ ¹   5.164Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Feedback-4      1.058Ki ± ∞ ¹   1.058Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Foundations-4   1.680Ki ± ∞ ¹   1.680Ki ± ∞ ¹       ~ (p=1.000 n=5) ²
+geomean                          1.796Ki         1.796Ki        -0.00%
+¹ need >= 6 samples for confidence interval at level 0.95
+² all samples are equal
+
+                               │ ab-old.txt  │             ab-new.txt              │
+                               │  allocs/op  │  allocs/op   vs base                │
+GalleryFrame/Overview-4          33.00 ± ∞ ¹   33.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Buttons-4           47.00 ± ∞ ¹   47.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Forms-4             46.00 ± ∞ ¹   46.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Pickers-4           40.00 ± ∞ ¹   40.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Navigation-4        30.00 ± ∞ ¹   30.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Structure-4         34.00 ± ∞ ¹   34.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Data-4              23.00 ± ∞ ¹   23.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Content-4           42.00 ± ∞ ¹   42.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Feedback-4          30.00 ± ∞ ¹   30.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrame/Foundations-4       42.00 ± ∞ ¹   42.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Overview-4      45.00 ± ∞ ¹   45.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Buttons-4       47.00 ± ∞ ¹   47.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Forms-4         53.00 ± ∞ ¹   53.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Pickers-4       57.00 ± ∞ ¹   57.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Navigation-4    53.00 ± ∞ ¹   53.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Structure-4     42.00 ± ∞ ¹   42.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Data-4          34.00 ± ∞ ¹   34.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Content-4       52.00 ± ∞ ¹   52.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Feedback-4      30.00 ± ∞ ¹   30.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+GalleryFrameLive/Foundations-4   48.00 ± ∞ ¹   48.00 ± ∞ ¹       ~ (p=1.000 n=5) ²
+geomean                          40.31         40.31        +0.00%
+¹ need >= 6 samples for confidence interval at level 0.95
+² all samples are equal

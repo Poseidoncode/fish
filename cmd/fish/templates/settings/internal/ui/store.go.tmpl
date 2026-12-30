@@ -1,0 +1,93 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+)
+
+// Settings is what the window edits and saves.
+type Settings struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Language string `json:"language"` // a tag such as "ja"; empty follows the system
+	Dark     bool   `json:"dark"`
+	Accent   int    `json:"accent"` // index into fish.Accents
+	Scale    float32 `json:"scale"` // text size, 0.85 to 1.3
+
+	NotifyUpdates bool `json:"notifyUpdates"`
+	NotifyWeekly  bool `json:"notifyWeekly"`
+	NotifySound   bool `json:"notifySound"`
+}
+
+// Defaults are the settings before the first save.
+var Defaults = Settings{Scale: 1, NotifyUpdates: true}
+
+// Store loads and saves settings.
+type Store interface {
+	Load() (Settings, error)
+	Save(Settings) error
+}
+
+// FileStore keeps settings in a JSON file.
+type FileStore struct{ Path string }
+
+// UserStore returns a FileStore in the user's configuration folder, in
+// a folder named after the application identifier.
+func UserStore(appID string) (*FileStore, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return nil, err
+	}
+	return &FileStore{Path: filepath.Join(dir, appID, "settings.json")}, nil
+}
+
+// Load returns the saved settings, or Defaults if none are saved yet.
+func (s *FileStore) Load() (Settings, error) {
+	b, err := os.ReadFile(s.Path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return Defaults, nil
+	}
+	if err != nil {
+		return Defaults, err
+	}
+	v := Defaults
+	if err := json.Unmarshal(b, &v); err != nil {
+		return Defaults, err
+	}
+	return v, nil
+}
+
+// Save writes the settings through a temporary file, so a crash never
+// leaves half a file.
+func (s *FileStore) Save(v Settings) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(s.Path), 0o755); err != nil {
+		return err
+	}
+	tmp := s.Path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.Path)
+}
+
+// MemoryStore keeps settings in memory, for tests.
+type MemoryStore struct{ Saved *Settings }
+
+func (m *MemoryStore) Load() (Settings, error) {
+	if m.Saved == nil {
+		return Defaults, nil
+	}
+	return *m.Saved, nil
+}
+
+func (m *MemoryStore) Save(v Settings) error {
+	m.Saved = &v
+	return nil
+}

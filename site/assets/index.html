@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fish UI for Gio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Chinese readers go to the Chinese side, everyone else to the English one.
+var zh = (navigator.languages || [navigator.language || ""]).some(function (l) { return /^zh/i.test(l); });
+location.replace(zh ? "zh-TW/index.html" : "en/index.html");
+</script>
+</head>
+<body>
+<p><a href="en/index.html">English</a> · <a href="zh-TW/index.html">中文</a></p>
+</body>
+</html>

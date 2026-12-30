@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d 個檔案"
+
+#, go-format
+msgid "Hello, %s"
+msgstr "%s，你好"
+
+msgctxt "door"
+msgid "Open"
+msgstr "打開"

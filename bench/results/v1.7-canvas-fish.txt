@@ -1,0 +1,7 @@
+# canvas benchmarks, Fish's Gio fork v0.10.3-fish.1, same machine
+BenchmarkView4KSteady-4         	      60	  11186258 ns/op	        11.06 ms/frame
+BenchmarkView4KDab-4            	      60	  13362540 ns/op	        13.17 ms/frame
+BenchmarkView4KFitDab-4         	      60	  13403737 ns/op	        13.27 ms/frame
+BenchmarkView4KPanTurned-4      	      60	  20484917 ns/op	        20.35 ms/frame
+BenchmarkView8KFit-4            	      60	  10400463 ns/op	        10.29 ms/frame
+BenchmarkView4KTurnedSteady-4   	      60	  20718921 ns/op	        20.59 ms/frame

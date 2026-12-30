@@ -5,15 +5,15 @@ package fish
 import (
 	"cmp"
 	"fmt"
-	"gioui.org/io/key"
+	"github.com/Poseidoncode/loaves/io/key"
 	"image"
 	"strconv"
 	"time"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // DatePicker is the state of a month calendar for picking a date or, with
@@ -66,20 +66,42 @@ type DateLabels struct {
 	// Day formats a picked day for a date field. If nil, days look like
 	// "Jan 2, 2006".
 	Day func(time.Time) string
+	// MonthDay formats a day without its year, short, as on a chart's
+	// time axis. If nil, days look like "Jan 2".
+	MonthDay func(time.Time) string
+	// ShortMonth formats a month and its year, short, as on a chart's
+	// time axis. If nil, months look like "Jan 2006".
+	ShortMonth func(time.Time) string
 }
 
-// EnglishDates and ChineseDates are built-in DateLabels.
+// EnglishDates, ChineseDates and GermanDates are built-in DateLabels.
 var (
 	EnglishDates = DateLabels{
-		Weekdays: [7]string{"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"},
-		Month:    func(t time.Time) string { return t.Format("January 2006") },
-		Day:      func(t time.Time) string { return t.Format("Jan 2, 2006") },
+		Weekdays:   [7]string{"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"},
+		Month:      func(t time.Time) string { return t.Format("January 2006") },
+		Day:        func(t time.Time) string { return t.Format("Jan 2, 2006") },
+		MonthDay:   func(t time.Time) string { return t.Format("Jan 2") },
+		ShortMonth: func(t time.Time) string { return t.Format("Jan 2006") },
 	}
 	ChineseDates = DateLabels{
-		Weekdays: [7]string{"日", "一", "二", "三", "四", "五", "六"},
-		Month:    func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月", t.Year(), t.Month()) },
-		Day:      func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月 %d 日", t.Year(), t.Month(), t.Day()) },
+		Weekdays:   [7]string{"日", "一", "二", "三", "四", "五", "六"},
+		Month:      func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月", t.Year(), t.Month()) },
+		Day:        func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月 %d 日", t.Year(), t.Month(), t.Day()) },
+		MonthDay:   func(t time.Time) string { return fmt.Sprintf("%d 月 %d 日", t.Month(), t.Day()) },
+		ShortMonth: func(t time.Time) string { return fmt.Sprintf("%d 年 %d 月", t.Year(), t.Month()) },
 	}
+	GermanDates = DateLabels{
+		Weekdays:   [7]string{"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"},
+		Month:      func(t time.Time) string { return germanMonths[t.Month()-1] + " " + strconv.Itoa(t.Year()) },
+		Day:        func(t time.Time) string { return t.Format("02.01.2006") },
+		MonthDay:   func(t time.Time) string { return strconv.Itoa(t.Day()) + ". " + germanShortMonths[t.Month()-1] },
+		ShortMonth: func(t time.Time) string { return germanShortMonths[t.Month()-1] + " " + strconv.Itoa(t.Year()) },
+	}
+)
+
+var (
+	germanMonths      = [12]string{"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"}
+	germanShortMonths = [12]string{"Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."}
 )
 
 // DatePickerStyle draws a DatePicker.
@@ -188,7 +210,7 @@ func (s DatePickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 	off = (int(d.month.Weekday()) - int(s.FirstDay) + 7) % 7
 	first = d.month.AddDate(0, 0, -off)
 
-	cell := gtx.Dp(40)
+	cell := gtx.Dp(th.dense(40))
 	w := cell * 7
 	gtx.Constraints = layout.Exact(image.Pt(w, gtx.Constraints.Max.Y))
 	gtx.Constraints.Min.Y = 0
@@ -302,7 +324,7 @@ func glyphButton(th *Theme, c *widget.Clickable, g GlyphKind, desc string) layou
 			semantic.Button.Add(gtx.Ops)
 			semantic.DescriptionOp(desc).Add(gtx.Ops)
 			st := clickState(gtx, th, c)
-			s := gtx.Dp(34)
+			s := gtx.Dp(th.dense(34))
 			rect := image.Rectangle{Max: image.Pt(s, s)}
 			fillRRect(gtx, rect, s/2, stateOverlay(th.Scheme.Text, st.hover, st.press))
 			is := gtx.Dp(20)
@@ -404,7 +426,7 @@ func triggerField(gtx layout.Context, th *Theme, c *widget.Clickable, txt, place
 		cs := clickState(gtx, th, c)
 		o := th.AnimateBool(gtx, c, slotExtra, open, th.Motion.Fast)
 		w := gtx.Constraints.Max.X
-		h := gtx.Dp(40)
+		h := gtx.Dp(th.dense(40))
 		rect := image.Rectangle{Max: image.Pt(w, h)}
 		rr := gtx.Dp(th.Radius.Md)
 		border := Mix(Mix(sc.Border, sc.BorderStrong, cs.hover), sc.Primary.Base, o)

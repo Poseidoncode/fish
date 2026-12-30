@@ -5,8 +5,8 @@ package fish
 import (
 	"time"
 
-	"gioui.org/layout"
-	"gioui.org/op"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
 )
 
 // Animation slots, so one widget can animate several properties.

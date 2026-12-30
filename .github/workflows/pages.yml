@@ -1,0 +1,80 @@
+# Builds the documentation site and publishes it with GitHub Pages: on
+# every push to main, and on each release tag, which also runs the
+# benchmarks and adds them to the performance page. See docs/site.md.
+#
+# Publishing needs Pages turned on in the repository's settings, with
+# "GitHub Actions" as the source.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Gio's system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri
+      - name: Check the samples and links
+        run: go run ./site check
+      - name: Benchmarks of this release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          EGL_PLATFORM: surfaceless
+        run: |
+          mkdir -p _bench
+          out="_bench/${GITHUB_REF_NAME}-ci.txt"
+          {
+            echo "# Fish ${GITHUB_REF_NAME}, stock Gio, GitHub Actions ubuntu-latest, Mesa llvmpipe (software GL)"
+            echo "# $(go version)"
+            echo "# commit ${GITHUB_SHA::7}"
+            go test -run '^$' -bench . -benchmem -count 3 -timeout 1h ./bench ./charts
+          } > "$out"
+      - name: Build the site
+        run: |
+          if [ -d _bench ]; then
+            go run ./site build -out _site -gallery -bench _bench
+          else
+            go run ./site build -out _site -gallery
+          fi
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          # Commit this file to bench/results to keep it in later builds.
+          name: bench-results
+          path: _bench/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -3,24 +3,33 @@
 package fish
 
 import (
+	"cmp"
 	"image"
 	"math"
 	"time"
 
 	"image/color"
 
-	"gioui.org/f32"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // controlLabel lays out a control followed by an optional label and
 // description.
 func controlLabel(gtx layout.Context, th *Theme, control layout.Widget, label, desc string) layout.Dimensions {
+	if th.Density == Touch {
+		return th.touchRow(gtx, func(gtx layout.Context) layout.Dimensions {
+			return controlLabelRow(gtx, th, control, label, desc)
+		})
+	}
+	return controlLabelRow(gtx, th, control, label, desc)
+}
+
+func controlLabelRow(gtx layout.Context, th *Theme, control layout.Widget, label, desc string) layout.Dimensions {
 	if label == "" && desc == "" {
 		return control(gtx)
 	}
@@ -133,8 +142,11 @@ func lerpPt(a, b f32.Point, t float32) f32.Point {
 type SwitchStyle struct {
 	Label       string
 	Description string
-	Bool        *widget.Bool
-	th          *Theme
+	// AccessibleName names the switch for screen readers when Label is
+	// empty because the label is drawn elsewhere, as in a settings row.
+	AccessibleName string
+	Bool           *widget.Bool
+	th             *Theme
 }
 
 // Switch returns a switch bound to b.
@@ -147,8 +159,11 @@ func (s SwitchStyle) Layout(gtx layout.Context) layout.Dimensions {
 	th := s.th
 	return s.Bool.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		semantic.Switch.Add(gtx.Ops)
-		if s.Label != "" {
-			semantic.LabelOp(s.Label).Add(gtx.Ops)
+		if name := cmp.Or(s.Label, s.AccessibleName); name != "" {
+			semantic.LabelOp(name).Add(gtx.Ops)
+		}
+		if s.Description != "" {
+			semantic.DescriptionOp(s.Description).Add(gtx.Ops)
 		}
 		en := gtx.Enabled()
 		on := th.AnimateBool(gtx, s.Bool, slotValue, s.Bool.Value, th.Motion.Normal)
@@ -172,7 +187,6 @@ func (s SwitchStyle) Layout(gtx layout.Context) layout.Dimensions {
 			if !en {
 				track, thumb = sc.SurfaceSunken, sc.TextDisabled
 			}
-			fillRRect(gtx, rect, h/2, track)
 			d := h - 2*pad
 			stretch := int(float32(gtx.Dp(5)) * press)
 			travel := w - 2*pad - d - stretch
@@ -182,10 +196,16 @@ func (s SwitchStyle) Layout(gtx layout.Context) layout.Dimensions {
 				x = w - pad - d - stretch - int(float32(travel)*on)
 			}
 			tr := image.Rect(x, pad, x+d+stretch, pad+d)
+			ck := chromeKey{kind: chromeSwitch, rect: rect, inner: tr, fill: track, overlay: thumb}
 			if en {
-				Shadow(gtx, th, tr, d/2, unit.Dp(1))
+				ck.elev = 1
 			}
-			fillRRect(gtx, tr, d/2, thumb)
+			th.chrome(gtx, ck, func(gtx layout.Context) {
+				fillRRect(gtx, ck.rect, ck.rect.Dy()/2, ck.fill)
+				d := ck.inner.Dy()
+				Shadow(gtx, th, ck.inner, d/2, ck.elev)
+				fillRRect(gtx, ck.inner, d/2, ck.overlay)
+			})
 			focusRingInside(gtx, th, rect, h/2, focus)
 			return layout.Dimensions{Size: size}
 		}

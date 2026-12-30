@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("package A\nimport (\"layout\"\n \"paint\"\n \"widget\"\n\"fish\" )\ntype Settings struct {widget.A0}\nfunc (s *Settings) Layout(gtx layout.Context) layout.Dimensions {th := s.th\n paint.Fill(gtx.Ops, th.Scheme.Background)\n return layout.UniformInset(0).Layout(gtx, func(gtx layout.Context) layout.Dimensions {return fish.A})} ")

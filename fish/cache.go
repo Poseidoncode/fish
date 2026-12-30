@@ -3,10 +3,10 @@
 package fish
 
 import (
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/text"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // Cache keeps the drawing of a widget that rarely changes, such as a

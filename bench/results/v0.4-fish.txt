@@ -1,0 +1,79 @@
+# Fish v0.4 (commit cfac611 + this branch), Gio github.com/Poseidoncode/gio@v0.10.3-fish.1 (local checkout at that tag)
+# go version go1.27.5 linux/amd64
+# Linux 6.18.44-fc-v5796 x86_64, 4 vCPU cloud container, Mesa llvmpipe
+# go test -run '^$' -bench . -benchmem -count 3 ./bench
+goos: linux
+goarch: amd64
+pkg: github.com/Poseidoncode/fish/bench
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkGalleryFrame/Overview-4         	   12442	     96666 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Overview-4         	   12512	     95800 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Overview-4         	   12250	     95998 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Buttons-4          	    9169	    130042 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Buttons-4          	    9003	    131504 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Buttons-4          	    9132	    131260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Forms-4            	    9837	    120289 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Forms-4            	    9864	    120697 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Forms-4            	    9913	    121608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Pickers-4          	    8200	    144693 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Pickers-4          	    8188	    145427 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Pickers-4          	    8220	    145246 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Navigation-4       	   10000	    100407 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Navigation-4       	   12022	    100593 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Navigation-4       	   10000	    100582 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Structure-4        	    9954	    119234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Structure-4        	    9856	    118531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Structure-4        	   10000	    124642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Data-4             	    9662	    123723 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Data-4             	    9673	    123161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Data-4             	    9382	    131616 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Content-4          	    9540	    124986 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Content-4          	    9380	    133913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Content-4          	    9511	    125537 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Feedback-4         	   10000	    114813 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrame/Feedback-4         	    9993	    113319 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrame/Feedback-4         	   10000	    112886 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrame/Foundations-4      	   10000	    109841 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Foundations-4      	   10000	    109977 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrame/Foundations-4      	   10000	    109064 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGalleryFrameLive/Overview-4     	    6422	    181408 ns/op	     726 B/op	      12 allocs/op
+BenchmarkGalleryFrameLive/Overview-4     	    6565	    181059 ns/op	     726 B/op	      12 allocs/op
+BenchmarkGalleryFrameLive/Overview-4     	    6616	    180337 ns/op	     726 B/op	      12 allocs/op
+BenchmarkGalleryFrameLive/Buttons-4      	    4880	    245868 ns/op	     120 B/op	       3 allocs/op
+BenchmarkGalleryFrameLive/Buttons-4      	    4808	    245958 ns/op	     120 B/op	       3 allocs/op
+BenchmarkGalleryFrameLive/Buttons-4      	    4759	    246141 ns/op	     120 B/op	       3 allocs/op
+BenchmarkGalleryFrameLive/Forms-4        	    5646	    208257 ns/op	     313 B/op	       9 allocs/op
+BenchmarkGalleryFrameLive/Forms-4        	    5700	    211180 ns/op	     313 B/op	       9 allocs/op
+BenchmarkGalleryFrameLive/Forms-4        	    5730	    228141 ns/op	     313 B/op	       9 allocs/op
+BenchmarkGalleryFrameLive/Pickers-4      	    4554	    279083 ns/op	    9516 B/op	      17 allocs/op
+BenchmarkGalleryFrameLive/Pickers-4      	    4844	    249674 ns/op	    9501 B/op	      17 allocs/op
+BenchmarkGalleryFrameLive/Pickers-4      	    4790	    249138 ns/op	    9504 B/op	      17 allocs/op
+BenchmarkGalleryFrameLive/Navigation-4   	    8268	    144694 ns/op	    1136 B/op	      23 allocs/op
+BenchmarkGalleryFrameLive/Navigation-4   	    8305	    144333 ns/op	    1136 B/op	      23 allocs/op
+BenchmarkGalleryFrameLive/Navigation-4   	    8347	    144113 ns/op	    1136 B/op	      23 allocs/op
+BenchmarkGalleryFrameLive/Structure-4    	    6111	    196666 ns/op	     392 B/op	       8 allocs/op
+BenchmarkGalleryFrameLive/Structure-4    	    6072	    195356 ns/op	     392 B/op	       8 allocs/op
+BenchmarkGalleryFrameLive/Structure-4    	    6109	    200048 ns/op	     392 B/op	       8 allocs/op
+BenchmarkGalleryFrameLive/Data-4         	    5090	    275873 ns/op	     768 B/op	      11 allocs/op
+BenchmarkGalleryFrameLive/Data-4         	    5095	    235568 ns/op	     768 B/op	      11 allocs/op
+BenchmarkGalleryFrameLive/Data-4         	    5036	    236437 ns/op	     768 B/op	      11 allocs/op
+BenchmarkGalleryFrameLive/Content-4      	    5180	    227603 ns/op	    3640 B/op	      10 allocs/op
+BenchmarkGalleryFrameLive/Content-4      	    5289	    228747 ns/op	    3640 B/op	      10 allocs/op
+BenchmarkGalleryFrameLive/Content-4      	    5245	    228065 ns/op	    3640 B/op	      10 allocs/op
+BenchmarkGalleryFrameLive/Feedback-4     	    7470	    161314 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrameLive/Feedback-4     	    7434	    160703 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrameLive/Feedback-4     	    7464	    160516 ns/op	       3 B/op	       1 allocs/op
+BenchmarkGalleryFrameLive/Foundations-4  	    5900	    200519 ns/op	      72 B/op	       6 allocs/op
+BenchmarkGalleryFrameLive/Foundations-4  	    5966	    200231 ns/op	      72 B/op	       6 allocs/op
+BenchmarkGalleryFrameLive/Foundations-4  	    5944	    202626 ns/op	      72 B/op	       6 allocs/op
+BenchmarkDataTableScroll-4               	    2893	    420378 ns/op	  693998 B/op	    1145 allocs/op
+BenchmarkDataTableScroll-4               	    3176	    391181 ns/op	  695100 B/op	    1146 allocs/op
+BenchmarkDataTableScroll-4               	    3225	    390194 ns/op	  695279 B/op	    1146 allocs/op
+BenchmarkEditorKeystroke/lines=2000-4    	    3410	   2295704 ns/op	 1716784 B/op	   41069 allocs/op
+BenchmarkEditorKeystroke/lines=2000-4    	    3254	   2221426 ns/op	 1641920 B/op	   39196 allocs/op
+BenchmarkEditorKeystroke/lines=2000-4    	    3579	   2434600 ns/op	 1798249 B/op	   43099 allocs/op
+BenchmarkEditorKeystroke/lines=20000-4   	    1485	   1516472 ns/op	 1015950 B/op	   17959 allocs/op
+BenchmarkEditorKeystroke/lines=20000-4   	    1479	   1482199 ns/op	 1013263 B/op	   17887 allocs/op
+BenchmarkEditorKeystroke/lines=20000-4   	    1452	   1524671 ns/op	 1001057 B/op	   17563 allocs/op
+PASS
+ok  	github.com/Poseidoncode/fish/bench	130.937s

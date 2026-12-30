@@ -3,3 +3,8 @@
 *.exe
 /.task-notes/
 *.test
+
+# The documentation site (go run ./site build) and its checks.
+/_site/
+/_bench/
+/internal/sitesamples/

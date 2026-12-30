@@ -1,0 +1,310 @@
+// Package ui is the window of [[.Title]]. It knows nothing of the
+// operating system, so its tests run without a display.
+package ui
+
+import (
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
+	"golang.org/x/exp/shiny/materialdesign/icons"
+
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/i18n"
+)
+
+// System holds the languages the user's system prefers, most preferred
+// first; main sets it. The "System language" choice follows it.
+var System []string
+
+// sectionNames name the sidebar's sections; they are translated when
+// drawn.
+var sectionNames = []string{i18n.Mark("General"), i18n.Mark("Appearance"), i18n.Mark("Notifications"), i18n.Mark("About")}
+
+// Sections of the sidebar.
+const (
+	General = iota
+	Appearance
+	Notifications
+	About
+)
+
+// UI is the window's state. It lives across frames; styles are made
+// every frame.
+type UI struct {
+	th    *fish.Theme
+	store Store
+	// Version is shown on the About page.
+	Version string
+
+	saved Settings // what the store holds
+	tabs  fish.Tabs
+	dests []fish.Destination
+	list  widget.List
+
+	name, email fish.Field
+	form        fish.Form
+	language    fish.Select
+	dark        widget.Bool
+	accent      fish.ButtonGroup
+	scale       widget.Float
+	updates     widget.Bool
+	weekly      widget.Bool
+	sound       widget.Bool
+
+	save, revert widget.Clickable
+	toasts       fish.Toaster
+	loadErr      error
+}
+
+// New returns the window's state, with the settings from store.
+func New(th *fish.Theme, store Store) *UI {
+	u := &UI{th: th, store: store, Version: "dev"}
+	u.list.Axis = layout.Vertical
+	u.dests = []fish.Destination{
+		{Icon: mustIcon(icons.ActionAccountCircle)},
+		{Icon: mustIcon(icons.ImagePalette)},
+		{Icon: mustIcon(icons.SocialNotifications)},
+		{Icon: mustIcon(icons.ActionInfo)},
+	}
+	for _, f := range []*fish.Field{&u.name, &u.email} {
+		f.Editor.SingleLine = true
+		f.Editor.Submit = true
+	}
+	u.form = fish.Form{Fields: []*fish.Field{&u.name, &u.email}}
+	u.accent.Selected = make([]bool, len(fish.Accents))
+	s, err := store.Load()
+	u.loadErr = err
+	u.saved = s
+	u.show(s)
+	u.apply(s)
+	return u
+}
+
+// show puts s into the widgets.
+func (u *UI) show(s Settings) {
+	u.name.Editor.SetText(s.Name)
+	u.email.Editor.SetText(s.Email)
+	u.language.Selected = languageIndex(s.Language)
+	u.dark.Value = s.Dark
+	for i := range u.accent.Selected {
+		u.accent.Selected[i] = i == clamp(s.Accent, len(fish.Accents))
+	}
+	u.scale.Value = (min(max(s.Scale, 0.85), 1.3) - 0.85) / 0.45
+	u.updates.Value, u.weekly.Value, u.sound.Value = s.NotifyUpdates, s.NotifyWeekly, s.NotifySound
+}
+
+// Current returns the settings as the widgets show them.
+func (u *UI) Current() Settings {
+	acc := 0
+	for i, on := range u.accent.Selected {
+		if on {
+			acc = i
+		}
+	}
+	return Settings{
+		Name:          u.name.Editor.Text(),
+		Email:         u.email.Editor.Text(),
+		Language:      languageTag(u.language.Selected),
+		Dark:          u.dark.Value,
+		Accent:        acc,
+		Scale:         0.85 + 0.45*u.scale.Value,
+		NotifyUpdates: u.updates.Value,
+		NotifyWeekly:  u.weekly.Value,
+		NotifySound:   u.sound.Value,
+	}
+}
+
+// apply makes the theme follow s, so changes show before they are saved.
+func (u *UI) apply(s Settings) {
+	u.th.SetDark(s.Dark)
+	u.th.SetAccent(fish.Accents[clamp(s.Accent, len(fish.Accents))].Accent)
+	if s.Language == "" {
+		SetLanguage(u.th, System...)
+	} else {
+		SetLanguage(u.th, s.Language)
+	}
+	// Validation messages are made in the language in use.
+	u.name.Rules = []fish.Rule{u.th.Required(), u.th.MinLength(2)}
+	u.email.Rules = []fish.Rule{u.th.EmailRule()}
+}
+
+// languageIndex returns the choice of the language menu for a tag: 0
+// for the system's language, then the loaded languages.
+func languageIndex(tag string) int {
+	for i, l := range Tr.Languages() {
+		if l == tag {
+			return i + 1
+		}
+	}
+	return 0
+}
+
+func languageTag(choice int) string {
+	if l := Tr.Languages(); choice > 0 && choice <= len(l) {
+		return l[choice-1]
+	}
+	return ""
+}
+
+// languageNames are the language menu's choices.
+func languageNames() []string {
+	names := []string{Tr.T("System language")}
+	for _, l := range Tr.Languages() {
+		names = append(names, Tr.Name(l))
+	}
+	return names
+}
+
+// Dirty reports whether there are unsaved changes.
+func (u *UI) Dirty() bool { return u.Current() != u.saved }
+
+// Layout draws the window.
+func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
+	paint.Fill(gtx.Ops, u.th.Scheme.Background)
+	for i := range u.dests {
+		u.dests[i].Label = Tr.T(sectionNames[i])
+	}
+	if u.dark.Update(gtx) || u.accent.Changed() || u.language.Changed() {
+		u.apply(u.Current())
+	}
+	if u.revert.Clicked(gtx) {
+		u.show(u.saved)
+		u.apply(u.saved)
+		for _, f := range u.form.Fields {
+			f.Reset()
+		}
+		u.show(u.saved)
+	}
+	if u.save.Clicked(gtx) {
+		if !u.form.Validate(gtx) {
+			u.tabs.Selected = General
+		} else if err := u.store.Save(u.Current()); err != nil {
+			u.toasts.Push(fish.Critical, Tr.T("Not saved"), err.Error())
+		} else {
+			u.saved = u.Current()
+			u.toasts.Push(fish.Positive, Tr.T("Settings saved"), "")
+		}
+	}
+	if u.loadErr != nil {
+		u.toasts.Push(fish.Caution, Tr.T("Saved settings could not be read"), u.loadErr.Error())
+		u.loadErr = nil
+	}
+	full := gtx.Constraints.Max
+	s := fish.Scaffold(u.th, &u.tabs, u.content, u.dests...)
+	s.Title = "[[gostr .Title]]"
+	s.Layout(gtx)
+	gtx.Constraints = layout.Exact(full)
+	return fish.Toasts(u.th, &u.toasts).Layout(gtx)
+}
+
+func (u *UI) content(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			return fish.List(th, &u.list).Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
+				// The card keeps to the start side: the left, or the right
+				// for a language written right to left.
+				start := layout.W
+				if gtx.Locale.Direction == system.RTL {
+					start = layout.E
+				}
+				return start.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					return layout.UniformInset(fish.S6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(640))
+						gtx.Constraints.Min.X = gtx.Constraints.Max.X
+						return fish.Card(th).Layout(gtx, u.page)
+					})
+				})
+			})
+		}),
+		layout.Rigid(u.actions),
+	)
+}
+
+func (u *UI) page(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	switch u.tabs.Selected {
+	case Appearance:
+		return fish.Column(gtx, fish.S5,
+			fish.Text(th, fish.Title, Tr.T("Appearance")).Layout,
+			fish.Switch(th, &u.dark, Tr.T("Dark mode")).Layout,
+			func(gtx layout.Context) layout.Dimensions {
+				names := make([]string, len(fish.Accents))
+				for i, a := range fish.Accents {
+					names[i] = a.Name
+				}
+				return fish.Column(gtx, fish.S2,
+					fish.Text(th, fish.LabelText, Tr.T("Accent color")).Layout,
+					fish.ButtonGroupOf(th, &u.accent, names...).Layout,
+				)
+			},
+			func(gtx layout.Context) layout.Dimensions {
+				return fish.Column(gtx, fish.S2,
+					fish.Text(th, fish.LabelText, Tr.Tf("Text size: %d%%", int(100*(0.85+0.45*u.scale.Value)+0.5))).Layout,
+					fish.Slider(th, &u.scale).Layout,
+					fish.Text(th, fish.Caption, Tr.T("Takes effect the next time the program starts.")).Muted().Layout,
+				)
+			},
+		)
+	case Notifications:
+		return fish.Column(gtx, fish.S5,
+			fish.Text(th, fish.Title, Tr.T("Notifications")).Layout,
+			fish.Switch(th, &u.updates, Tr.T("Tell me about new versions")).Layout,
+			fish.Switch(th, &u.weekly, Tr.T("Send a weekly summary")).Layout,
+			fish.Switch(th, &u.sound, Tr.T("Play a sound")).Layout,
+		)
+	case About:
+		return fish.Column(gtx, fish.S3,
+			fish.Text(th, fish.Title, Tr.T("About")).Layout,
+			fish.Text(th, fish.Body, "[[gostr .Title]] "+u.Version).Layout,
+			fish.Text(th, fish.Body, Tr.T("Made with Fish, a widget library for Gio.")).Muted().Layout,
+		)
+	default:
+		return fish.Column(gtx, fish.S5,
+			fish.Text(th, fish.Title, Tr.T("General")).Layout,
+			fish.FormField(th, &u.name, Tr.T("Display name"), "Ada Lovelace").Layout,
+			func(gtx layout.Context) layout.Dimensions {
+				f := fish.FormField(th, &u.email, Tr.T("Email (optional)"), "ada@example.com")
+				f.Helper = Tr.T("Used only for the weekly summary.")
+				return f.Layout(gtx)
+			},
+			func(gtx layout.Context) layout.Dimensions {
+				return fish.SelectField(th, &u.language, Tr.T("Language"), languageNames()...).Layout(gtx)
+			},
+		)
+	}
+}
+
+func (u *UI) actions(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	return layout.Inset{Left: fish.S6, Right: fish.S6, Bottom: fish.S5}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints.Min.X = 0
+		note := Tr.T("All changes saved")
+		if u.Dirty() {
+			note = Tr.T("Unsaved changes")
+		}
+		start := layout.W
+		if gtx.Locale.Direction == system.RTL {
+			start = layout.E
+		}
+		gtx.Constraints.Min.X = gtx.Constraints.Max.X
+		return start.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return fish.Row(gtx, layout.Middle, fish.S3,
+				fish.Button(th, &u.save, Tr.T("Save")).Layout,
+				fish.GhostButton(th, &u.revert, Tr.T("Revert")).Layout,
+				fish.Text(th, fish.Caption, note).Muted().Layout,
+			)
+		})
+	})
+}
+
+func clamp(i, n int) int { return min(max(i, 0), n-1) }
+
+func mustIcon(data []byte) *widget.Icon {
+	ic, err := widget.NewIcon(data)
+	if err != nil {
+		panic(err)
+	}
+	return ic
+}

@@ -1,0 +1,108 @@
+# Translation into German.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: internal/ui/data.go:33
+msgid "Hardware"
+msgstr "Eisenwaren"
+
+#: internal/ui/data.go:33
+msgid "Electrical"
+msgstr "Elektro"
+
+#: internal/ui/data.go:33
+msgid "Plumbing"
+msgstr "Sanitär"
+
+#: internal/ui/data.go:33
+msgid "Garden"
+msgstr "Garten"
+
+#: internal/ui/data.go:33
+msgid "Tools"
+msgstr "Werkzeug"
+
+#: internal/ui/data.go:33
+msgid "Paint"
+msgstr "Farbe"
+
+#: internal/ui/ui.go:25 internal/ui/ui.go:295
+msgid "SKU"
+msgstr "Artikelnr."
+
+#: internal/ui/ui.go:26
+msgid "Name"
+msgstr "Name"
+
+#: internal/ui/ui.go:27 internal/ui/ui.go:296
+msgid "Category"
+msgstr "Kategorie"
+
+#: internal/ui/ui.go:28 internal/ui/ui.go:297
+msgid "Stock"
+msgstr "Bestand"
+
+#: internal/ui/ui.go:29 internal/ui/ui.go:298
+msgid "Price"
+msgstr "Preis"
+
+#: internal/ui/ui.go:68
+msgid "All categories"
+msgstr "Alle Kategorien"
+
+#: internal/ui/ui.go:158
+msgid "Export failed"
+msgstr "Export fehlgeschlagen"
+
+#: internal/ui/ui.go:161
+msgid "Exported"
+msgstr "Exportiert"
+
+#: internal/ui/ui.go:161
+#, go-format
+msgid "%d row written."
+msgid_plural "%d rows written."
+msgstr[0] "%d Zeile geschrieben."
+msgstr[1] "%d Zeilen geschrieben."
+
+#. TRANSLATORS: %[2]s is the number of items shown, %[3]s of all items.
+#: internal/ui/ui.go:198
+#, go-format
+msgid "%[2]s of %[3]s item"
+msgid_plural "%[2]s of %[3]s items"
+msgstr[0] "%[2]s von %[3]s Artikel"
+msgstr[1] "%[2]s von %[3]s Artikeln"
+
+#: internal/ui/ui.go:208
+msgid "Search SKU, name or category"
+msgstr "Artikelnr., Name oder Kategorie suchen"
+
+#: internal/ui/ui.go:217
+msgid "Export CSV"
+msgstr "CSV exportieren"
+
+#: internal/ui/ui.go:275
+msgid "No item selected"
+msgstr "Kein Artikel ausgewählt"
+
+#: internal/ui/ui.go:276
+msgid "Pick a row to see its details. Arrow keys move the selection."
+msgstr "Wähle eine Zeile, um Details zu sehen. Die Pfeiltasten bewegen die Auswahl."
+
+#: internal/ui/ui.go:291
+msgid "Low stock"
+msgstr "Wenig Bestand"
+
+#: internal/ui/ui.go:293
+msgid "In stock"
+msgstr "Auf Lager"
+
+#: main.go:58
+msgid "items"
+msgstr "Artikel"

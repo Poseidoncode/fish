@@ -1,0 +1,25 @@
+# Fish v0.6 charts (branch v0.6-charts), Gio github.com/Poseidoncode/gio@v0.10.3-fish.1
+# go version go1.27.5 linux/amd64
+# Linux 6.18.44-fc-v5796 x86_64, 4 vCPU cloud container, Mesa llvmpipe
+# go test -run '^$' -bench . -benchmem -count 3 ./charts
+goos: linux
+goarch: amd64
+pkg: github.com/Poseidoncode/fish/charts
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkLinePan/points=100000-4         	    2001	    584767 ns/op	      6024 points/frame	    5302 B/op	       9 allocs/op
+BenchmarkLinePan/points=100000-4         	    1831	    584703 ns/op	      6078 points/frame	    5788 B/op	      10 allocs/op
+BenchmarkLinePan/points=100000-4         	    2054	    575943 ns/op	      6056 points/frame	    5169 B/op	       9 allocs/op
+BenchmarkLinePan/points=1000000-4        	     577	   2012828 ns/op	      6235 points/frame	   12345 B/op	      21 allocs/op
+BenchmarkLinePan/points=1000000-4        	     580	   2004043 ns/op	      6240 points/frame	   12282 B/op	      21 allocs/op
+BenchmarkLinePan/points=1000000-4        	     588	   2052387 ns/op	      6235 points/frame	   12117 B/op	      20 allocs/op
+BenchmarkLineFull-4                      	     337	   5308181 ns/op	      62 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     360	   3354647 ns/op	      58 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     342	   4778504 ns/op	      61 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    4393	    259258 ns/op	     152 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    3931	    268546 ns/op	     152 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    3702	    321384 ns/op	     162 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	  138748	      8789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	  124196	      8673 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	  136011	      8491 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/Poseidoncode/fish/charts	26.354s

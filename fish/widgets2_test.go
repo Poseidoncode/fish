@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"gioui.org/f32"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // TestLayoutAllMore lays out the components added to match Material 3.

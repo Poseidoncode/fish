@@ -5,14 +5,14 @@ package fish
 import (
 	"image"
 
-	"gioui.org/gesture"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Tabs is the state of a tab bar or segmented control.
@@ -137,9 +137,9 @@ func (t TabBarStyle) Layout(gtx layout.Context) layout.Dimensions {
 
 	var padX, h, inset int
 	if seg {
-		padX, h, inset = gtx.Dp(14), gtx.Dp(34), gtx.Dp(3)
+		padX, h, inset = gtx.Dp(14), gtx.Dp(th.dense(34)), gtx.Dp(3)
 	} else {
-		padX, h = gtx.Dp(14), gtx.Dp(42)
+		padX, h = gtx.Dp(14), gtx.Dp(th.dense(42))
 	}
 	label := func(i int) LabelStyle {
 		l := Text(th, LabelText, t.Labels[i])

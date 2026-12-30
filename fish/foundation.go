@@ -4,16 +4,20 @@ package fish
 
 import (
 	"image"
+	"slices"
+	"strconv"
 	"sync"
 	"time"
+	"unicode/utf8"
 
-	"gioui.org/f32"
-	"gioui.org/io/event"
-	"gioui.org/io/pointer"
-	"gioui.org/io/system"
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // rootState is what Theme.Root learns about the window each frame.
@@ -24,7 +28,14 @@ type rootState struct {
 	lastPress time.Time
 	presses   uint64
 	tag       int
+	// isolated are the tags of the areas IsolatePresses added in the last
+	// frame; used counts those added in this frame.
+	isolated []*isolatedTag
+	used     int
 }
+
+// isolatedTag is a distinct pointer target, never of size zero.
+type isolatedTag struct{ _ byte }
 
 // Root lays out the window content w. It is optional but recommended: it
 // applies the theme's text direction, lets popups flip when they would
@@ -34,6 +45,23 @@ func (th *Theme) Root(gtx layout.Context, w layout.Widget) layout.Dimensions {
 	r := &th.root
 	r.active = true
 	r.size = gtx.Constraints.Max
+	// Presses that landed in an area of IsolatePresses, by pointer and
+	// time, so the same press seen below doesn't refresh boundaries.
+	var quiet [4]pressID
+	nquiet := 0
+	for _, t := range r.isolated[:r.used] {
+		for {
+			ev, ok := gtx.Event(pointer.Filter{Target: t, Kinds: pointer.Press})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(pointer.Event); ok && e.Kind == pointer.Press && nquiet < len(quiet) {
+				quiet[nquiet] = pressID{e.PointerID, e.Time}
+				nquiet++
+			}
+		}
+	}
+	r.used = 0
 	for {
 		ev, ok := gtx.Event(pointer.Filter{Target: &r.tag, Kinds: pointer.Press | pointer.Move | pointer.Drag})
 		if !ok {
@@ -43,7 +71,9 @@ func (th *Theme) Root(gtx layout.Context, w layout.Widget) layout.Dimensions {
 			r.pointer = e.Position
 			if e.Kind == pointer.Press {
 				r.lastPress = gtx.Now
-				r.presses++
+				if !slices.Contains(quiet[:nquiet], pressID{e.PointerID, e.Time}) {
+					r.presses++
+				}
 			}
 		}
 	}
@@ -62,6 +92,39 @@ func (th *Theme) Root(gtx layout.Context, w layout.Widget) layout.Dimensions {
 	st := clip.Rect{Max: r.size}.Push(gtx.Ops)
 	pt := pointer.PassOp{}.Push(gtx.Ops)
 	event.Op(gtx.Ops, &r.tag)
+	pt.Pop()
+	st.Pop()
+	return dims
+}
+
+// pressID tells one press apart from others in the same frame.
+type pressID struct {
+	id pointer.ID
+	at time.Duration
+}
+
+// IsolatePresses lays out w and marks its area as one whose presses
+// concern only itself, such as a canvas being painted on: with Theme.Root,
+// a press there doesn't refresh the window's Boundary widgets, so panels
+// around it keep replaying while the user draws. Everything else about
+// the press is unchanged; w receives it as usual.
+//
+// Experimental: it may change or be removed in any minor release of Fish
+// v1; see docs/rfc/creative-tools.md.
+func (th *Theme) IsolatePresses(gtx layout.Context, w layout.Widget) layout.Dimensions {
+	dims := w(gtx)
+	r := &th.root
+	if !r.active {
+		return dims
+	}
+	if r.used == len(r.isolated) {
+		r.isolated = append(r.isolated, new(isolatedTag))
+	}
+	t := r.isolated[r.used]
+	r.used++
+	st := clip.Rect{Max: dims.Size}.Push(gtx.Ops)
+	pt := pointer.PassOp{}.Push(gtx.Ops)
+	event.Op(gtx.Ops, t)
 	pt.Pop()
 	st.Pop()
 	return dims
@@ -101,6 +164,9 @@ func (th *Theme) keyFocus(gtx layout.Context, tag event.Tag) bool {
 func (th *Theme) editorFocus(gtx layout.Context, tag event.Tag) bool {
 	th.noteFocusable(tag)
 	focused := gtx.Focused(tag)
+	if focused {
+		th.typing = true
+	}
 	return th.guardFocus(gtx, tag, focused) && focused
 }
 
@@ -113,10 +179,68 @@ type Strings struct {
 	Required, TooShort, InvalidEmail, Invalid                  string
 	PreviousMonth, NextMonth, Hue, SaturationBrightness        string
 	Reorder, Actions, Previous, Next                           string
+	Expand, Collapse                                           string
 	Dates                                                      DateLabels
+	// Numbers says how to write numbers, for example on chart axes.
+	Numbers NumberFormat
 }
 
-// Built-in Strings.
+// NumberFormat holds the marks that numbers are written with.
+type NumberFormat struct {
+	// Decimal separates the whole part from the fraction; zero means '.'.
+	Decimal rune
+	// Group separates groups of three digits in large numbers; zero
+	// means ','.
+	Group rune
+}
+
+// Append appends v with decimals digits after the decimal mark. Whole
+// parts of five digits and more get group marks, so 12,345.5 is grouped
+// and 1234.5 is not, keeping four-digit numbers short in tables and on
+// axes.
+func (f NumberFormat) Append(b []byte, v float64, decimals int) []byte {
+	var tmp [40]byte
+	num := strconv.AppendFloat(tmp[:0], v, 'f', max(0, decimals), 64)
+	dec, grp := f.Marks()
+	start := 0
+	if len(num) > 0 && num[0] == '-' {
+		b = append(b, '-')
+		start = 1
+	}
+	end := start
+	for end < len(num) && num[end] >= '0' && num[end] <= '9' {
+		end++
+	}
+	digits := end - start
+	for i := start; i < end; i++ {
+		if digits >= 5 && i > start && (end-i)%3 == 0 {
+			b = utf8.AppendRune(b, grp)
+		}
+		b = append(b, num[i])
+	}
+	for _, ch := range num[end:] {
+		if ch == '.' {
+			b = utf8.AppendRune(b, dec)
+		} else {
+			b = append(b, ch)
+		}
+	}
+	return b
+}
+
+// Marks returns the decimal and group marks, with the defaults for zero.
+func (f NumberFormat) Marks() (decimal, group rune) {
+	decimal, group = f.Decimal, f.Group
+	if decimal == 0 {
+		decimal = '.'
+	}
+	if group == 0 {
+		group = ','
+	}
+	return decimal, group
+}
+
+// Built-in Strings: English, Chinese (Traditional) and German.
 var (
 	EnglishStrings = Strings{
 		Select: "Select…", PickDate: "Pick a date", PickTime: "Pick a time", Done: "Done",
@@ -126,7 +250,9 @@ var (
 		PreviousMonth: "Previous month", NextMonth: "Next month",
 		Hue: "Hue", SaturationBrightness: "Saturation and brightness",
 		Reorder: "Reorder", Actions: "Actions", Previous: "Previous", Next: "Next",
-		Dates: EnglishDates,
+		Expand: "Expand", Collapse: "Collapse",
+		Dates:   EnglishDates,
+		Numbers: NumberFormat{Decimal: '.', Group: ','},
 	}
 	ChineseStrings = Strings{
 		Select: "請選擇…", PickDate: "選擇日期", PickTime: "選擇時間", Done: "完成",
@@ -136,7 +262,21 @@ var (
 		PreviousMonth: "上個月", NextMonth: "下個月",
 		Hue: "色相", SaturationBrightness: "飽和度與亮度",
 		Reorder: "重新排序", Actions: "動作", Previous: "上一個", Next: "下一個",
-		Dates: ChineseDates,
+		Expand: "展開", Collapse: "收合",
+		Dates:   ChineseDates,
+		Numbers: NumberFormat{Decimal: '.', Group: ','},
+	}
+	GermanStrings = Strings{
+		Select: "Auswählen…", PickDate: "Datum wählen", PickTime: "Uhrzeit wählen", Done: "Fertig",
+		Close: "Schließen", Search: "Suchen", NoResults: "Keine Ergebnisse", AM: "AM", PM: "PM",
+		Required: "Dieses Feld ist erforderlich.", TooShort: "Mindestens %d Zeichen eingeben.",
+		InvalidEmail: "Gültige E-Mail-Adresse eingeben.", Invalid: "Dieser Wert ist ungültig.",
+		PreviousMonth: "Vorheriger Monat", NextMonth: "Nächster Monat",
+		Hue: "Farbton", SaturationBrightness: "Sättigung und Helligkeit",
+		Reorder: "Neu anordnen", Actions: "Aktionen", Previous: "Zurück", Next: "Weiter",
+		Expand: "Aufklappen", Collapse: "Zuklappen",
+		Dates:   GermanDates,
+		Numbers: NumberFormat{Decimal: ',', Group: '.'},
 	}
 )
 
@@ -148,13 +288,58 @@ const (
 	Comfortable Density = iota
 	// Compact shrinks controls for dense, data-heavy screens.
 	Compact
+	// Touch makes buttons, rows, check boxes, switches and other targets
+	// at least TouchTarget high, so a finger hits them; it is the default
+	// on Android and iOS.
+	Touch
 )
 
+// TouchTarget is the smallest height of a control in Touch density,
+// between the 44pt Apple and the 48dp Android guidelines ask for.
+const TouchTarget unit.Dp = 48
+
+// dense scales the height of a control.
 func (th *Theme) dense(v unit.Dp) unit.Dp {
+	switch th.Density {
+	case Compact:
+		return v * 0.84
+	case Touch:
+		return max(v, TouchTarget)
+	}
+	return v
+}
+
+// densePad scales padding inside a control, which Touch leaves alone.
+func (th *Theme) densePad(v unit.Dp) unit.Dp {
 	if th.Density == Compact {
 		return v * 0.84
 	}
 	return v
+}
+
+// touchRow makes w at least TouchTarget high in Touch density, centred
+// in the extra height, so the whole height takes taps.
+func (th *Theme) touchRow(gtx layout.Context, w layout.Widget) layout.Dimensions {
+	if th.Density != Touch {
+		return w(gtx)
+	}
+	h := gtx.Dp(TouchTarget)
+	m := op.Record(gtx.Ops)
+	cgtx := gtx
+	cgtx.Constraints.Min.Y = 0
+	d := w(cgtx)
+	call := m.Stop()
+	if d.Size.Y >= h {
+		call.Add(gtx.Ops)
+		return d
+	}
+	off := (h - d.Size.Y) / 2
+	t := op.Offset(image.Pt(0, off)).Push(gtx.Ops)
+	call.Add(gtx.Ops)
+	t.Pop()
+	d.Baseline += h - d.Size.Y - off
+	d.Size.Y = h
+	return d
 }
 
 // WindowClass is a window size class, following Material's breakpoints.

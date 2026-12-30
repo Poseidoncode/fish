@@ -3,18 +3,19 @@
 package fish
 
 import (
+	"cmp"
 	"image"
 	"math"
 
-	"gioui.org/f32"
-	"gioui.org/gesture"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // FABStyle is a floating action button: the most important action of a
@@ -298,6 +299,7 @@ func (s SplitButtonStyle) Layout(gtx layout.Context) layout.Dimensions {
 				b.glyph = GlyphChevronDown
 				b.glyphTurn = open * 0.5
 				b.iconOnly = true
+				b.name = cmp.Or(th.Strings.Actions, EnglishStrings.Actions)
 				r := int(float32(inner) + float32(rr-inner)*1)
 				return b.layoutCorners(gtx, corners{inner, r, r, inner}.mirror(isRTL(gtx)))
 			},

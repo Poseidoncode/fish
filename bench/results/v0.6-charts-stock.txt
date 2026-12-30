@@ -1,0 +1,25 @@
+# Fish v0.6 charts (branch v0.6-charts), Gio stock v0.10.3
+# go version go1.27.5 linux/amd64
+# Linux 6.18.44-fc-v5796 x86_64, 4 vCPU cloud container, Mesa llvmpipe
+# go test -run '^$' -bench . -benchmem -count 3 ./charts
+goos: linux
+goarch: amd64
+pkg: github.com/Poseidoncode/fish/charts
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkLinePan/points=100000-4         	    1975	    614228 ns/op	      6050 points/frame	    5229 B/op	       9 allocs/op
+BenchmarkLinePan/points=100000-4         	    1963	    624065 ns/op	      6052 points/frame	    5261 B/op	       9 allocs/op
+BenchmarkLinePan/points=100000-4         	    1670	    621276 ns/op	      6074 points/frame	    6181 B/op	      10 allocs/op
+BenchmarkLinePan/points=1000000-4        	     562	   2055050 ns/op	      6232 points/frame	   12468 B/op	      20 allocs/op
+BenchmarkLinePan/points=1000000-4        	     572	   2692073 ns/op	      6240 points/frame	   12250 B/op	      20 allocs/op
+BenchmarkLinePan/points=1000000-4        	     570	   2113334 ns/op	      6237 points/frame	   12293 B/op	      20 allocs/op
+BenchmarkLineFull-4                      	     342	   3586076 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     302	   3824912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineFull-4                      	     300	   4095746 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    4898	    257469 ns/op	     146 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    4772	    247380 ns/op	     150 B/op	       0 allocs/op
+BenchmarkLineLive-4                      	    4963	    249853 ns/op	     144 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	   68395	     17269 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	   66421	     16984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLineSteady-4                    	   72040	     16859 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/Poseidoncode/fish/charts	25.173s

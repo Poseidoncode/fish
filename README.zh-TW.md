@@ -1,12 +1,25 @@
-# Fish UI for Gio（繁體中文說明）
+# Fish UI（繁體中文說明）
 
-**Fish 是為 [Gio](https://gioui.org)（Go 語言的即時模式 GUI 工具包）打造的現代化元件與主題庫。**
+**Fish 是 Go 語言的現代化元件與主題庫，建立在 [Loaves](https://github.com/Poseidoncode/loaves) 上。Loaves 是我們從 [Gio](https://gioui.org)（Go 語言的即時模式 GUI 工具包）分出來自己維護的版本。**
 
 Gio 的核心非常優秀：速度快、可跨平台（Linux、macOS、Windows、Android、iOS、WebAssembly）。但它內建的 `widget/material` 外觀較舊。Fish 保留 Gio 的核心，換上一套現代設計：中性色的底、可自選的主色、Inter 字型、8dp 圓角、柔和陰影，以及每個互動都有的流暢動畫，並支援淺色與深色模式。
 
 截圖請見 [docs/screenshots](docs/screenshots)。
 
 > Fish 是建立在 Gio 之上的獨立專案，並非 Gio 官方專案。
+
+## 建立專案
+
+```sh
+go install github.com/Poseidoncode/fish/cmd/fish@latest
+fish new plant-monitor        # 或 -template table、-template settings
+cd plant-monitor && fish run  # 加 -watch，每次存檔自動重啟
+```
+
+三種樣板都是能直接執行的程式，附有不開視窗就能點擊、輸入和截圖比對的測試：監控台、資料表工具、設定視窗。
+`fish build -targets all` 編出這台機器能編的所有平台，`fish package` 做出安裝檔（Windows 安裝程式、macOS app、`.deb` 和 AppImage）
+並為它們和自動更新清單簽章，`fish doctor` 檢查 Gio 需要的套件。
+詳見[快速入門](docs/quickstart.zh-TW.md)、從空資料夾到正式發行的[教學](docs/tutorial.zh-TW.md)、[從 Fyne、Wails 或 Qt Widgets 轉換](docs/migration.zh-TW.md)、[打包](docs/packaging.zh-TW.md)、[桌面整合](docs/desktop-integration.zh-TW.md)（系統匣、通知、只執行一份）和[翻譯](docs/i18n.zh-TW.md)。
 
 ## 試用
 
@@ -22,6 +35,9 @@ go run github.com/Poseidoncode/fish/cmd/gallery@latest
 go run ./cmd/gallery          # 展示全部元件，可切換深淺色與主色
 go run ./cmd/gallery -dark
 go run ./cmd/hello            # 最小的 Fish 程式
+go run ./examples/dashboard   # 客戶管理工具：10 萬列表格、表單、設定
+go run ./examples/monitoring  # 監控畫面：即時圖表、儀表、警報清單
+go run ./examples/paint       # 繪圖程式：圖塊畫布、彈簧式工具鍵、停靠面板
 ```
 
 ## 安裝
@@ -30,17 +46,7 @@ go run ./cmd/hello            # 最小的 Fish 程式
 go get github.com/Poseidoncode/fish/fish@latest
 ```
 
-需要 Go 1.25 以上，搭配原版 `gioui.org` 即可使用。
-
-### 搭配 Fish 版 Gio 更快（選用）
-
-為 Fish 改良過的 Gio 發佈在 `github.com/Poseidoncode/gio`，例如繪圖次數更少，Linux 也不需要 cgo。想使用的話，在你程式的 `go.mod` 加一行：
-
-```
-replace gioui.org => github.com/Poseidoncode/gio v0.10.3-fish.1
-```
-
-它的套件名稱仍是 `gioui.org`，所以程式裡所有用到 Gio 的套件會一起換成這個版本，其他什麼都不用改。Go 只會讀取正在編譯的程式本身的 replace 設定，所以要不要用由你決定；刪掉這一行就回到原版。改動清單請見它的 README-FISH.md。
+需要 Go 1.25 以上。Fish 建立在 Loaves（`github.com/Poseidoncode/loaves`）上：它是 Gio v0.10.3 加上為 Fish 做的改良，例如繪圖次數更少、沒有 GPU 時改用 CPU 繪圖、Linux 不需要 cgo、X11 輸入法、筆壓和傾斜、桌面螢幕閱讀器。Loaves 保留 Gio 的套件和 API，只是模組路徑不同，所以為 Gio 寫的程式只要把 import 裡的 `gioui.org` 換成 `github.com/Poseidoncode/loaves` 就能改用。同一個程式只能用 Loaves 或 Gio 其中一個。改動清單和少數 API 差異請見 Loaves 的 README。
 
 ## 使用方式
 
@@ -122,6 +128,30 @@ th := fish.NewTheme(fish.WithFallbackFonts(faces...))
 
 示範程式會自動尋找微軟正黑體、蘋方、Noto Sans CJK 等字型，並在背景載入，視窗不必等字型就能開啟。`LoadOne` 只讀取字型集合中的第一個字型，記憶體從 116MB 降到 39MB。
 
+## 富文字、列印與樹狀表格
+
+[`richedit`](docs/documents.zh-TW.md) 可以編輯有標題、清單和文字樣式的富文字，內容存成 Markdown；[`printing`](docs/documents.zh-TW.md) 可以預覽、列印 Fish 畫出的內容，或存成 PDF；`fish.TreeTable` 顯示有欄位的樹。三者都屬於實驗性。
+
+## 可以和 Fish 一起用的模組
+
+[元件目錄](docs/catalog.zh-TW.md)列出這些模組，以及它們的測試涵蓋什麼；[加入你的模組](docs/catalog-submit.zh-TW.md)只要開一個 pull request。
+
+## 手機、平板與內嵌式 Linux
+
+在 Android 和 iOS 上，元件預設就大到手指按得準（Touch 密度），`fishtest` 也能模擬點擊和滑動。在內嵌式 Linux 上，程式在 cage 資訊站合成器下全螢幕執行（[docs/mobile.zh-TW.md](docs/mobile.zh-TW.md)）。
+
+## Fish Studio
+
+[Fish Studio](docs/studio.zh-TW.md) 用來排版畫面：元件面板、大綱、即時預覽
+和檢視器。畫面存成一般的 Go 程式碼（一個 struct、一個建構函式和一個由
+Fish 呼叫組成的 Layout 方法），手改之後再打開，Studio 認不得的部分會照原樣
+保留。Studio 本身用 Fish 寫成、用 `fish package` 打包；目前是第一版，屬於
+實驗性。
+
+```sh
+go run ./studio path/to/screen.go
+```
+
 ## 測試
 
 ```sh
@@ -130,6 +160,33 @@ EGL_PLATFORM=surfaceless go run ./cmd/snapshot                    # 產生每一
 EGL_PLATFORM=surfaceless go test ./gallery -run Golden -update    # 更新基準截圖
 ```
 
+## 套件與穩定性
+
+Fish 從 v1.0.0 起依語意化版本發佈。各套件的狀態：
+
+| 套件 | 狀態 | 版本 |
+| --- | --- | --- |
+| `fish`、`fish/files`、`fish/fonts` | 穩定：v1 之內不做不相容的改動 | `v1.x.y` |
+| `charts`：折線、長條、散佈圖，標記線、觸控、第二條 Y 軸 | 實驗性 | 獨立模組 `charts/v0.x.y` |
+| `controls`：儀表、狀態燈、大字數值、警報清單 | 實驗性，任何次版本都可能改 | 跟著 `fish`，`v1.x.y` |
+| `canvas`：可縮放、平移、旋轉的圖塊畫布，支援筆壓 | 實驗性 | 跟著 `fish`，`v1.x.y` |
+| `dock`：可拖曳、分割、浮動的停靠面板 | 實驗性 | 跟著 `fish`，`v1.x.y` |
+| `raster`：寫入時複製的圖塊、復原、SIMD 混色 | 實驗性 | 獨立模組 `raster/v0.x.y` |
+
+`fish` 裡說明寫著 Experimental 的 API 也不受保護：`NumberField`、`NumberInput`、`Shortcuts` 和它的型別、`Theme.TakesText`、`Theme.KeyFocused`、`FocusRing`、`Theme.IsolatePresses`。規則見 [ADR-001](docs/adr/001-scope-and-rules.md)，這一版的審查紀錄見 [docs/api-review-v1.1.md](docs/api-review-v1.1.md)。
+
+## 已知限制
+
+- **螢幕閱讀器：** Gio 只在 Android 把無障礙資訊交給系統，Loaves 加上了桌面橋接：Linux 的 Orca 已實測可讀；Windows 的朗讀程式與 NVDA 目前只用 Wine 的 UI Automation 驗證過元件樹；macOS 的 VoiceOver 要加 `gioa11ymac` 建置標籤，還沒在 Mac 上試過。iOS 和瀏覽器仍讀不到（[ADR-005](docs/adr/005-screen-readers.md)、[docs/support.md](docs/support.md)）。
+- 筆壓、筆的傾斜和橡皮擦端還沒用真的繪圖筆測過。
+- 各平台實際檢查過哪些項目，請見 [docs/support.md](docs/support.md)。
+
+## 參與與支援
+
+歡迎用中文或英文參與，請見 [CONTRIBUTING.zh-TW.md](CONTRIBUTING.zh-TW.md) 和[行為準則](CODE_OF_CONDUCT.md)。
+新的公開 API 先開 [RFC](docs/rfc/README.md)。Fish 的承諾（版本、棄用、Go 與 Gio 版本、平台、回應時間）見
+[支援政策](docs/support-policy.zh-TW.md)，決策方式見[治理](docs/governance.zh-TW.md)，私下回報漏洞見 [SECURITY.md](SECURITY.md)。
+
 ## 授權
 
-Fish 採 Apache License 2.0（見 LICENSE 和 NOTICE），Gio 本身仍是 Unlicense 或 MIT 雙授權。內嵌的 Inter 字型採 SIL Open Font License 1.1；程式碼用的 Go Mono 字型採 Go 字型的 BSD 授權；Markdown 功能使用 `gioui.org/x`（Unlicense 或 MIT）與 goldmark（MIT）。
+Fish 採 Apache License 2.0（見 LICENSE 和 NOTICE），Gio 本身仍是 Unlicense 或 MIT 雙授權。內嵌的 Inter 字型採 SIL Open Font License 1.1；程式碼用的 Go Mono 字型採 Go 字型的 BSD 授權；Markdown 功能使用 `github.com/Poseidoncode/loaves/x`（Unlicense 或 MIT）與 goldmark（MIT）。

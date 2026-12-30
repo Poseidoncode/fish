@@ -9,16 +9,17 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Intent selects the semantic color of badges, toasts and alerts.
 type Intent uint8
 
+// Intents, from quiet to urgent; Tone says which colors each takes.
 const (
 	Neutral Intent = iota
 	Info
@@ -26,6 +27,11 @@ const (
 	Caution
 	Critical
 )
+
+// Tone returns the colors of an intent in the theme's scheme: Primary
+// for Info, Success for Positive, Warning for Caution, Danger for
+// Critical, and quiet grays for Neutral.
+func (th *Theme) Tone(i Intent) Tone { return th.tone(i) }
 
 func (th *Theme) tone(i Intent) Tone {
 	s := &th.Scheme
@@ -120,7 +126,7 @@ func (c ChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 		focus := th.AnimateBool(gtx, c.Bool, slotFocus, en && th.keyFocus(gtx, c.Bool), th.Motion.Fast)
 		fg := Mix(sc.TextMuted, sc.Primary.OnSoft, on)
 		padX := gtx.Dp(12)
-		h := gtx.Dp(30)
+		h := gtx.Dp(th.dense(30))
 		m := op.Record(gtx.Ops)
 		gtx.Constraints.Min = image.Point{}
 		dims := Row(gtx, layout.Middle, 6,

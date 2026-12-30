@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"gioui.org/io/key"
-	"gioui.org/layout"
-	"gioui.org/op/paint"
-	"gioui.org/text"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 func (h *harness) key(names ...key.Name) {

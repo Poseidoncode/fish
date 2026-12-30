@@ -1,0 +1,30 @@
+package ui
+
+import "math"
+
+// Reading is one sample of every sensor.
+type Reading struct {
+	Temperature float64 // °C
+	Pressure    float64 // bar
+	Flow        float64 // m³/h
+}
+
+// Source gives readings by time in seconds. Replace Sim with your
+// equipment; keep it free of blocking calls, since it runs in the
+// frame. Slow sources belong in a goroutine that hands readings over.
+type Source interface {
+	At(t float64) Reading
+}
+
+// Sim makes believable readings from slow waves, so the console has
+// something to show. The same time always gives the same reading, which
+// keeps the screenshot tests stable.
+type Sim struct{}
+
+func (Sim) At(t float64) Reading {
+	return Reading{
+		Temperature: 70 + 13*math.Sin(t/37) + 3*math.Sin(t/5.3) + 1.2*math.Sin(t*1.7),
+		Pressure:    4.2 + 0.6*math.Sin(t/23+1) + 0.15*math.Sin(t*2.3),
+		Flow:        31 + 6*math.Sin(t/41+2) + 1.5*math.Sin(t/3.7),
+	}
+}

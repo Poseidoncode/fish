@@ -3,17 +3,17 @@
 package fish
 
 import (
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/op/clip"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/op/clip"
 	"image"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // MenuItem is one entry of a menu.
@@ -165,7 +165,7 @@ func (s MenuStyle) list(gtx layout.Context) layout.Dimensions {
 			gtx = gtx.Disabled()
 		}
 		if s.Menu.hl == i+1 {
-			fillRRect(gtx, image.Rectangle{Max: image.Pt(gtx.Constraints.Min.X, gtx.Dp(36))}, gtx.Dp(th.Radius.Sm), WithAlpha(th.Scheme.Text, 0.07))
+			fillRRect(gtx, image.Rectangle{Max: image.Pt(gtx.Constraints.Min.X, gtx.Dp(th.dense(36)))}, gtx.Dp(th.Radius.Sm), WithAlpha(th.Scheme.Text, 0.07))
 		}
 		return menuRow(gtx, th, &s.Menu.clicks[i], it)
 	}
@@ -195,7 +195,7 @@ func menuRow(gtx layout.Context, th *Theme, c *widget.Clickable, it MenuItem) la
 			fg = sc.TextDisabled
 		}
 		w := gtx.Constraints.Min.X
-		h := gtx.Dp(36)
+		h := gtx.Dp(th.dense(36))
 		padX := gtx.Dp(10)
 		rect := image.Rectangle{Max: image.Pt(w, h)}
 		rr := gtx.Dp(th.Radius.Sm)
@@ -308,7 +308,7 @@ func (s SelectStyle) field(gtx layout.Context) layout.Dimensions {
 		cs := clickState(gtx, th, &st.field)
 		open := th.AnimateBool(gtx, &st.Menu, slotFocus, st.Menu.IsOpen(), th.Motion.Fast)
 		w := gtx.Constraints.Max.X
-		h := gtx.Dp(40)
+		h := gtx.Dp(th.dense(40))
 		rect := image.Rectangle{Max: image.Pt(w, h)}
 		rr := gtx.Dp(th.Radius.Md)
 		border := Mix(Mix(sc.Border, sc.BorderStrong, cs.hover), sc.Primary.Base, open)

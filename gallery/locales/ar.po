@@ -1,0 +1,2323 @@
+# Translation into Arabic.
+msgid ""
+msgstr ""
+"Project-Id-Version: gallery\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n == 0) ? 0 : (n == 1) ? 1 : (n == 2) ? 2 : (n % 100 >= 3 && n % 100 <= 10) ? 3 : (n % 100 >= 11 && n % 100 <= 99) ? 4 : 5;\n"
+
+#: extra.go:163 extra.go:497
+msgid "Menu"
+msgstr "القائمة"
+
+#: extra.go:163 extra.go:169
+#, go-format
+msgid "You picked “%s”."
+msgstr "اخترت «%s»."
+
+#: extra.go:166
+msgid "Published"
+msgstr "تم النشر"
+
+#: extra.go:166
+msgid "Your post is live."
+msgstr "منشورك متاح الآن."
+
+#: extra.go:169
+msgid "Split button"
+msgstr "زر مقسوم"
+
+#: extra.go:172
+#, go-format
+msgid "New %s"
+msgstr "%s جديد"
+
+#: extra.go:176
+msgid "FAB pressed"
+msgstr "تم الضغط على الزر العائم"
+
+#: extra.go:192 extra.go:320 extra.go:494 pages.go:273
+msgid "Search"
+msgstr "بحث"
+
+#: extra.go:192
+#, go-format
+msgid "Searching for “%s”."
+msgstr "جارٍ البحث عن «%s»."
+
+#: extra.go:216
+msgid "Conversation archived"
+msgstr "تمت أرشفة المحادثة"
+
+#: extra.go:216 extra.go:519 extra.go:524 more.go:260 more.go:608
+msgid "Undo"
+msgstr "تراجع"
+
+#: extra.go:225
+msgid "Restored"
+msgstr "تمت الاستعادة"
+
+#: extra.go:225
+msgid "The conversation is back in your inbox."
+msgstr "عادت المحادثة إلى صندوق الوارد."
+
+#: extra.go:231 extra.go:673
+msgid "Learn more"
+msgstr "اعرف المزيد"
+
+#: extra.go:231
+msgid "Docs would open here."
+msgstr "ستُفتح الوثائق هنا."
+
+#: extra.go:237 extra.go:268 more.go:607 pages.go:248
+msgid "Edit"
+msgstr "تحرير"
+
+#: extra.go:238
+msgid "Duplicate"
+msgstr "تكرار"
+
+#: extra.go:239 extra.go:524
+msgid "Share"
+msgstr "مشاركة"
+
+#: extra.go:240
+msgid "Move to folder"
+msgstr "نقل إلى مجلد"
+
+#: extra.go:242 extra.go:731
+msgid "Archive"
+msgstr "أرشفة"
+
+#: extra.go:243 pages.go:252
+msgid "Delete"
+msgstr "حذف"
+
+#: extra.go:246
+msgid "Schedule for later"
+msgstr "جدولة لوقت لاحق"
+
+#: extra.go:247
+msgid "Save as draft"
+msgstr "حفظ كمسودة"
+
+#: extra.go:248
+msgid "Publish to team only"
+msgstr "النشر للفريق فقط"
+
+#: extra.go:251
+msgid "Photo"
+msgstr "صورة"
+
+#: extra.go:252
+msgid "Folder"
+msgstr "مجلد"
+
+#: extra.go:253
+msgid "Note"
+msgstr "ملاحظة"
+
+#: extra.go:255
+msgid "Design tokens"
+msgstr "رموز التصميم"
+
+#: extra.go:255
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+#: extra.go:255
+msgid "Date picker"
+msgstr "منتقي التاريخ"
+
+#: extra.go:255
+msgid "Dialogs"
+msgstr "مربعات الحوار"
+
+#: extra.go:255 extra.go:554
+msgid "Navigation rail"
+msgstr "شريط التنقل الجانبي"
+
+#: extra.go:255
+msgid "Segmented buttons"
+msgstr "أزرار مقسمة"
+
+#: extra.go:255 pages.go:292
+msgid "Sliders"
+msgstr "أشرطة التمرير"
+
+#: extra.go:255
+msgid "Toasts"
+msgstr "إشعارات منبثقة"
+
+#: extra.go:267
+msgid "Floating action buttons"
+msgstr "أزرار الإجراء العائمة"
+
+#: extra.go:267
+msgid "For the main action of a screen. Small, medium, large, tonal and extended."
+msgstr "للإجراء الرئيسي في الشاشة. صغير ومتوسط وكبير وملوّن وممتد."
+
+#: extra.go:270 extra.go:276 pages.go:251
+msgid "Add"
+msgstr "إضافة"
+
+#: extra.go:272 pages.go:250
+msgid "Star"
+msgstr "تمييز بنجمة"
+
+#: extra.go:279 extra.go:565
+msgid "Compose"
+msgstr "إنشاء"
+
+#: extra.go:284
+msgid "FAB menu, split button and button groups"
+msgstr "قائمة الزر العائم والزر المقسوم ومجموعات الأزرار"
+
+#: extra.go:284
+msgid "The FAB menu opens a stack of related actions. The split button's arrow opens a menu."
+msgstr "تفتح قائمة الزر العائم مجموعة من الإجراءات المرتبطة. ويفتح سهم الزر المقسوم قائمة."
+
+#: extra.go:290
+msgid "Publish"
+msgstr "نشر"
+
+#: extra.go:294 pages.go:402
+msgid "Day"
+msgstr "يوم"
+
+#: extra.go:294 pages.go:402
+msgid "Week"
+msgstr "أسبوع"
+
+#: extra.go:294 pages.go:402
+msgid "Month"
+msgstr "شهر"
+
+#: extra.go:298 extra.go:519
+msgid "Bold"
+msgstr "غامق"
+
+#: extra.go:298 extra.go:519
+msgid "Italic"
+msgstr "مائل"
+
+#: extra.go:298
+msgid "Underline"
+msgstr "تسطير"
+
+#: extra.go:320
+msgid "Type to filter suggestions; Enter or a click submits."
+msgstr "اكتب لتصفية الاقتراحات، ويرسل مفتاح Enter أو النقر."
+
+#: extra.go:321
+msgid "Search the docs"
+msgstr "البحث في الوثائق"
+
+#: extra.go:323
+msgid "Ada Lovelace"
+msgstr ""
+
+#: extra.go:331
+msgid "Range slider and select"
+msgstr "شريط نطاق وقائمة اختيار"
+
+#: extra.go:336 extra.go:716
+msgid "Price per night"
+msgstr "السعر لكل ليلة"
+
+#: extra.go:337
+#, go-format
+msgid "$%d – $%d"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:326 more.go:773
+msgid "Country"
+msgstr "البلد"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Japan"
+msgstr "اليابان"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "South Korea"
+msgstr "كوريا الجنوبية"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Taiwan"
+msgstr "تايوان"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Thailand"
+msgstr "تايلاند"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Vietnam"
+msgstr "فيتنام"
+
+#: extra.go:346
+msgid "More chips"
+msgstr "المزيد من الشرائح"
+
+#: extra.go:346
+msgid "Assist chips start actions, suggestion chips fill in text, input chips stand for entered items."
+msgstr "تبدأ شرائح المساعدة إجراءات، وتملأ شرائح الاقتراح النص، وتمثّل شرائح الإدخال العناصر المُدخلة."
+
+#: extra.go:359
+msgid "Book a flight"
+msgstr "حجز رحلة طيران"
+
+#: extra.go:360
+msgid "Directions"
+msgstr "الاتجاهات"
+
+#: extra.go:361
+msgid "Set reminder"
+msgstr "ضبط تذكير"
+
+#: extra.go:373
+msgid "All recipients removed."
+msgstr "تمت إزالة جميع المستلمين."
+
+#: extra.go:397
+msgid "Menus"
+msgstr "القوائم"
+
+#: extra.go:397
+msgid "Icons, shortcuts, dividers, disabled and destructive items."
+msgstr "أيقونات واختصارات وفواصل وعناصر معطّلة وعناصر حذف."
+
+#: extra.go:402
+msgid "Actions"
+msgstr "إجراءات"
+
+#: extra.go:409
+msgid "Date and time fields"
+msgstr "حقول التاريخ والوقت"
+
+#: extra.go:409
+msgid "Fields that open a calendar or a time picker."
+msgstr "حقول تفتح تقويمًا أو منتقي وقت."
+
+#: extra.go:410
+msgid "Check-in"
+msgstr "تسجيل الوصول"
+
+#: extra.go:412
+msgid "Arrival time"
+msgstr "وقت الوصول"
+
+#: extra.go:419
+msgid "24-hour clock"
+msgstr "نظام 24 ساعة"
+
+#: extra.go:420
+msgid "中文日期"
+msgstr "التاريخ الصيني"
+
+#: extra.go:429 pages.go:403
+msgid "Calendar"
+msgstr "التقويم"
+
+#: extra.go:429
+msgid "Range selection: pick a start and an end."
+msgstr "تحديد نطاق: اختر بداية ونهاية."
+
+#: extra.go:440
+msgid "Time picker"
+msgstr "منتقي الوقت"
+
+#: extra.go:440
+msgid "Scroll, drag or click the wheels."
+msgstr "مرّر العجلات أو اسحبها أو انقر عليها."
+
+#: extra.go:447
+msgid "Scroll fields"
+msgstr "حقول التمرير"
+
+#: extra.go:447
+msgid "Any list of options as a wheel."
+msgstr "أي قائمة خيارات على شكل عجلة."
+
+#: extra.go:490
+msgid "Top app bars"
+msgstr "أشرطة التطبيق العلوية"
+
+#: extra.go:490
+msgid "Small, centered, medium and large. A tinted bar shows content scrolled under it."
+msgstr "صغير ومتوسط في المنتصف ومتوسط وكبير. يتلوّن الشريط عندما يمرّ المحتوى تحته."
+
+#: extra.go:494 more.go:593 pages.go:253
+msgid "More"
+msgstr "المزيد"
+
+#: extra.go:499 more.go:494 more.go:881
+msgid "Back"
+msgstr "رجوع"
+
+#: extra.go:506 extra.go:546 extra.go:562 extra.go:601 extra.go:731 more.go:826
+#: more.go:835
+msgid "Inbox"
+msgstr "صندوق الوارد"
+
+#: extra.go:507 pages.go:249
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: extra.go:508
+msgid "Photos"
+msgstr "الصور"
+
+#: extra.go:509
+msgid "Library"
+msgstr "المكتبة"
+
+#: extra.go:514
+msgid "Toolbars"
+msgstr "أشرطة الأدوات"
+
+#: extra.go:514
+msgid "Floating and docked."
+msgstr "عائمة ومثبّتة."
+
+#: extra.go:519 extra.go:524 more.go:609
+msgid "Redo"
+msgstr "إعادة"
+
+#: extra.go:520
+msgid "Left"
+msgstr "يسار"
+
+#: extra.go:520
+msgid "Center"
+msgstr "وسط"
+
+#: extra.go:520
+msgid "Right"
+msgstr "يمين"
+
+#: extra.go:532
+msgid "Navigation bar"
+msgstr "شريط التنقل"
+
+#: extra.go:532
+msgid "For narrow windows and phones."
+msgstr "للنوافذ الضيقة والهواتف."
+
+#: extra.go:544 extra.go:560 extra.go:601 more.go:825 more.go:835
+msgid "Home"
+msgstr "الرئيسية"
+
+#: extra.go:545 extra.go:561 extra.go:601 more.go:827 more.go:835
+msgid "Explore"
+msgstr "استكشاف"
+
+#: extra.go:547 extra.go:601 more.go:828 more.go:835
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+#: extra.go:554
+msgid "For medium windows, with an optional FAB."
+msgstr "للنوافذ المتوسطة، مع زر عائم اختياري."
+
+#: extra.go:583
+msgid "Carousel"
+msgstr "عرض دوّار"
+
+#: extra.go:583
+msgid "Scroll sideways, or use the arrows."
+msgstr "مرّر جانبيًا أو استخدم الأسهم."
+
+#: extra.go:590
+msgid "Sheets and drawers"
+msgstr "اللوحات والأدراج"
+
+#: extra.go:590
+msgid "Panels that slide in from an edge of the window."
+msgstr "لوحات تنزلق من حافة النافذة."
+
+#: extra.go:592
+msgid "Bottom sheet"
+msgstr "اللوحة السفلية"
+
+#: extra.go:593
+msgid "Side sheet"
+msgstr "اللوحة الجانبية"
+
+#: extra.go:594
+msgid "Navigation drawer"
+msgstr "درج التنقل"
+
+#: extra.go:607 more.go:875
+msgid "Kyoto"
+msgstr "كيوتو"
+
+#: extra.go:607
+msgid "Temples and autumn leaves"
+msgstr "معابد وأوراق الخريف"
+
+#: extra.go:608 more.go:875
+msgid "Reykjavík"
+msgstr "ريكيافيك"
+
+#: extra.go:608
+msgid "Northern lights"
+msgstr "الشفق القطبي"
+
+#: extra.go:609 more.go:117 more.go:875
+msgid "Lisbon"
+msgstr "لشبونة"
+
+#: extra.go:609
+msgid "Tiles, trams and pastries"
+msgstr "بلاط وترام ومعجنات"
+
+#: extra.go:610
+msgid "Taroko Gorge"
+msgstr "مضيق تاروكو"
+
+#: extra.go:610
+msgid "Marble canyons"
+msgstr "أخاديد رخامية"
+
+#: extra.go:611
+msgid "Marrakesh"
+msgstr "مراكش"
+
+#: extra.go:611
+msgid "Markets and gardens"
+msgstr "أسواق وحدائق"
+
+#: extra.go:612
+msgid "Patagonia"
+msgstr "باتاغونيا"
+
+#: extra.go:612
+msgid "Glaciers and peaks"
+msgstr "أنهار جليدية وقمم"
+
+#: extra.go:664
+msgid "Snackbar with an action"
+msgstr "شريط إشعار مع إجراء"
+
+#: extra.go:664
+msgid "Notifications can offer one action, such as Undo."
+msgstr "يمكن أن يقدّم الإشعار إجراءً واحدًا، مثل التراجع."
+
+#: extra.go:666
+msgid "Archive conversation"
+msgstr "أرشفة المحادثة"
+
+#: extra.go:670
+msgid "Rich tooltip"
+msgstr "تلميح موسّع"
+
+#: extra.go:670
+msgid "A tooltip with a title, more text and an action. It stays open while you hover it."
+msgstr "تلميح بعنوان ونص إضافي وإجراء. يبقى مفتوحًا ما دام المؤشر فوقه."
+
+#: extra.go:672
+msgid "Smart compose"
+msgstr "الكتابة الذكية"
+
+#: extra.go:672
+msgid "Suggestions appear as you type. Press Tab to accept one, or keep typing to ignore it."
+msgstr "تظهر الاقتراحات أثناء الكتابة. اضغط Tab لقبول أحدها، أو تابع الكتابة لتجاهله."
+
+#: extra.go:676
+msgid "What is smart compose?"
+msgstr "ما الكتابة الذكية؟"
+
+#: extra.go:688
+msgid "Share “Apollo”"
+msgstr "مشاركة «Apollo»"
+
+#: extra.go:690
+msgid "People with the link can view the project. Invite teammates to let them edit."
+msgstr "يمكن لمن لديه الرابط عرض المشروع. ادعُ زملاءك ليتمكنوا من التحرير."
+
+#: extra.go:697
+msgid "Can edit"
+msgstr "يمكنه التحرير"
+
+#: extra.go:705
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+#: extra.go:711
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+#: extra.go:720
+msgid "Free cancellation only"
+msgstr "الإلغاء المجاني فقط"
+
+#: extra.go:724 more.go:762 themeeditor.go:247
+msgid "Reset"
+msgstr "إعادة تعيين"
+
+#: extra.go:725
+msgid "Show 128 stays"
+msgstr "عرض 128 إقامة"
+
+#: extra.go:731
+msgid "Starred"
+msgstr "المميّزة بنجمة"
+
+#: extra.go:731
+msgid "Sent"
+msgstr "المرسلة"
+
+#: extra.go:735
+msgid "Mail"
+msgstr "البريد"
+
+#: extra.go:754
+msgid "Black"
+msgstr "أسود"
+
+#: extra.go:754
+msgid "Navy"
+msgstr "كحلي"
+
+#: extra.go:754
+msgid "Olive"
+msgstr "زيتوني"
+
+#: extra.go:754
+msgid "Sand"
+msgstr "رملي"
+
+#: extra.go:754
+msgid "White"
+msgstr "أبيض"
+
+#: gallery.go:50
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#: gallery.go:50
+msgid "A sample dashboard built only from Fish components."
+msgstr "لوحة معلومات نموذجية مبنية من مكوّنات Fish فقط."
+
+#: gallery.go:51
+msgid "Buttons"
+msgstr "الأزرار"
+
+#: gallery.go:51
+msgid "Emphasis levels, sizes, FABs, split buttons and button groups."
+msgstr "مستويات التأكيد والأحجام والأزرار العائمة والأزرار المقسومة ومجموعات الأزرار."
+
+#: gallery.go:52
+msgid "Forms"
+msgstr "النماذج"
+
+#: gallery.go:52
+msgid "Text fields, sliders, check boxes, radios, switches and chips."
+msgstr "حقول النص وأشرطة التمرير ومربعات الاختيار وأزرار الاختيار والمفاتيح والشرائح."
+
+#: gallery.go:53
+msgid "Pickers"
+msgstr "المنتقيات"
+
+#: gallery.go:53
+msgid "Menus, selects, dates, times and scroll fields."
+msgstr "القوائم وقوائم الاختيار والتواريخ والأوقات وحقول التمرير."
+
+#: gallery.go:54
+msgid "Navigation"
+msgstr "التنقل"
+
+#: gallery.go:54
+msgid "Tabs, segmented controls, list rows and avatars."
+msgstr "علامات التبويب وعناصر التحكم المقسمة وصفوف القوائم والصور الرمزية."
+
+#: gallery.go:55
+msgid "App structure"
+msgstr "بنية التطبيق"
+
+#: gallery.go:55
+msgid "App bars, toolbars, navigation bars and rails, carousels and sheets."
+msgstr "أشرطة التطبيق والأدوات والتنقل والعروض الدوّارة واللوحات."
+
+#: gallery.go:56
+msgid "Data"
+msgstr "البيانات"
+
+#: gallery.go:56
+msgid "Tables, trees, accordions, steppers, reordering and swipe to delete."
+msgstr "الجداول والأشجار والأكورديون والخطوات وإعادة الترتيب والسحب للحذف."
+
+#: gallery.go:57
+msgid "Content"
+msgstr "المحتوى"
+
+#: gallery.go:57
+msgid "Menu bars, Markdown, rich text, links, images, colors and files."
+msgstr "أشرطة القوائم وMarkdown والنص المنسّق والروابط والصور والألوان والملفات."
+
+#: gallery.go:58
+msgid "Feedback"
+msgstr "الملاحظات"
+
+#: gallery.go:58
+msgid "Progress, badges, tooltips, snackbars and dialogs."
+msgstr "التقدّم والشارات والتلميحات وأشرطة الإشعار ومربعات الحوار."
+
+#: gallery.go:59
+msgid "Foundations"
+msgstr "الأساسيات"
+
+#: gallery.go:59
+msgid "Color tokens and the type scale behind every component."
+msgstr "رموز الألوان ومقياس الخطوط وراء كل مكوّن."
+
+#: gallery.go:60 themeeditor.go:231
+msgid "Theme editor"
+msgstr "محرر السمات"
+
+#: gallery.go:60
+msgid "Build a theme, preview it and copy the Go code."
+msgstr "أنشئ سمة واستعرضها وانسخ شيفرة Go."
+
+#: gallery.go:261
+msgid "You're all caught up"
+msgstr "لا جديد لديك"
+
+#: gallery.go:261
+msgid "No new notifications since this morning."
+msgstr "لا إشعارات جديدة منذ هذا الصباح."
+
+#: gallery.go:268
+msgid "New version available"
+msgstr "يتوفر إصدار جديد"
+
+#: gallery.go:268
+msgid "Fish 1.1 adds date pickers and menus."
+msgstr "يضيف Fish 1.1 منتقيات التاريخ والقوائم."
+
+#: gallery.go:269
+msgid "Changes saved"
+msgstr "تم حفظ التغييرات"
+
+#: gallery.go:269
+msgid "Your profile was updated."
+msgstr "تم تحديث ملفك الشخصي."
+
+#: gallery.go:270
+msgid "Storage almost full"
+msgstr "مساحة التخزين ممتلئة تقريبًا"
+
+#: gallery.go:270
+msgid "You have used 92% of your 10 GB plan."
+msgstr "استخدمت 92% من خطتك البالغة 10 غيغابايت."
+
+#: gallery.go:271
+msgid "Upload failed"
+msgstr "فشل الرفع"
+
+#: gallery.go:271
+msgid "The server could not be reached. Try again."
+msgstr "تعذّر الوصول إلى الخادم. حاول مرة أخرى."
+
+#: gallery.go:286
+msgid "Project deleted"
+msgstr "تم حذف المشروع"
+
+#: gallery.go:286
+msgid "“Apollo” and its 24 files were removed."
+msgstr "تمت إزالة «Apollo» وملفاته الأربعة والعشرين."
+
+#: gallery.go:300
+msgid "Project created"
+msgstr "تم إنشاء المشروع"
+
+#: gallery.go:300
+msgid "“Untitled project” is ready."
+msgstr "«مشروع بلا عنوان» جاهز."
+
+#: gallery.go:303
+msgid "Export started"
+msgstr "بدأ التصدير"
+
+#: gallery.go:303
+msgid "We'll email you the CSV when it's ready."
+msgstr "سنرسل إليك ملف CSV بالبريد عندما يكون جاهزًا."
+
+#: gallery.go:329
+msgid "Delete “Apollo”?"
+msgstr "هل تريد حذف «Apollo»؟"
+
+#: gallery.go:330
+msgid "This permanently removes the project, its 24 files and its history. This cannot be undone."
+msgstr "سيؤدي هذا إلى إزالة المشروع وملفاته الأربعة والعشرين وسجله نهائيًا. لا يمكن التراجع عن ذلك."
+
+#: gallery.go:332
+msgid "Also delete the linked repository"
+msgstr "احذف المستودع المرتبط أيضًا"
+
+#: gallery.go:334 themeeditor.go:301
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: gallery.go:335
+msgid "Delete project"
+msgstr "حذف المشروع"
+
+#: gallery.go:356
+msgid "COMPONENTS"
+msgstr "المكوّنات"
+
+#: gallery.go:431
+msgid "Fish UI"
+msgstr ""
+
+#: gallery.go:432
+msgid "Modern widgets for Gio"
+msgstr "عناصر واجهة حديثة لـ Gio"
+
+#: gallery.go:445
+msgid "Appearance"
+msgstr "المظهر"
+
+#: gallery.go:604
+msgid "Switch to dark mode"
+msgstr "التبديل إلى الوضع الداكن"
+
+#: gallery.go:606
+msgid "Switch to light mode"
+msgstr "التبديل إلى الوضع الفاتح"
+
+#: gallery.go:617 more.go:599
+msgid "Export"
+msgstr "تصدير"
+
+#: gallery.go:619
+msgid "New project"
+msgstr "مشروع جديد"
+
+#: gallery.go:621 gallery.go:622 pages.go:448 themeeditor.go:306
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: gallery.go:662
+msgid "Light"
+msgstr "فاتح"
+
+#: gallery.go:662 themeeditor.go:264
+msgid "Dark"
+msgstr "داكن"
+
+#: more.go:116 pages.go:364
+msgid "Design"
+msgstr "التصميم"
+
+#: more.go:116
+msgid "Platform"
+msgstr "المنصة"
+
+#: more.go:116
+msgid "Mobile"
+msgstr "الجوّال"
+
+#: more.go:116
+msgid "Growth"
+msgstr "النمو"
+
+#: more.go:116
+msgid "Research"
+msgstr "البحث"
+
+#: more.go:116
+msgid "Security"
+msgstr "الأمن"
+
+#: more.go:117 more.go:875
+msgid "Taipei"
+msgstr "تايبيه"
+
+#: more.go:117
+msgid "Berlin"
+msgstr "برلين"
+
+#: more.go:117
+msgid "Lagos"
+msgstr "لاغوس"
+
+#: more.go:117
+msgid "Tokyo"
+msgstr "طوكيو"
+
+#: more.go:117
+msgid "Toronto"
+msgstr "تورنتو"
+
+#: more.go:117
+msgid "Seoul"
+msgstr "سول"
+
+#: more.go:117
+msgid "Nairobi"
+msgstr "نيروبي"
+
+#: more.go:117
+msgid "Oslo"
+msgstr "أوسلو"
+
+#: more.go:117
+msgid "Austin"
+msgstr "أوستن"
+
+#: more.go:118
+msgid "Argentina"
+msgstr "الأرجنتين"
+
+#: more.go:118
+msgid "Australia"
+msgstr "أستراليا"
+
+#: more.go:118
+msgid "Austria"
+msgstr "النمسا"
+
+#: more.go:118
+msgid "Belgium"
+msgstr "بلجيكا"
+
+#: more.go:118
+msgid "Brazil"
+msgstr "البرازيل"
+
+#: more.go:118
+msgid "Canada"
+msgstr "كندا"
+
+#: more.go:118
+msgid "Chile"
+msgstr "تشيلي"
+
+#: more.go:118
+msgid "Denmark"
+msgstr "الدنمارك"
+
+#: more.go:118
+msgid "Egypt"
+msgstr "مصر"
+
+#: more.go:118
+msgid "Finland"
+msgstr "فنلندا"
+
+#: more.go:118
+msgid "France"
+msgstr "فرنسا"
+
+#: more.go:118
+msgid "Germany"
+msgstr "ألمانيا"
+
+#: more.go:118
+msgid "Ghana"
+msgstr "غانا"
+
+#: more.go:118
+msgid "Greece"
+msgstr "اليونان"
+
+#: more.go:118
+msgid "India"
+msgstr "الهند"
+
+#: more.go:118
+msgid "Indonesia"
+msgstr "إندونيسيا"
+
+#: more.go:118
+msgid "Ireland"
+msgstr "أيرلندا"
+
+#: more.go:118
+msgid "Italy"
+msgstr "إيطاليا"
+
+#: more.go:118
+msgid "Kenya"
+msgstr "كينيا"
+
+#: more.go:118
+msgid "Malaysia"
+msgstr "ماليزيا"
+
+#: more.go:118
+msgid "Mexico"
+msgstr "المكسيك"
+
+#: more.go:118
+msgid "Netherlands"
+msgstr "هولندا"
+
+#: more.go:118
+msgid "New Zealand"
+msgstr "نيوزيلندا"
+
+#: more.go:118
+msgid "Nigeria"
+msgstr "نيجيريا"
+
+#: more.go:118
+msgid "Norway"
+msgstr "النرويج"
+
+#: more.go:118
+msgid "Peru"
+msgstr "بيرو"
+
+#: more.go:118
+msgid "Philippines"
+msgstr "الفلبين"
+
+#: more.go:118
+msgid "Poland"
+msgstr "بولندا"
+
+#: more.go:118
+msgid "Portugal"
+msgstr "البرتغال"
+
+#: more.go:118
+msgid "Singapore"
+msgstr "سنغافورة"
+
+#: more.go:118
+msgid "Spain"
+msgstr "إسبانيا"
+
+#: more.go:118
+msgid "Sweden"
+msgstr "السويد"
+
+#: more.go:118
+msgid "Switzerland"
+msgstr "سويسرا"
+
+#: more.go:118
+msgid "Turkey"
+msgstr "تركيا"
+
+#: more.go:118
+msgid "United Kingdom"
+msgstr "المملكة المتحدة"
+
+#: more.go:118
+msgid "United States"
+msgstr "الولايات المتحدة"
+
+#: more.go:173
+msgid "Write the release notes"
+msgstr "كتابة ملاحظات الإصدار"
+
+#: more.go:173
+msgid "Record the demo video"
+msgstr "تسجيل الفيديو التوضيحي"
+
+#: more.go:173
+msgid "Update the screenshots"
+msgstr "تحديث لقطات الشاشة"
+
+#: more.go:173
+msgid "Tag version 1.2"
+msgstr "وسم الإصدار 1.2"
+
+#: more.go:173
+msgid "Announce on the forum"
+msgstr "الإعلان في المنتدى"
+
+#: more.go:174
+msgid "Design review moved to Friday"
+msgstr "نُقلت مراجعة التصميم إلى الجمعة"
+
+#: more.go:174
+msgid "Your invoice for December"
+msgstr "فاتورتك لشهر ديسمبر"
+
+#: more.go:174
+msgid "New comment on “Fish tables”"
+msgstr "تعليق جديد على «جداول Fish»"
+
+#: more.go:174
+msgid "Weekly digest"
+msgstr "الملخص الأسبوعي"
+
+#: more.go:260
+#, go-format
+msgid "Deleted “%s”"
+msgstr "تم حذف «%s»"
+
+#: more.go:289 more.go:630
+msgid "Menu bar"
+msgstr "شريط القوائم"
+
+#: more.go:293 more.go:298
+msgid "File dialogs"
+msgstr "مربعات حوار الملفات"
+
+#: more.go:293 more.go:298
+msgid "Native dialogs are available in the desktop demo."
+msgstr "تتوفر مربعات الحوار الأصلية في العرض التجريبي لسطح المكتب."
+
+#: more.go:306
+msgid "Could not open"
+msgstr "تعذّر الفتح"
+
+#: more.go:317
+msgid "Account created"
+msgstr "تم إنشاء الحساب"
+
+#: more.go:317
+#, go-format
+msgid "Welcome, %s."
+msgstr "مرحبًا يا %s."
+
+#: more.go:372
+msgid "Opening link"
+msgstr "جارٍ فتح الرابط"
+
+#: more.go:382
+msgid "Data table"
+msgstr "جدول البيانات"
+
+#: more.go:382
+msgid "1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select."
+msgstr "1,000 صف تُرسم عند الحاجة. انقر عنوانًا للترتيب، وانقر صفًا أو استخدم مفاتيح الأسهم للتحديد."
+
+#: more.go:384
+msgid "Name"
+msgstr "الاسم"
+
+#: more.go:385 more.go:770 pages.go:335
+msgid "Team"
+msgstr "الفريق"
+
+#: more.go:386
+msgid "City"
+msgstr "المدينة"
+
+#: more.go:387
+msgid "Age"
+msgstr "العمر"
+
+#: more.go:388
+msgid "Salary"
+msgstr "الراتب"
+
+#: more.go:431
+msgid "No row selected."
+msgstr "لم يُحدَّد أي صف."
+
+#: more.go:433
+#, go-format
+msgid "Selected: %s, %s team in %s."
+msgstr "المحدد: %s، فريق %s في %s."
+
+#: more.go:443
+msgid "Tree view"
+msgstr "عرض شجري"
+
+#: more.go:443
+msgid "Arrow keys move, Right opens a folder and Left closes it."
+msgstr "تتحرك مفاتيح الأسهم، ويفتح السهم الأيمن المجلد ويغلقه الأيسر."
+
+#: more.go:450
+msgid "Accordion"
+msgstr "أكورديون"
+
+#: more.go:450
+msgid "Only one answer stays open at a time."
+msgstr "تبقى إجابة واحدة فقط مفتوحة في كل مرة."
+
+#: more.go:452
+msgid "Is Fish free to use?"
+msgstr "هل استخدام Fish مجاني؟"
+
+#: more.go:452
+msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
+msgstr "نعم. Fish مفتوح المصدر بموجب رخصة Apache 2.0، وGio بموجب Unlicense أو MIT."
+
+#: more.go:453
+msgid "Does it replace Gio?"
+msgstr "هل يحل محل Gio؟"
+
+#: more.go:453
+msgid "No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer."
+msgstr "لا. Fish طبقة عناصر واجهة وسمات فوق تخطيط Gio ونصوصه ومُصيّره على GPU."
+
+#: more.go:454
+msgid "Can I use my own colors?"
+msgstr "هل يمكنني استخدام ألواني؟"
+
+#: more.go:454
+msgid "Pick one of six accents, or build a Scheme from any color you like."
+msgstr "اختر أحد ستة ألوان مميزة، أو أنشئ نظام ألوان من أي لون تحبه."
+
+#: more.go:455
+msgid "Which platforms work?"
+msgstr "ما المنصات المدعومة؟"
+
+#: more.go:455
+msgid "Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web."
+msgstr "كل منصة يدعمها Gio: ويندوز وmacOS ولينكس وأندرويد وiOS والويب."
+
+#: more.go:475
+msgid "Steppers"
+msgstr "مؤشرات الخطوات"
+
+#: more.go:475
+msgid "Show progress through a task, across or down."
+msgstr "يعرض التقدّم في مهمة أفقيًا أو عموديًا."
+
+#: more.go:476
+msgid "Account"
+msgstr "الحساب"
+
+#: more.go:476
+msgid "Workspace"
+msgstr "مساحة العمل"
+
+#: more.go:476
+msgid "Invite team"
+msgstr "دعوة الفريق"
+
+#: more.go:476
+msgid "Done"
+msgstr "تم"
+
+#: more.go:489
+msgid "Next"
+msgstr "التالي"
+
+#: more.go:491
+msgid "Start over"
+msgstr "البدء من جديد"
+
+#: more.go:506
+msgid "Reorder by dragging"
+msgstr "إعادة الترتيب بالسحب"
+
+#: more.go:506
+msgid "Drag a handle, or focus it with Tab and press Up or Down."
+msgstr "اسحب المقبض، أو ركّز عليه بمفتاح Tab واضغط لأعلى أو لأسفل."
+
+#: more.go:518
+msgid "Swipe to delete"
+msgstr "اسحب للحذف"
+
+#: more.go:518
+msgid "Drag a message sideways past a third of its width."
+msgstr "اسحب رسالة جانبيًا لأكثر من ثلث عرضها."
+
+#: more.go:536
+msgid "Bring messages back"
+msgstr "استعادة الرسائل"
+
+#: more.go:547
+msgid "Choose a name and an email address for your account."
+msgstr "اختر اسمًا وعنوان بريد إلكتروني لحسابك."
+
+#: more.go:548
+msgid "Name the workspace your team will share."
+msgstr "سمِّ مساحة العمل التي سيشاركها فريقك."
+
+#: more.go:549
+msgid "Invite people by email. You can skip this for now."
+msgstr "ادعُ الأشخاص بالبريد الإلكتروني. يمكنك تخطي ذلك الآن."
+
+#: more.go:550
+msgid "You're all set. Your workspace is ready."
+msgstr "كل شيء جاهز. مساحة عملك جاهزة."
+
+#: more.go:587
+msgid "File"
+msgstr "ملف"
+
+#: more.go:588
+msgid "New file"
+msgstr "ملف جديد"
+
+#: more.go:589
+msgid "Open…"
+msgstr "فتح…"
+
+#: more.go:590
+msgid "Open recent"
+msgstr "الملفات الأخيرة"
+
+#: more.go:601
+msgid "PNG image"
+msgstr "صورة PNG"
+
+#: more.go:605
+msgid "Quit"
+msgstr "إنهاء"
+
+#: more.go:611
+msgid "Cut"
+msgstr "قص"
+
+#: more.go:612
+msgid "Copy"
+msgstr "نسخ"
+
+#: more.go:613
+msgid "Paste"
+msgstr "لصق"
+
+#: more.go:615
+msgid "View"
+msgstr "عرض"
+
+#: more.go:616
+msgid "Show sidebar"
+msgstr "إظهار الشريط الجانبي"
+
+#: more.go:617
+msgid "Zoom"
+msgstr "التكبير"
+
+#: more.go:618
+msgid "Zoom in"
+msgstr "تكبير"
+
+#: more.go:619
+msgid "Zoom out"
+msgstr "تصغير"
+
+#: more.go:620
+msgid "Actual size"
+msgstr "الحجم الفعلي"
+
+#: more.go:623
+msgid "Help"
+msgstr "مساعدة"
+
+#: more.go:624
+msgid "Documentation"
+msgstr "الوثائق"
+
+#: more.go:625
+msgid "About Fish"
+msgstr "حول Fish"
+
+#: more.go:630
+msgid "Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape."
+msgstr "قوائم سطح مكتب بقوائم فرعية متداخلة. مرّر المؤشر عبر العناوين، أو استخدم مفاتيح الأسهم وEnter وEscape."
+
+#: more.go:640
+msgid "Pick something from the menus above."
+msgstr "اختر شيئًا من القوائم أعلاه."
+
+#: more.go:642
+#, go-format
+msgid "Last picked: %s"
+msgstr "آخر اختيار: %s"
+
+#: more.go:651
+msgid "Markdown"
+msgstr ""
+
+#: more.go:651
+msgid "Edit on the left; the preview renders headings, emphasis, lists, code and links."
+msgstr "حرّر على اليسار، وتعرض المعاينة العناوين والتأكيد والقوائم والشيفرة والروابط."
+
+#: more.go:654
+msgid "Markdown source"
+msgstr "مصدر Markdown"
+
+#: more.go:664
+msgid "Rich text and links"
+msgstr "نص منسّق وروابط"
+
+#: more.go:664
+msgid "Mixed weights, code and inline links in one paragraph."
+msgstr "أوزان خطوط مختلفة وشيفرة وروابط داخل فقرة واحدة."
+
+#: more.go:667
+msgid "Fish keeps "
+msgstr "يحافظ Fish على "
+
+#: more.go:668
+msgid "Gio's speed"
+msgstr "سرعة Gio"
+
+#: more.go:669
+msgid " and adds a modern look. Call "
+msgstr " ويضيف مظهرًا حديثًا. استدعِ "
+
+#: more.go:671
+msgid " once, then use any component. "
+msgstr " مرة واحدة، ثم استخدم أي مكوّن. "
+
+#: more.go:672
+msgid "Read the Gio docs"
+msgstr "اقرأ وثائق Gio"
+
+#: more.go:673
+msgid " or "
+msgstr " أو "
+
+#: more.go:674
+msgid "browse Material 3"
+msgstr "تصفّح Material 3"
+
+#: more.go:681
+msgid "Material 3 guidelines"
+msgstr "إرشادات Material 3"
+
+#: more.go:688
+msgid "Images"
+msgstr "الصور"
+
+#: more.go:688
+msgid "Cover or contain, rounded corners, round avatars and a placeholder."
+msgstr "ملء أو احتواء، وزوايا مستديرة، وصور رمزية دائرية، وعنصر نائب."
+
+#: more.go:696
+msgid "Cover"
+msgstr "ملء"
+
+#: more.go:696
+msgid "Contain"
+msgstr "احتواء"
+
+#: more.go:722
+msgid "Color picker"
+msgstr "منتقي الألوان"
+
+#: more.go:722
+msgid "Drag in the square and along the hue bar, type a hex value or pick a swatch."
+msgstr "اسحب داخل المربع وعلى شريط درجة اللون، أو اكتب قيمة سداسية عشرية، أو اختر عينة."
+
+#: more.go:727
+msgid "Files and colors in forms"
+msgstr "الملفات والألوان في النماذج"
+
+#: more.go:727
+msgid "The file buttons open the system's own dialogs."
+msgstr "تفتح أزرار الملفات مربعات حوار النظام نفسه."
+
+#: more.go:728
+msgid "Attachment"
+msgstr "مرفق"
+
+#: more.go:728
+msgid "Choose a file"
+msgstr "اختر ملفًا"
+
+#: more.go:729
+msgid "PNG, JPG, TXT or Markdown"
+msgstr "PNG أو JPG أو TXT أو Markdown"
+
+#: more.go:731
+msgid "Export folder"
+msgstr "مجلد التصدير"
+
+#: more.go:731
+msgid "Choose a folder"
+msgstr "اختر مجلدًا"
+
+#: more.go:732
+msgid "Where exported files are saved"
+msgstr "مكان حفظ الملفات المصدّرة"
+
+#: more.go:737
+msgid "Brand color"
+msgstr "لون العلامة التجارية"
+
+#: more.go:753
+msgid "Form validation"
+msgstr "التحقق من النموذج"
+
+#: more.go:753
+msgid "Errors appear when you leave a field or submit, then update as you type."
+msgstr "تظهر الأخطاء عند مغادرة الحقل أو الإرسال، ثم تتحدّث أثناء الكتابة."
+
+#: more.go:755 pages.go:278
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#: more.go:755
+msgid "Your name"
+msgstr "اسمك"
+
+#: more.go:756 pages.go:267
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: more.go:757 pages.go:270
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: more.go:757
+msgid "At least 8 characters"
+msgstr "8 أحرف على الأقل"
+
+#: more.go:761
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+#: more.go:769
+msgid "Autocomplete and combo box"
+msgstr "الإكمال التلقائي ومربع التحرير والسرد"
+
+#: more.go:769
+msgid "Type to filter; Up and Down pick, Enter accepts."
+msgstr "اكتب للتصفية، واستخدم السهمين للاختيار وEnter للقبول."
+
+#: more.go:770
+msgid "Pick or type a team"
+msgstr "اختر فريقًا أو اكتبه"
+
+#: more.go:773
+msgid "Start typing, e.g. “ta”"
+msgstr "ابدأ الكتابة، مثل «ta»"
+
+#: more.go:789
+msgid "Page navigation"
+msgstr "التنقل بين الصفحات"
+
+#: more.go:789
+msgid "A stack of pages with animated transitions. Alt+Left goes back."
+msgstr "مجموعة صفحات بانتقالات متحركة. يعود Alt+السهم الأيسر للخلف."
+
+#: more.go:794
+msgid "Shared axis"
+msgstr "محور مشترك"
+
+#: more.go:794
+msgid "Slide over"
+msgstr "انزلاق فوقي"
+
+#: more.go:794
+msgid "Fade"
+msgstr "تلاشي"
+
+#: more.go:810
+msgid "Adaptive layout"
+msgstr "تخطيط متكيّف"
+
+#: more.go:810
+msgid "One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width."
+msgstr "هيكل واحد: شريط سفلي على الهواتف، وشريط جانبي ضيق على الأجهزة اللوحية، وشريط جانبي على أجهزة سطح المكتب، حسب العرض."
+
+#: more.go:816
+msgid "Phone"
+msgstr "هاتف"
+
+#: more.go:816
+msgid "Tablet"
+msgstr "جهاز لوحي"
+
+#: more.go:816
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+#: more.go:830
+msgid "Fish Mail"
+msgstr "بريد Fish"
+
+#: more.go:875
+msgid "Temples, gardens and quiet streets"
+msgstr "معابد وحدائق وشوارع هادئة"
+
+#: more.go:875
+msgid "Hills, trams and the Atlantic"
+msgstr "تلال وترام والمحيط الأطلسي"
+
+#: more.go:875
+msgid "Northern lights and hot springs"
+msgstr "الشفق القطبي والينابيع الحارة"
+
+#: more.go:875
+msgid "Night markets and mountain trails"
+msgstr "أسواق ليلية ومسارات جبلية"
+
+#: more.go:896
+#, go-format
+msgid "%s. Use the back button or Alt+Left to return to the list."
+msgstr "%s. استخدم زر الرجوع أو Alt+السهم الأيسر للعودة إلى القائمة."
+
+#: more.go:905
+msgid "Destinations"
+msgstr "الوجهات"
+
+#: more.go:935
+msgid "Accessibility and language"
+msgstr "إمكانية الوصول واللغة"
+
+#: more.go:935
+msgid "Settings that apply to every component."
+msgstr "إعدادات تنطبق على كل المكوّنات."
+
+#: more.go:937 themeeditor.go:265
+msgid "High contrast"
+msgstr "تباين عالٍ"
+
+#: more.go:938
+msgid "Compact density"
+msgstr "كثافة مضغوطة"
+
+#: more.go:939
+msgid "Performance overlay"
+msgstr "طبقة الأداء"
+
+#: more.go:940
+msgid "Right-to-left layout"
+msgstr "تخطيط من اليمين إلى اليسار"
+
+#: more.go:943
+msgid "Language"
+msgstr "اللغة"
+
+#: more.go:948
+msgid "Changes the gallery's words and Fish's own: placeholders, date names and validation messages. Arabic lays out right to left."
+msgstr "يغيّر كلمات المعرض وكلمات Fish نفسه: النصوص النائبة وأسماء التواريخ ورسائل التحقق. وتُعرض العربية من اليمين إلى اليسار."
+
+#: more.go:955
+msgid "Data binding"
+msgstr "ربط البيانات"
+
+#: more.go:955
+msgid "Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine."
+msgstr "شريطا تمرير ومفتاحان يتشارك كل زوج منهما قيمة واحدة. غيّر أحدهما فيتبعه الآخر، حتى من goroutine أخرى."
+
+#: more.go:960
+#, go-format
+msgid "Shared value: %.0f%%"
+msgstr "القيمة المشتركة: %.0f%%"
+
+#: more.go:965 more.go:966
+msgid "Online"
+msgstr "متصل"
+
+#: more.go:971
+msgid "Change from code"
+msgstr "التغيير من الشيفرة"
+
+#: more.go:990
+msgid "Custom looks"
+msgstr "مظهر مخصص"
+
+#: more.go:990
+msgid "Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is."
+msgstr "يعيد Theme.Override تنسيق مكوّن واحد أو قسم كامل، مثل اسم صنف أو متغيرات CSS، ويترك بقية النافذة كما هي."
+
+#: more.go:994
+msgid "One component"
+msgstr "مكوّن واحد"
+
+#: more.go:998
+msgid "Default"
+msgstr "افتراضي"
+
+#: more.go:1000
+msgid "Red, square"
+msgstr "أحمر، مربع"
+
+#: more.go:1003
+msgid "Pill"
+msgstr "كبسولة"
+
+#: more.go:1006
+msgid "Emerald"
+msgstr "زمردي"
+
+#: more.go:1014
+msgid "A whole section: dark, compact, small corners"
+msgstr "قسم كامل: داكن ومضغوط بزوايا صغيرة"
+
+#: more.go:1019
+msgid "Studio panel"
+msgstr "لوحة الاستوديو"
+
+#: more.go:1020
+msgid "Monitor input"
+msgstr "مراقبة الإدخال"
+
+#: more.go:1024
+msgid "Record"
+msgstr "تسجيل"
+
+#: pages.go:28
+msgid "Monthly revenue"
+msgstr "الإيرادات الشهرية"
+
+#: pages.go:31
+msgid "Active users"
+msgstr "المستخدمون النشطون"
+
+#: pages.go:34
+msgid "Churn rate"
+msgstr "معدل التوقف"
+
+#: pages.go:88
+msgid "vs. last month"
+msgstr "مقارنة بالشهر الماضي"
+
+#: pages.go:119
+msgid "merged “Redesign settings page”"
+msgstr "دمج «إعادة تصميم صفحة الإعدادات»"
+
+#: pages.go:119
+msgid "2 min ago"
+msgstr "قبل دقيقتين"
+
+#: pages.go:120
+msgid "commented on “Dark mode contrast”"
+msgstr "علّق على «تباين الوضع الداكن»"
+
+#: pages.go:120
+msgid "18 min ago"
+msgstr "قبل 18 دقيقة"
+
+#: pages.go:121
+msgid "opened “Tooltip delay is too long”"
+msgstr "فتح «تأخير التلميح طويل جدًا»"
+
+#: pages.go:121
+msgid "1 hour ago"
+msgstr "قبل ساعة"
+
+#: pages.go:122
+msgid "deployed v1.4.2 to production"
+msgstr "نشر الإصدار v1.4.2 في بيئة الإنتاج"
+
+#: pages.go:122
+msgid "3 hours ago"
+msgstr "قبل 3 ساعات"
+
+#: pages.go:123
+msgid "invited 3 people to Apollo"
+msgstr "دعا 3 أشخاص إلى Apollo"
+
+#: pages.go:123
+msgid "Yesterday"
+msgstr "أمس"
+
+#: pages.go:128
+msgid "Recent activity"
+msgstr "النشاط الأخير"
+
+#: pages.go:128
+msgid "What your team did today"
+msgstr "ما فعله فريقك اليوم"
+
+#: pages.go:142
+msgid "Quick settings"
+msgstr "إعدادات سريعة"
+
+#: pages.go:144 pages.go:144
+msgid "Email notifications"
+msgstr "إشعارات البريد الإلكتروني"
+
+#: pages.go:145 pages.go:145
+msgid "Auto-sync files"
+msgstr "مزامنة الملفات تلقائيًا"
+
+#: pages.go:149 pages.go:298
+msgid "Volume"
+msgstr "مستوى الصوت"
+
+#: pages.go:160
+msgid "Projects"
+msgstr "المشاريع"
+
+#: pages.go:160
+msgid "Progress this sprint"
+msgstr "التقدّم في هذا السباق"
+
+#: pages.go:189
+msgid "Variants"
+msgstr "الأنواع"
+
+#: pages.go:189
+msgid "Pick one primary action per view; use the others for everything else."
+msgstr "اختر إجراءً رئيسيًا واحدًا لكل عرض، واستخدم الأنواع الأخرى لكل ما عداه."
+
+#: pages.go:191 pages.go:230 pages.go:533
+msgid "Primary"
+msgstr "أساسي"
+
+#: pages.go:192 pages.go:231
+msgid "Secondary"
+msgstr "ثانوي"
+
+#: pages.go:193 pages.go:232
+msgid "Outline"
+msgstr "محدد"
+
+#: pages.go:194
+msgid "Ghost"
+msgstr "شفاف"
+
+#: pages.go:195 pages.go:233
+msgid "Destructive"
+msgstr "حذف"
+
+#: pages.go:200
+msgid "Sizes"
+msgstr "الأحجام"
+
+#: pages.go:200
+msgid "Small, medium and large share the same proportions."
+msgstr "الصغير والمتوسط والكبير بالنسب نفسها."
+
+#: pages.go:202 pages.go:205
+msgid "Small"
+msgstr "صغير"
+
+#: pages.go:203 pages.go:206 pages.go:304
+msgid "Medium"
+msgstr "متوسط"
+
+#: pages.go:204 pages.go:207
+msgid "Large"
+msgstr "كبير"
+
+#: pages.go:212
+msgid "Icons and loading"
+msgstr "الأيقونات والتحميل"
+
+#: pages.go:212
+msgid "Click “Save changes” to see its loading state."
+msgstr "انقر «حفظ التغييرات» لترى حالة التحميل."
+
+#: pages.go:213
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+#: pages.go:215
+msgid "Continue"
+msgstr "متابعة"
+
+#: pages.go:218
+msgid "Send message"
+msgstr "إرسال رسالة"
+
+#: pages.go:221
+msgid "Download"
+msgstr "تنزيل"
+
+#: pages.go:222
+msgid "Favorite"
+msgstr "المفضلة"
+
+#: pages.go:227 pages.go:344 pages.go:356
+msgid "Disabled"
+msgstr "معطّل"
+
+#: pages.go:227
+msgid "Disabled controls keep their shape but drop their color."
+msgstr "تحتفظ عناصر التحكم المعطّلة بشكلها وتفقد لونها."
+
+#: pages.go:238
+msgid "Icon buttons"
+msgstr "أزرار الأيقونات"
+
+#: pages.go:238
+msgid "Square or round, in any variant. Hover them to see their tooltips."
+msgstr "مربعة أو دائرية بأي نوع. مرّر المؤشر فوقها لترى تلميحاتها."
+
+#: pages.go:266
+msgid "Text fields"
+msgstr "حقول النص"
+
+#: pages.go:266
+msgid "Click into a field to see its focus ring."
+msgstr "انقر داخل حقل لترى حلقة التركيز."
+
+#: pages.go:269
+msgid "We'll never share your email."
+msgstr "لن نشارك بريدك الإلكتروني أبدًا."
+
+#: pages.go:272
+msgid "Use at least 8 characters."
+msgstr "استخدم 8 أحرف على الأقل."
+
+#: pages.go:273
+msgid "Search components…"
+msgstr "ابحث عن المكوّنات…"
+
+#: pages.go:282
+msgid "Workspace ID"
+msgstr "معرّف مساحة العمل"
+
+#: pages.go:287
+msgid "About you"
+msgstr "عنك"
+
+#: pages.go:287
+msgid "Write a few sentences…"
+msgstr "اكتب بضع جمل…"
+
+#: pages.go:292
+msgid "Free and stepped."
+msgstr "حر ومتدرّج."
+
+#: pages.go:304
+msgid "Low"
+msgstr "منخفض"
+
+#: pages.go:304
+msgid "High"
+msgstr "مرتفع"
+
+#: pages.go:304
+msgid "Ultra"
+msgstr "فائق"
+
+#: pages.go:304
+msgid "Max"
+msgstr "أقصى"
+
+#: pages.go:306
+msgid "Render quality"
+msgstr "جودة العرض"
+
+#: pages.go:315
+msgid "Number fields"
+msgstr "حقول الأرقام"
+
+#: pages.go:315
+msgid "Drag sideways to change, Shift for big steps and Alt for small ones; click to type, sums such as 1920/2 included."
+msgstr "اسحب جانبيًا للتغيير، وShift للخطوات الكبيرة وAlt للصغيرة، وانقر للكتابة، بما في ذلك عمليات مثل 1920/2."
+
+#: pages.go:320
+msgid "Opacity"
+msgstr "العتامة"
+
+#: pages.go:322
+msgid "Angle"
+msgstr "الزاوية"
+
+#: pages.go:328
+msgid "Selection"
+msgstr "التحديد"
+
+#: pages.go:328
+msgid "Check boxes, radio buttons and switches, with optional descriptions."
+msgstr "مربعات الاختيار وأزرار الاختيار والمفاتيح، مع أوصاف اختيارية."
+
+#: pages.go:329
+msgid "Product updates"
+msgstr "تحديثات المنتج"
+
+#: pages.go:330
+msgid "A short email when we ship something new."
+msgstr "رسالة قصيرة عندما نطلق شيئًا جديدًا."
+
+#: pages.go:331
+msgid "Free"
+msgstr "مجاني"
+
+#: pages.go:332
+msgid "Up to 3 projects"
+msgstr "حتى 3 مشاريع"
+
+#: pages.go:333
+msgid "Pro"
+msgstr "احترافي"
+
+#: pages.go:334
+msgid "Unlimited projects, $12/month"
+msgstr "مشاريع غير محدودة، 12 دولارًا شهريًا"
+
+#: pages.go:336
+msgid "Shared workspaces and roles"
+msgstr "مساحات عمل مشتركة وأدوار"
+
+#: pages.go:340
+msgid "CHECK BOXES"
+msgstr "مربعات الاختيار"
+
+#: pages.go:341
+msgid "I accept the terms"
+msgstr "أوافق على الشروط"
+
+#: pages.go:343
+msgid "Join the beta"
+msgstr "الانضمام إلى النسخة التجريبية"
+
+#: pages.go:348
+msgid "RADIO BUTTONS"
+msgstr "أزرار الاختيار"
+
+#: pages.go:352
+msgid "SWITCHES"
+msgstr "المفاتيح"
+
+#: pages.go:353
+msgid "Wi-Fi"
+msgstr "واي فاي"
+
+#: pages.go:354
+msgid "Bluetooth"
+msgstr "بلوتوث"
+
+#: pages.go:355
+msgid "Focus mode"
+msgstr "وضع التركيز"
+
+#: pages.go:363
+msgid "Chips"
+msgstr "الشرائح"
+
+#: pages.go:363
+msgid "Toggleable filters."
+msgstr "عوامل تصفية قابلة للتبديل."
+
+#: pages.go:364
+msgid "Engineering"
+msgstr "الهندسة"
+
+#: pages.go:364
+msgid "Marketing"
+msgstr "التسويق"
+
+#: pages.go:364
+msgid "Sales"
+msgstr "المبيعات"
+
+#: pages.go:364
+msgid "Support"
+msgstr "الدعم"
+
+#: pages.go:382
+msgid "Tabs"
+msgstr "علامات التبويب"
+
+#: pages.go:382
+msgid "The indicator slides to the selected tab."
+msgstr "ينزلق المؤشر إلى علامة التبويب المحددة."
+
+#: pages.go:384
+msgid "Overview of the account: plan, usage and billing contact."
+msgstr "نظرة عامة على الحساب: الخطة والاستخدام وجهة اتصال الفوترة."
+
+#: pages.go:385
+msgid "Members can be invited by email and given a role."
+msgstr "يمكن دعوة الأعضاء بالبريد الإلكتروني ومنحهم دورًا."
+
+#: pages.go:386
+msgid "Every change in the last 90 days, newest first."
+msgstr "كل التغييرات في آخر 90 يومًا، الأحدث أولًا."
+
+#: pages.go:387
+msgid "Danger zone: transfer or delete the workspace."
+msgstr "منطقة الخطر: نقل مساحة العمل أو حذفها."
+
+#: pages.go:391
+msgid "General"
+msgstr "عام"
+
+#: pages.go:391
+msgid "Members"
+msgstr "الأعضاء"
+
+#: pages.go:391
+msgid "Activity"
+msgstr "النشاط"
+
+#: pages.go:391
+msgid "Advanced"
+msgstr "متقدم"
+
+#: pages.go:400
+msgid "Segmented controls"
+msgstr "عناصر التحكم المقسمة"
+
+#: pages.go:400
+msgid "For switching views of the same content."
+msgstr "للتبديل بين طرق عرض المحتوى نفسه."
+
+#: pages.go:402
+msgid "Year"
+msgstr "سنة"
+
+#: pages.go:403
+msgid "List"
+msgstr "قائمة"
+
+#: pages.go:403
+msgid "Board"
+msgstr "لوحة"
+
+#: pages.go:408
+msgid "List rows"
+msgstr "صفوف القائمة"
+
+#: pages.go:408
+msgid "Rows highlight on hover and show the selection."
+msgstr "تتميز الصفوف عند تمرير المؤشر وتُظهر التحديد."
+
+#: pages.go:427
+msgid "Avatars"
+msgstr "الصور الرمزية"
+
+#: pages.go:427
+msgid "Initials on a color derived from the name."
+msgstr "الأحرف الأولى على لون مشتق من الاسم."
+
+#: pages.go:448
+msgid "Toasts stack in the corner and dismiss themselves."
+msgstr "تتكدس الإشعارات المنبثقة في الزاوية وتختفي تلقائيًا."
+
+#: pages.go:450
+msgid "Info"
+msgstr "معلومات"
+
+#: pages.go:451 pages.go:534
+msgid "Success"
+msgstr "نجاح"
+
+#: pages.go:452 pages.go:534
+msgid "Warning"
+msgstr "تحذير"
+
+#: pages.go:453
+msgid "Error"
+msgstr "خطأ"
+
+#: pages.go:458
+msgid "Dialog"
+msgstr "مربع حوار"
+
+#: pages.go:458
+msgid "Modal confirmation with a dimmed backdrop. Escape or a click outside closes it."
+msgstr "تأكيد مشروط بخلفية معتمة. يغلقه مفتاح Escape أو النقر خارجه."
+
+#: pages.go:460
+msgid "Delete project…"
+msgstr "حذف المشروع…"
+
+#: pages.go:464
+msgid "Progress"
+msgstr "التقدّم"
+
+#: pages.go:464
+msgid "Determinate bars animate to new values."
+msgstr "تتحرك الأشرطة المحددة إلى القيم الجديدة."
+
+#: pages.go:470
+msgid "Uploading 24 files"
+msgstr "جارٍ رفع 24 ملفًا"
+
+#: pages.go:476
+msgid "Preparing workspace"
+msgstr "جارٍ تجهيز مساحة العمل"
+
+#: pages.go:489
+msgid "Advance progress"
+msgstr "تقديم التقدّم"
+
+#: pages.go:497
+msgid "Badges"
+msgstr "الشارات"
+
+#: pages.go:497
+msgid "Soft, solid and with a status dot."
+msgstr "ناعمة وصلبة ومع نقطة حالة."
+
+#: pages.go:499
+msgid "Draft"
+msgstr "مسودة"
+
+#: pages.go:499
+msgid "In review"
+msgstr "قيد المراجعة"
+
+#: pages.go:499 themeeditor.go:302
+msgid "Active"
+msgstr "نشط"
+
+#: pages.go:499
+msgid "Pending"
+msgstr "معلّق"
+
+#: pages.go:499
+msgid "Failed"
+msgstr "فشل"
+
+#: pages.go:525
+msgid "Color tokens"
+msgstr "رموز الألوان"
+
+#: pages.go:525
+msgid "Generated from the accent; switch the theme or accent in the sidebar."
+msgstr "مولّدة من اللون المميز، بدّل السمة أو اللون المميز من الشريط الجانبي."
+
+#: pages.go:532
+msgid "Background"
+msgstr "الخلفية"
+
+#: pages.go:532
+msgid "Surface"
+msgstr "السطح"
+
+#: pages.go:532
+msgid "Sunken"
+msgstr "غائر"
+
+#: pages.go:532
+msgid "Border"
+msgstr "الحدود"
+
+#: pages.go:533
+msgid "Text"
+msgstr "النص"
+
+#: pages.go:533
+msgid "Text muted"
+msgstr "نص خافت"
+
+#: pages.go:533
+msgid "Primary soft"
+msgstr "أساسي ناعم"
+
+#: pages.go:534
+msgid "Danger"
+msgstr "خطر"
+
+#: pages.go:534
+msgid "Inverse"
+msgstr "معكوس"
+
+#: pages.go:546
+msgid "Type scale"
+msgstr "مقياس الخطوط"
+
+#: pages.go:546
+msgid "Inter, with tuned sizes, weights and line heights."
+msgstr "خط Inter، بأحجام وأوزان وارتفاعات أسطر مضبوطة."
+
+#: pages.go:553
+msgid "Display"
+msgstr "عرض"
+
+#: pages.go:553
+msgid "Title"
+msgstr "عنوان"
+
+#: pages.go:553
+msgid "Heading"
+msgstr "ترويسة"
+
+#: pages.go:554
+msgid "Subheading"
+msgstr "عنوان فرعي"
+
+#: pages.go:554
+msgid "Body"
+msgstr "النص الأساسي"
+
+#: pages.go:554
+msgid "Label"
+msgstr "تسمية"
+
+#: pages.go:554
+msgid "Caption"
+msgstr "تعليق"
+
+#: pages.go:568
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr "نص حكيم له سر قاطع وذو شأن عظيم مكتوب على ثوب أخضر"
+
+#: pages.go:611
+msgid "Apollo website"
+msgstr "موقع Apollo"
+
+#: pages.go:611
+msgid "Mobile app v2"
+msgstr "تطبيق الجوّال v2"
+
+#: pages.go:611
+msgid "Design system"
+msgstr "نظام التصميم"
+
+#: themeeditor.go:146
+msgid "Custom"
+msgstr "مخصص"
+
+#: themeeditor.go:147
+msgid "Comfortable"
+msgstr "مريح"
+
+#: themeeditor.go:147
+msgid "Compact"
+msgstr "مضغوط"
+
+#: themeeditor.go:231
+msgid "Change the theme and see it on a few components. The code below builds the same theme."
+msgstr "غيّر السمة وشاهدها على بعض المكوّنات. تنشئ الشيفرة أدناه السمة نفسها."
+
+#: themeeditor.go:241
+msgid "Code"
+msgstr "الشيفرة"
+
+#: themeeditor.go:241
+msgid "Paste it into your program; it needs only the fish package."
+msgstr "الصقها في برنامجك، فهي لا تحتاج إلا إلى حزمة fish."
+
+#: themeeditor.go:246
+msgid "Copy code"
+msgstr "نسخ الشيفرة"
+
+#: themeeditor.go:266
+msgid "Accent"
+msgstr "اللون المميز"
+
+#: themeeditor.go:277
+#, go-format
+msgid "Corner radius: %v dp"
+msgstr "نصف قطر الزاوية: %v dp"
+
+#: themeeditor.go:278
+#, go-format
+msgid "Type scale: %v%%"
+msgstr "مقياس الخطوط: %v%%"
+
+#: themeeditor.go:283
+msgid "Density"
+msgstr "الكثافة"
+
+#: themeeditor.go:296
+msgid "Preview"
+msgstr "معاينة"
+
+#: themeeditor.go:300
+msgid "Save"
+msgstr "حفظ"
+
+#: themeeditor.go:305
+msgid "Project name"
+msgstr "اسم المشروع"
+
+#: themeeditor.go:305
+msgid "Fish"
+msgstr ""
+
+#: themeeditor.go:307
+msgid "Remember me"
+msgstr "تذكرني"
+
+#: themeeditor.go:310
+msgid "Cards, fields and buttons follow the radius and type scale."
+msgstr "تتبع البطاقات والحقول والأزرار نصف القطر ومقياس الخطوط."
+
+msgid "Shared value"
+msgstr "القيمة المشتركة"
+
+msgid "Input level"
+msgstr "مستوى الإدخال"
+
+msgid "Corner radius"
+msgstr "نصف قطر الزوايا"

@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"gioui.org/f32"
-	"gioui.org/io/input"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/input"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // harness runs frames of a widget tree against a real input router.
@@ -66,6 +66,7 @@ func TestLayoutAll(t *testing.T) {
 		list   widget.List
 		toasts Toaster
 		modal  Modal
+		num    NumberField
 	)
 	e.SingleLine = true
 	list.Axis = layout.Vertical
@@ -89,6 +90,7 @@ func TestLayoutAll(t *testing.T) {
 			"Radio":      Radio(th, &en, "a", "Option A").Layout,
 			"Chip":       Chip(th, &b, "Chip").Layout,
 			"Slider":     Slider(th, &f).Layout,
+			"Number":     NumberInput(th, &num, "W").Layout,
 			"Progress":   ProgressBar(th, &f, 0.5).Layout,
 			"Spinner":    Spinner(th).Layout,
 			"Badge":      Badge(th, Caution, "Pending").Layout,

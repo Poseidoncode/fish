@@ -5,14 +5,15 @@ package fish
 import (
 	"image"
 	"image/color"
+	"time"
 
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Versioned is anything whose Version changes when its contents change,
@@ -45,7 +46,8 @@ type Versioned interface {
 //
 // When the window is laid out with Theme.Root, every press anywhere also
 // refreshes all boundaries, so a button in one place can change what is
-// shown in another. Other state that is not a Value and changes without
+// shown in another. Presses inside Theme.IsolatePresses, such as on a
+// canvas being painted on, are the exception. Other state that is not a Value and changes without
 // the pointer inside, for example from a timer, a key press or another
 // goroutine, must call Invalidate, or be read through a Value.
 type Boundary struct {
@@ -252,6 +254,22 @@ func (b *Boundary) Layout(gtx layout.Context, th *Theme, w layout.Widget, deps .
 						gtx.Execute(op.InvalidateCmd{})
 					}
 				}
+				// Stock Gio drops the screen reader node of an area whose
+				// handler asked for no clicks this frame, even when the
+				// area has a label of its own; the content isn't laid out
+				// to ask, so ask for it. A press can't reach the content
+				// in a replayed frame anyway: it goes live first.
+				for {
+					ev, ok := gtx.Event(pointer.Filter{Target: t, Kinds: pointer.Press | pointer.Release})
+					if !ok {
+						break
+					}
+					if e, ok := ev.(pointer.Event); ok && e.Kind == pointer.Press {
+						b.cached = false
+						b.stable = 0
+						gtx.Execute(op.InvalidateCmd{})
+					}
+				}
 			}
 		}
 		if b.input.poll(gtx, th) {
@@ -432,6 +450,14 @@ func (th *Theme) noteEnum(e *widget.Enum) {
 	if th.boundary != nil {
 		th.boundary.input.enums = append(th.boundary.input.enums, e)
 	}
+}
+
+// InvalidateAt asks for a frame at t, and tells the Boundary being laid
+// out that its content changes over time, so it lays the content out
+// then instead of replaying it. Components that change at set moments,
+// such as a blinking light, use it; a zero t asks for the next frame.
+func (th *Theme) InvalidateAt(gtx layout.Context, t time.Time) {
+	th.invalidate(gtx, op.InvalidateCmd{At: t})
 }
 
 // invalidate asks for another frame, and tells the boundary being laid

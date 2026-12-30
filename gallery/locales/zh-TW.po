@@ -1,0 +1,2323 @@
+# Translation into Chinese (Traditional).
+msgid ""
+msgstr ""
+"Project-Id-Version: gallery\n"
+"Language: zh-TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extra.go:163 extra.go:497
+msgid "Menu"
+msgstr "選單"
+
+#: extra.go:163 extra.go:169
+#, go-format
+msgid "You picked “%s”."
+msgstr "你選了「%s」。"
+
+#: extra.go:166
+msgid "Published"
+msgstr "已發布"
+
+#: extra.go:166
+msgid "Your post is live."
+msgstr "你的貼文已上線。"
+
+#: extra.go:169
+msgid "Split button"
+msgstr "分割按鈕"
+
+#: extra.go:172
+#, go-format
+msgid "New %s"
+msgstr "新增%s"
+
+#: extra.go:176
+msgid "FAB pressed"
+msgstr "已按下浮動按鈕"
+
+#: extra.go:192 extra.go:320 extra.go:494 pages.go:273
+msgid "Search"
+msgstr "搜尋"
+
+#: extra.go:192
+#, go-format
+msgid "Searching for “%s”."
+msgstr "正在搜尋「%s」。"
+
+#: extra.go:216
+msgid "Conversation archived"
+msgstr "對話已封存"
+
+#: extra.go:216 extra.go:519 extra.go:524 more.go:260 more.go:608
+msgid "Undo"
+msgstr "復原"
+
+#: extra.go:225
+msgid "Restored"
+msgstr "已還原"
+
+#: extra.go:225
+msgid "The conversation is back in your inbox."
+msgstr "對話已回到收件匣。"
+
+#: extra.go:231 extra.go:673
+msgid "Learn more"
+msgstr "了解更多"
+
+#: extra.go:231
+msgid "Docs would open here."
+msgstr "這裡會開啟說明文件。"
+
+#: extra.go:237 extra.go:268 more.go:607 pages.go:248
+msgid "Edit"
+msgstr "編輯"
+
+#: extra.go:238
+msgid "Duplicate"
+msgstr "複製一份"
+
+#: extra.go:239 extra.go:524
+msgid "Share"
+msgstr "分享"
+
+#: extra.go:240
+msgid "Move to folder"
+msgstr "移到資料夾"
+
+#: extra.go:242 extra.go:731
+msgid "Archive"
+msgstr "封存"
+
+#: extra.go:243 pages.go:252
+msgid "Delete"
+msgstr "刪除"
+
+#: extra.go:246
+msgid "Schedule for later"
+msgstr "排定稍後發布"
+
+#: extra.go:247
+msgid "Save as draft"
+msgstr "存成草稿"
+
+#: extra.go:248
+msgid "Publish to team only"
+msgstr "只發布給團隊"
+
+#: extra.go:251
+msgid "Photo"
+msgstr "相片"
+
+#: extra.go:252
+msgid "Folder"
+msgstr "資料夾"
+
+#: extra.go:253
+msgid "Note"
+msgstr "筆記"
+
+#: extra.go:255
+msgid "Design tokens"
+msgstr "設計標記"
+
+#: extra.go:255
+msgid "Dark mode"
+msgstr "深色模式"
+
+#: extra.go:255
+msgid "Date picker"
+msgstr "日期選擇器"
+
+#: extra.go:255
+msgid "Dialogs"
+msgstr "對話框"
+
+#: extra.go:255 extra.go:554
+msgid "Navigation rail"
+msgstr "導覽列（側邊）"
+
+#: extra.go:255
+msgid "Segmented buttons"
+msgstr "分段按鈕"
+
+#: extra.go:255 pages.go:292
+msgid "Sliders"
+msgstr "滑桿"
+
+#: extra.go:255
+msgid "Toasts"
+msgstr "快顯通知"
+
+#: extra.go:267
+msgid "Floating action buttons"
+msgstr "浮動動作按鈕"
+
+#: extra.go:267
+msgid "For the main action of a screen. Small, medium, large, tonal and extended."
+msgstr "用於畫面上的主要動作，有小、中、大、色調和延伸五種。"
+
+#: extra.go:270 extra.go:276 pages.go:251
+msgid "Add"
+msgstr "新增"
+
+#: extra.go:272 pages.go:250
+msgid "Star"
+msgstr "加星號"
+
+#: extra.go:279 extra.go:565
+msgid "Compose"
+msgstr "撰寫"
+
+#: extra.go:284
+msgid "FAB menu, split button and button groups"
+msgstr "浮動按鈕選單、分割按鈕和按鈕群組"
+
+#: extra.go:284
+msgid "The FAB menu opens a stack of related actions. The split button's arrow opens a menu."
+msgstr "浮動按鈕選單會展開一組相關動作；分割按鈕的箭頭會開啟選單。"
+
+#: extra.go:290
+msgid "Publish"
+msgstr "發布"
+
+#: extra.go:294 pages.go:402
+msgid "Day"
+msgstr "日"
+
+#: extra.go:294 pages.go:402
+msgid "Week"
+msgstr "週"
+
+#: extra.go:294 pages.go:402
+msgid "Month"
+msgstr "月"
+
+#: extra.go:298 extra.go:519
+msgid "Bold"
+msgstr "粗體"
+
+#: extra.go:298 extra.go:519
+msgid "Italic"
+msgstr "斜體"
+
+#: extra.go:298
+msgid "Underline"
+msgstr "底線"
+
+#: extra.go:320
+msgid "Type to filter suggestions; Enter or a click submits."
+msgstr "輸入文字來篩選建議；按 Enter 或點一下送出。"
+
+#: extra.go:321
+msgid "Search the docs"
+msgstr "搜尋說明文件"
+
+#: extra.go:323
+msgid "Ada Lovelace"
+msgstr ""
+
+#: extra.go:331
+msgid "Range slider and select"
+msgstr "範圍滑桿與下拉選單"
+
+#: extra.go:336 extra.go:716
+msgid "Price per night"
+msgstr "每晚價格"
+
+#: extra.go:337
+#, go-format
+msgid "$%d – $%d"
+msgstr ""
+
+#: extra.go:341 extra.go:713 more.go:326 more.go:773
+msgid "Country"
+msgstr "國家"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Japan"
+msgstr "日本"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "South Korea"
+msgstr "南韓"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Taiwan"
+msgstr "台灣"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Thailand"
+msgstr "泰國"
+
+#: extra.go:341 extra.go:713 more.go:118
+msgid "Vietnam"
+msgstr "越南"
+
+#: extra.go:346
+msgid "More chips"
+msgstr "更多標籤"
+
+#: extra.go:346
+msgid "Assist chips start actions, suggestion chips fill in text, input chips stand for entered items."
+msgstr "輔助標籤會執行動作，建議標籤會填入文字，輸入標籤代表已輸入的項目。"
+
+#: extra.go:359
+msgid "Book a flight"
+msgstr "訂機票"
+
+#: extra.go:360
+msgid "Directions"
+msgstr "路線"
+
+#: extra.go:361
+msgid "Set reminder"
+msgstr "設定提醒"
+
+#: extra.go:373
+msgid "All recipients removed."
+msgstr "已移除所有收件人。"
+
+#: extra.go:397
+msgid "Menus"
+msgstr "選單"
+
+#: extra.go:397
+msgid "Icons, shortcuts, dividers, disabled and destructive items."
+msgstr "圖示、快速鍵、分隔線、停用項目和危險項目。"
+
+#: extra.go:402
+msgid "Actions"
+msgstr "動作"
+
+#: extra.go:409
+msgid "Date and time fields"
+msgstr "日期與時間欄位"
+
+#: extra.go:409
+msgid "Fields that open a calendar or a time picker."
+msgstr "點了會開啟月曆或時間選擇器的欄位。"
+
+#: extra.go:410
+msgid "Check-in"
+msgstr "入住"
+
+#: extra.go:412
+msgid "Arrival time"
+msgstr "抵達時間"
+
+#: extra.go:419
+msgid "24-hour clock"
+msgstr "24 小時制"
+
+#: extra.go:420
+msgid "中文日期"
+msgstr ""
+
+#: extra.go:429 pages.go:403
+msgid "Calendar"
+msgstr "月曆"
+
+#: extra.go:429
+msgid "Range selection: pick a start and an end."
+msgstr "範圍選擇：選一個開始和一個結束日期。"
+
+#: extra.go:440
+msgid "Time picker"
+msgstr "時間選擇器"
+
+#: extra.go:440
+msgid "Scroll, drag or click the wheels."
+msgstr "捲動、拖曳或點選滾輪。"
+
+#: extra.go:447
+msgid "Scroll fields"
+msgstr "滾輪欄位"
+
+#: extra.go:447
+msgid "Any list of options as a wheel."
+msgstr "把任何選項清單做成滾輪。"
+
+#: extra.go:490
+msgid "Top app bars"
+msgstr "頂端應用程式列"
+
+#: extra.go:490
+msgid "Small, centered, medium and large. A tinted bar shows content scrolled under it."
+msgstr "小型、置中、中型和大型。內容捲到下方時，列會加上色調。"
+
+#: extra.go:494 more.go:593 pages.go:253
+msgid "More"
+msgstr "更多"
+
+#: extra.go:499 more.go:494 more.go:881
+msgid "Back"
+msgstr "返回"
+
+#: extra.go:506 extra.go:546 extra.go:562 extra.go:601 extra.go:731 more.go:826
+#: more.go:835
+msgid "Inbox"
+msgstr "收件匣"
+
+#: extra.go:507 pages.go:249
+msgid "Settings"
+msgstr "設定"
+
+#: extra.go:508
+msgid "Photos"
+msgstr "相片"
+
+#: extra.go:509
+msgid "Library"
+msgstr "媒體庫"
+
+#: extra.go:514
+msgid "Toolbars"
+msgstr "工具列"
+
+#: extra.go:514
+msgid "Floating and docked."
+msgstr "浮動與固定。"
+
+#: extra.go:519 extra.go:524 more.go:609
+msgid "Redo"
+msgstr "取消復原"
+
+#: extra.go:520
+msgid "Left"
+msgstr "靠左"
+
+#: extra.go:520
+msgid "Center"
+msgstr "置中"
+
+#: extra.go:520
+msgid "Right"
+msgstr "靠右"
+
+#: extra.go:532
+msgid "Navigation bar"
+msgstr "導覽列"
+
+#: extra.go:532
+msgid "For narrow windows and phones."
+msgstr "用於窄視窗和手機。"
+
+#: extra.go:544 extra.go:560 extra.go:601 more.go:825 more.go:835
+msgid "Home"
+msgstr "首頁"
+
+#: extra.go:545 extra.go:561 extra.go:601 more.go:827 more.go:835
+msgid "Explore"
+msgstr "探索"
+
+#: extra.go:547 extra.go:601 more.go:828 more.go:835
+msgid "Profile"
+msgstr "個人檔案"
+
+#: extra.go:554
+msgid "For medium windows, with an optional FAB."
+msgstr "用於中等寬度的視窗，可加上浮動按鈕。"
+
+#: extra.go:583
+msgid "Carousel"
+msgstr "輪播"
+
+#: extra.go:583
+msgid "Scroll sideways, or use the arrows."
+msgstr "左右捲動，或使用箭頭。"
+
+#: extra.go:590
+msgid "Sheets and drawers"
+msgstr "面板與抽屜"
+
+#: extra.go:590
+msgid "Panels that slide in from an edge of the window."
+msgstr "從視窗邊緣滑入的面板。"
+
+#: extra.go:592
+msgid "Bottom sheet"
+msgstr "底部面板"
+
+#: extra.go:593
+msgid "Side sheet"
+msgstr "側邊面板"
+
+#: extra.go:594
+msgid "Navigation drawer"
+msgstr "導覽抽屜"
+
+#: extra.go:607 more.go:875
+msgid "Kyoto"
+msgstr "京都"
+
+#: extra.go:607
+msgid "Temples and autumn leaves"
+msgstr "寺廟與紅葉"
+
+#: extra.go:608 more.go:875
+msgid "Reykjavík"
+msgstr "雷克雅維克"
+
+#: extra.go:608
+msgid "Northern lights"
+msgstr "極光"
+
+#: extra.go:609 more.go:117 more.go:875
+msgid "Lisbon"
+msgstr "里斯本"
+
+#: extra.go:609
+msgid "Tiles, trams and pastries"
+msgstr "磁磚、電車與甜點"
+
+#: extra.go:610
+msgid "Taroko Gorge"
+msgstr "太魯閣"
+
+#: extra.go:610
+msgid "Marble canyons"
+msgstr "大理石峽谷"
+
+#: extra.go:611
+msgid "Marrakesh"
+msgstr "馬拉喀什"
+
+#: extra.go:611
+msgid "Markets and gardens"
+msgstr "市集與花園"
+
+#: extra.go:612
+msgid "Patagonia"
+msgstr "巴塔哥尼亞"
+
+#: extra.go:612
+msgid "Glaciers and peaks"
+msgstr "冰河與山峰"
+
+#: extra.go:664
+msgid "Snackbar with an action"
+msgstr "附帶動作的提示列"
+
+#: extra.go:664
+msgid "Notifications can offer one action, such as Undo."
+msgstr "通知可以提供一個動作，例如「復原」。"
+
+#: extra.go:666
+msgid "Archive conversation"
+msgstr "封存對話"
+
+#: extra.go:670
+msgid "Rich tooltip"
+msgstr "豐富提示"
+
+#: extra.go:670
+msgid "A tooltip with a title, more text and an action. It stays open while you hover it."
+msgstr "有標題、說明和一個動作的提示；滑鼠停在上面時會保持開啟。"
+
+#: extra.go:672
+msgid "Smart compose"
+msgstr "智慧撰寫"
+
+#: extra.go:672
+msgid "Suggestions appear as you type. Press Tab to accept one, or keep typing to ignore it."
+msgstr "輸入時會出現建議。按 Tab 接受，或繼續輸入來略過。"
+
+#: extra.go:676
+msgid "What is smart compose?"
+msgstr "什麼是智慧撰寫？"
+
+#: extra.go:688
+msgid "Share “Apollo”"
+msgstr "分享「Apollo」"
+
+#: extra.go:690
+msgid "People with the link can view the project. Invite teammates to let them edit."
+msgstr "有連結的人可以檢視這個專案。邀請隊友，讓他們也能編輯。"
+
+#: extra.go:697
+msgid "Can edit"
+msgstr "可編輯"
+
+#: extra.go:705
+msgid "Copy link"
+msgstr "複製連結"
+
+#: extra.go:711
+msgid "Filters"
+msgstr "篩選條件"
+
+#: extra.go:720
+msgid "Free cancellation only"
+msgstr "只顯示可免費取消"
+
+#: extra.go:724 more.go:762 themeeditor.go:247
+msgid "Reset"
+msgstr "重設"
+
+#: extra.go:725
+msgid "Show 128 stays"
+msgstr "顯示 128 個住宿"
+
+#: extra.go:731
+msgid "Starred"
+msgstr "已加星號"
+
+#: extra.go:731
+msgid "Sent"
+msgstr "寄件備份"
+
+#: extra.go:735
+msgid "Mail"
+msgstr "郵件"
+
+#: extra.go:754
+msgid "Black"
+msgstr "黑"
+
+#: extra.go:754
+msgid "Navy"
+msgstr "海軍藍"
+
+#: extra.go:754
+msgid "Olive"
+msgstr "橄欖綠"
+
+#: extra.go:754
+msgid "Sand"
+msgstr "沙色"
+
+#: extra.go:754
+msgid "White"
+msgstr "白"
+
+#: gallery.go:50
+msgid "Overview"
+msgstr "總覽"
+
+#: gallery.go:50
+msgid "A sample dashboard built only from Fish components."
+msgstr "一個只用 Fish 元件做出來的範例儀表板。"
+
+#: gallery.go:51
+msgid "Buttons"
+msgstr "按鈕"
+
+#: gallery.go:51
+msgid "Emphasis levels, sizes, FABs, split buttons and button groups."
+msgstr "強調程度、尺寸、浮動按鈕、分割按鈕和按鈕群組。"
+
+#: gallery.go:52
+msgid "Forms"
+msgstr "表單"
+
+#: gallery.go:52
+msgid "Text fields, sliders, check boxes, radios, switches and chips."
+msgstr "文字欄位、滑桿、核取方塊、單選按鈕、開關和標籤。"
+
+#: gallery.go:53
+msgid "Pickers"
+msgstr "選擇器"
+
+#: gallery.go:53
+msgid "Menus, selects, dates, times and scroll fields."
+msgstr "選單、下拉選單、日期、時間和滾輪欄位。"
+
+#: gallery.go:54
+msgid "Navigation"
+msgstr "導覽"
+
+#: gallery.go:54
+msgid "Tabs, segmented controls, list rows and avatars."
+msgstr "分頁、分段控制項、清單列和頭像。"
+
+#: gallery.go:55
+msgid "App structure"
+msgstr "應用程式結構"
+
+#: gallery.go:55
+msgid "App bars, toolbars, navigation bars and rails, carousels and sheets."
+msgstr "應用程式列、工具列、導覽列、輪播和面板。"
+
+#: gallery.go:56
+msgid "Data"
+msgstr "資料"
+
+#: gallery.go:56
+msgid "Tables, trees, accordions, steppers, reordering and swipe to delete."
+msgstr "表格、樹狀檢視、摺疊面板、步驟、重新排序和滑動刪除。"
+
+#: gallery.go:57
+msgid "Content"
+msgstr "內容"
+
+#: gallery.go:57
+msgid "Menu bars, Markdown, rich text, links, images, colors and files."
+msgstr "選單列、Markdown、豐富文字、連結、圖片、顏色和檔案。"
+
+#: gallery.go:58
+msgid "Feedback"
+msgstr "回饋"
+
+#: gallery.go:58
+msgid "Progress, badges, tooltips, snackbars and dialogs."
+msgstr "進度、徽章、提示、提示列和對話框。"
+
+#: gallery.go:59
+msgid "Foundations"
+msgstr "基礎"
+
+#: gallery.go:59
+msgid "Color tokens and the type scale behind every component."
+msgstr "每個元件背後的顏色標記和字級。"
+
+#: gallery.go:60 themeeditor.go:231
+msgid "Theme editor"
+msgstr "主題編輯器"
+
+#: gallery.go:60
+msgid "Build a theme, preview it and copy the Go code."
+msgstr "建立主題、預覽，並複製 Go 程式碼。"
+
+#: gallery.go:261
+msgid "You're all caught up"
+msgstr "你已看完所有通知"
+
+#: gallery.go:261
+msgid "No new notifications since this morning."
+msgstr "從今天早上起沒有新通知。"
+
+#: gallery.go:268
+msgid "New version available"
+msgstr "有新版本"
+
+#: gallery.go:268
+msgid "Fish 1.1 adds date pickers and menus."
+msgstr "Fish 1.1 新增了日期選擇器和選單。"
+
+#: gallery.go:269
+msgid "Changes saved"
+msgstr "已儲存變更"
+
+#: gallery.go:269
+msgid "Your profile was updated."
+msgstr "你的個人檔案已更新。"
+
+#: gallery.go:270
+msgid "Storage almost full"
+msgstr "儲存空間快滿了"
+
+#: gallery.go:270
+msgid "You have used 92% of your 10 GB plan."
+msgstr "你已用掉 10 GB 方案的 92%。"
+
+#: gallery.go:271
+msgid "Upload failed"
+msgstr "上傳失敗"
+
+#: gallery.go:271
+msgid "The server could not be reached. Try again."
+msgstr "無法連到伺服器，請再試一次。"
+
+#: gallery.go:286
+msgid "Project deleted"
+msgstr "已刪除專案"
+
+#: gallery.go:286
+msgid "“Apollo” and its 24 files were removed."
+msgstr "已移除「Apollo」和其中的 24 個檔案。"
+
+#: gallery.go:300
+msgid "Project created"
+msgstr "已建立專案"
+
+#: gallery.go:300
+msgid "“Untitled project” is ready."
+msgstr "「未命名專案」已準備好。"
+
+#: gallery.go:303
+msgid "Export started"
+msgstr "已開始匯出"
+
+#: gallery.go:303
+msgid "We'll email you the CSV when it's ready."
+msgstr "CSV 準備好後會寄到你的信箱。"
+
+#: gallery.go:329
+msgid "Delete “Apollo”?"
+msgstr "要刪除「Apollo」嗎？"
+
+#: gallery.go:330
+msgid "This permanently removes the project, its 24 files and its history. This cannot be undone."
+msgstr "這會永久移除專案、其中的 24 個檔案和所有紀錄，而且無法復原。"
+
+#: gallery.go:332
+msgid "Also delete the linked repository"
+msgstr "同時刪除連結的儲存庫"
+
+#: gallery.go:334 themeeditor.go:301
+msgid "Cancel"
+msgstr "取消"
+
+#: gallery.go:335
+msgid "Delete project"
+msgstr "刪除專案"
+
+#: gallery.go:356
+msgid "COMPONENTS"
+msgstr "元件"
+
+#: gallery.go:431
+msgid "Fish UI"
+msgstr ""
+
+#: gallery.go:432
+msgid "Modern widgets for Gio"
+msgstr "給 Gio 的現代化元件"
+
+#: gallery.go:445
+msgid "Appearance"
+msgstr "外觀"
+
+#: gallery.go:604
+msgid "Switch to dark mode"
+msgstr "切換到深色模式"
+
+#: gallery.go:606
+msgid "Switch to light mode"
+msgstr "切換到淺色模式"
+
+#: gallery.go:617 more.go:599
+msgid "Export"
+msgstr "匯出"
+
+#: gallery.go:619
+msgid "New project"
+msgstr "新增專案"
+
+#: gallery.go:621 gallery.go:622 pages.go:448 themeeditor.go:306
+msgid "Notifications"
+msgstr "通知"
+
+#: gallery.go:662
+msgid "Light"
+msgstr "淺色"
+
+#: gallery.go:662 themeeditor.go:264
+msgid "Dark"
+msgstr "深色"
+
+#: more.go:116 pages.go:364
+msgid "Design"
+msgstr "設計"
+
+#: more.go:116
+msgid "Platform"
+msgstr "平台"
+
+#: more.go:116
+msgid "Mobile"
+msgstr "行動"
+
+#: more.go:116
+msgid "Growth"
+msgstr "成長"
+
+#: more.go:116
+msgid "Research"
+msgstr "研究"
+
+#: more.go:116
+msgid "Security"
+msgstr "資安"
+
+#: more.go:117 more.go:875
+msgid "Taipei"
+msgstr "台北"
+
+#: more.go:117
+msgid "Berlin"
+msgstr "柏林"
+
+#: more.go:117
+msgid "Lagos"
+msgstr "拉哥斯"
+
+#: more.go:117
+msgid "Tokyo"
+msgstr "東京"
+
+#: more.go:117
+msgid "Toronto"
+msgstr "多倫多"
+
+#: more.go:117
+msgid "Seoul"
+msgstr "首爾"
+
+#: more.go:117
+msgid "Nairobi"
+msgstr "奈洛比"
+
+#: more.go:117
+msgid "Oslo"
+msgstr "奧斯陸"
+
+#: more.go:117
+msgid "Austin"
+msgstr "奧斯汀"
+
+#: more.go:118
+msgid "Argentina"
+msgstr "阿根廷"
+
+#: more.go:118
+msgid "Australia"
+msgstr "澳洲"
+
+#: more.go:118
+msgid "Austria"
+msgstr "奧地利"
+
+#: more.go:118
+msgid "Belgium"
+msgstr "比利時"
+
+#: more.go:118
+msgid "Brazil"
+msgstr "巴西"
+
+#: more.go:118
+msgid "Canada"
+msgstr "加拿大"
+
+#: more.go:118
+msgid "Chile"
+msgstr "智利"
+
+#: more.go:118
+msgid "Denmark"
+msgstr "丹麥"
+
+#: more.go:118
+msgid "Egypt"
+msgstr "埃及"
+
+#: more.go:118
+msgid "Finland"
+msgstr "芬蘭"
+
+#: more.go:118
+msgid "France"
+msgstr "法國"
+
+#: more.go:118
+msgid "Germany"
+msgstr "德國"
+
+#: more.go:118
+msgid "Ghana"
+msgstr "迦納"
+
+#: more.go:118
+msgid "Greece"
+msgstr "希臘"
+
+#: more.go:118
+msgid "India"
+msgstr "印度"
+
+#: more.go:118
+msgid "Indonesia"
+msgstr "印尼"
+
+#: more.go:118
+msgid "Ireland"
+msgstr "愛爾蘭"
+
+#: more.go:118
+msgid "Italy"
+msgstr "義大利"
+
+#: more.go:118
+msgid "Kenya"
+msgstr "肯亞"
+
+#: more.go:118
+msgid "Malaysia"
+msgstr "馬來西亞"
+
+#: more.go:118
+msgid "Mexico"
+msgstr "墨西哥"
+
+#: more.go:118
+msgid "Netherlands"
+msgstr "荷蘭"
+
+#: more.go:118
+msgid "New Zealand"
+msgstr "紐西蘭"
+
+#: more.go:118
+msgid "Nigeria"
+msgstr "奈及利亞"
+
+#: more.go:118
+msgid "Norway"
+msgstr "挪威"
+
+#: more.go:118
+msgid "Peru"
+msgstr "秘魯"
+
+#: more.go:118
+msgid "Philippines"
+msgstr "菲律賓"
+
+#: more.go:118
+msgid "Poland"
+msgstr "波蘭"
+
+#: more.go:118
+msgid "Portugal"
+msgstr "葡萄牙"
+
+#: more.go:118
+msgid "Singapore"
+msgstr "新加坡"
+
+#: more.go:118
+msgid "Spain"
+msgstr "西班牙"
+
+#: more.go:118
+msgid "Sweden"
+msgstr "瑞典"
+
+#: more.go:118
+msgid "Switzerland"
+msgstr "瑞士"
+
+#: more.go:118
+msgid "Turkey"
+msgstr "土耳其"
+
+#: more.go:118
+msgid "United Kingdom"
+msgstr "英國"
+
+#: more.go:118
+msgid "United States"
+msgstr "美國"
+
+#: more.go:173
+msgid "Write the release notes"
+msgstr "撰寫發行說明"
+
+#: more.go:173
+msgid "Record the demo video"
+msgstr "錄製示範影片"
+
+#: more.go:173
+msgid "Update the screenshots"
+msgstr "更新螢幕截圖"
+
+#: more.go:173
+msgid "Tag version 1.2"
+msgstr "標記 1.2 版"
+
+#: more.go:173
+msgid "Announce on the forum"
+msgstr "在論壇上公告"
+
+#: more.go:174
+msgid "Design review moved to Friday"
+msgstr "設計審查改到星期五"
+
+#: more.go:174
+msgid "Your invoice for December"
+msgstr "你的 12 月帳單"
+
+#: more.go:174
+msgid "New comment on “Fish tables”"
+msgstr "「Fish 表格」有新留言"
+
+#: more.go:174
+msgid "Weekly digest"
+msgstr "每週摘要"
+
+#: more.go:260
+#, go-format
+msgid "Deleted “%s”"
+msgstr "已刪除「%s」"
+
+#: more.go:289 more.go:630
+msgid "Menu bar"
+msgstr "選單列"
+
+#: more.go:293 more.go:298
+msgid "File dialogs"
+msgstr "檔案對話框"
+
+#: more.go:293 more.go:298
+msgid "Native dialogs are available in the desktop demo."
+msgstr "系統原生對話框請在桌面版示範中使用。"
+
+#: more.go:306
+msgid "Could not open"
+msgstr "無法開啟"
+
+#: more.go:317
+msgid "Account created"
+msgstr "已建立帳號"
+
+#: more.go:317
+#, go-format
+msgid "Welcome, %s."
+msgstr "歡迎，%s。"
+
+#: more.go:372
+msgid "Opening link"
+msgstr "正在開啟連結"
+
+#: more.go:382
+msgid "Data table"
+msgstr "資料表"
+
+#: more.go:382
+msgid "1,000 rows drawn lazily. Click a header to sort, click a row or use the arrow keys to select."
+msgstr "1,000 列資料按需繪製。點標題排序，點一列或用方向鍵選取。"
+
+#: more.go:384
+msgid "Name"
+msgstr "名稱"
+
+#: more.go:385 more.go:770 pages.go:335
+msgid "Team"
+msgstr "團隊"
+
+#: more.go:386
+msgid "City"
+msgstr "城市"
+
+#: more.go:387
+msgid "Age"
+msgstr "年齡"
+
+#: more.go:388
+msgid "Salary"
+msgstr "薪資"
+
+#: more.go:431
+msgid "No row selected."
+msgstr "未選取任何列。"
+
+#: more.go:433
+#, go-format
+msgid "Selected: %s, %s team in %s."
+msgstr "已選取：%s，%s團隊，%s。"
+
+#: more.go:443
+msgid "Tree view"
+msgstr "樹狀檢視"
+
+#: more.go:443
+msgid "Arrow keys move, Right opens a folder and Left closes it."
+msgstr "方向鍵移動，右鍵展開資料夾，左鍵收合。"
+
+#: more.go:450
+msgid "Accordion"
+msgstr "摺疊面板"
+
+#: more.go:450
+msgid "Only one answer stays open at a time."
+msgstr "一次只會展開一個答案。"
+
+#: more.go:452
+msgid "Is Fish free to use?"
+msgstr "Fish 可以免費使用嗎？"
+
+#: more.go:452
+msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
+msgstr "可以。Fish 採 Apache License 2.0 開源，Gio 則採 Unlicense 或 MIT。"
+
+#: more.go:453
+msgid "Does it replace Gio?"
+msgstr "它會取代 Gio 嗎？"
+
+#: more.go:453
+msgid "No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer."
+msgstr "不會。Fish 是建在 Gio 版面、文字和 GPU 繪圖之上的元件與主題層。"
+
+#: more.go:454
+msgid "Can I use my own colors?"
+msgstr "可以用自己的顏色嗎？"
+
+#: more.go:454
+msgid "Pick one of six accents, or build a Scheme from any color you like."
+msgstr "從六種強調色中挑一種，或用任何喜歡的顏色建立配色。"
+
+#: more.go:455
+msgid "Which platforms work?"
+msgstr "支援哪些平台？"
+
+#: more.go:455
+msgid "Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web."
+msgstr "Gio 支援的所有平台：Windows、macOS、Linux、Android、iOS 和網頁。"
+
+#: more.go:475
+msgid "Steppers"
+msgstr "步驟指示"
+
+#: more.go:475
+msgid "Show progress through a task, across or down."
+msgstr "以橫向或直向顯示工作進度。"
+
+#: more.go:476
+msgid "Account"
+msgstr "帳號"
+
+#: more.go:476
+msgid "Workspace"
+msgstr "工作區"
+
+#: more.go:476
+msgid "Invite team"
+msgstr "邀請團隊"
+
+#: more.go:476
+msgid "Done"
+msgstr "完成"
+
+#: more.go:489
+msgid "Next"
+msgstr "下一步"
+
+#: more.go:491
+msgid "Start over"
+msgstr "重新開始"
+
+#: more.go:506
+msgid "Reorder by dragging"
+msgstr "拖曳重新排序"
+
+#: more.go:506
+msgid "Drag a handle, or focus it with Tab and press Up or Down."
+msgstr "拖曳把手，或用 Tab 選到它後按上、下鍵。"
+
+#: more.go:518
+msgid "Swipe to delete"
+msgstr "滑動刪除"
+
+#: more.go:518
+msgid "Drag a message sideways past a third of its width."
+msgstr "把訊息往旁邊拖超過三分之一寬。"
+
+#: more.go:536
+msgid "Bring messages back"
+msgstr "把訊息找回來"
+
+#: more.go:547
+msgid "Choose a name and an email address for your account."
+msgstr "為帳號選擇名稱和電子郵件地址。"
+
+#: more.go:548
+msgid "Name the workspace your team will share."
+msgstr "為團隊共用的工作區命名。"
+
+#: more.go:549
+msgid "Invite people by email. You can skip this for now."
+msgstr "用電子郵件邀請成員，這一步可以先跳過。"
+
+#: more.go:550
+msgid "You're all set. Your workspace is ready."
+msgstr "都好了，你的工作區已準備就緒。"
+
+#: more.go:587
+msgid "File"
+msgstr "檔案"
+
+#: more.go:588
+msgid "New file"
+msgstr "新增檔案"
+
+#: more.go:589
+msgid "Open…"
+msgstr "開啟…"
+
+#: more.go:590
+msgid "Open recent"
+msgstr "最近開啟"
+
+#: more.go:601
+msgid "PNG image"
+msgstr "PNG 圖片"
+
+#: more.go:605
+msgid "Quit"
+msgstr "結束"
+
+#: more.go:611
+msgid "Cut"
+msgstr "剪下"
+
+#: more.go:612
+msgid "Copy"
+msgstr "複製"
+
+#: more.go:613
+msgid "Paste"
+msgstr "貼上"
+
+#: more.go:615
+msgid "View"
+msgstr "檢視"
+
+#: more.go:616
+msgid "Show sidebar"
+msgstr "顯示側邊欄"
+
+#: more.go:617
+msgid "Zoom"
+msgstr "縮放"
+
+#: more.go:618
+msgid "Zoom in"
+msgstr "放大"
+
+#: more.go:619
+msgid "Zoom out"
+msgstr "縮小"
+
+#: more.go:620
+msgid "Actual size"
+msgstr "實際大小"
+
+#: more.go:623
+msgid "Help"
+msgstr "說明"
+
+#: more.go:624
+msgid "Documentation"
+msgstr "說明文件"
+
+#: more.go:625
+msgid "About Fish"
+msgstr "關於 Fish"
+
+#: more.go:630
+msgid "Desktop menus with nested submenus. Hover across titles, or use the arrow keys, Enter and Escape."
+msgstr "有巢狀子選單的桌面選單。滑過標題，或使用方向鍵、Enter 和 Esc。"
+
+#: more.go:640
+msgid "Pick something from the menus above."
+msgstr "從上面的選單選一項。"
+
+#: more.go:642
+#, go-format
+msgid "Last picked: %s"
+msgstr "上次選的：%s"
+
+#: more.go:651
+msgid "Markdown"
+msgstr ""
+
+#: more.go:651
+msgid "Edit on the left; the preview renders headings, emphasis, lists, code and links."
+msgstr "在左邊編輯；預覽會顯示標題、強調、清單、程式碼和連結。"
+
+#: more.go:654
+msgid "Markdown source"
+msgstr "Markdown 原始碼"
+
+#: more.go:664
+msgid "Rich text and links"
+msgstr "豐富文字與連結"
+
+#: more.go:664
+msgid "Mixed weights, code and inline links in one paragraph."
+msgstr "同一段落中混合字重、程式碼和內嵌連結。"
+
+#: more.go:667
+msgid "Fish keeps "
+msgstr "Fish 保有 "
+
+#: more.go:668
+msgid "Gio's speed"
+msgstr "Gio 的速度"
+
+#: more.go:669
+msgid " and adds a modern look. Call "
+msgstr "，並加上現代化外觀。只要呼叫一次 "
+
+#: more.go:671
+msgid " once, then use any component. "
+msgstr "，就能使用任何元件。"
+
+#: more.go:672
+msgid "Read the Gio docs"
+msgstr "閱讀 Gio 文件"
+
+#: more.go:673
+msgid " or "
+msgstr "或"
+
+#: more.go:674
+msgid "browse Material 3"
+msgstr "瀏覽 Material 3"
+
+#: more.go:681
+msgid "Material 3 guidelines"
+msgstr "Material 3 指南"
+
+#: more.go:688
+msgid "Images"
+msgstr "圖片"
+
+#: more.go:688
+msgid "Cover or contain, rounded corners, round avatars and a placeholder."
+msgstr "填滿或完整顯示、圓角、圓形頭像和預留圖。"
+
+#: more.go:696
+msgid "Cover"
+msgstr "填滿"
+
+#: more.go:696
+msgid "Contain"
+msgstr "完整顯示"
+
+#: more.go:722
+msgid "Color picker"
+msgstr "顏色選擇器"
+
+#: more.go:722
+msgid "Drag in the square and along the hue bar, type a hex value or pick a swatch."
+msgstr "在方塊和色相條上拖曳、輸入十六進位值，或挑一個色票。"
+
+#: more.go:727
+msgid "Files and colors in forms"
+msgstr "表單中的檔案與顏色"
+
+#: more.go:727
+msgid "The file buttons open the system's own dialogs."
+msgstr "檔案按鈕會開啟系統本身的對話框。"
+
+#: more.go:728
+msgid "Attachment"
+msgstr "附件"
+
+#: more.go:728
+msgid "Choose a file"
+msgstr "選擇檔案"
+
+#: more.go:729
+msgid "PNG, JPG, TXT or Markdown"
+msgstr "PNG、JPG、TXT 或 Markdown"
+
+#: more.go:731
+msgid "Export folder"
+msgstr "匯出資料夾"
+
+#: more.go:731
+msgid "Choose a folder"
+msgstr "選擇資料夾"
+
+#: more.go:732
+msgid "Where exported files are saved"
+msgstr "匯出的檔案會存在這裡"
+
+#: more.go:737
+msgid "Brand color"
+msgstr "品牌色"
+
+#: more.go:753
+msgid "Form validation"
+msgstr "表單驗證"
+
+#: more.go:753
+msgid "Errors appear when you leave a field or submit, then update as you type."
+msgstr "離開欄位或送出時會顯示錯誤，之後隨著輸入更新。"
+
+#: more.go:755 pages.go:278
+msgid "Full name"
+msgstr "全名"
+
+#: more.go:755
+msgid "Your name"
+msgstr "你的名字"
+
+#: more.go:756 pages.go:267
+msgid "Email"
+msgstr "電子郵件"
+
+#: more.go:757 pages.go:270
+msgid "Password"
+msgstr "密碼"
+
+#: more.go:757
+msgid "At least 8 characters"
+msgstr "至少 8 個字元"
+
+#: more.go:761
+msgid "Create account"
+msgstr "建立帳號"
+
+#: more.go:769
+msgid "Autocomplete and combo box"
+msgstr "自動完成與組合方塊"
+
+#: more.go:769
+msgid "Type to filter; Up and Down pick, Enter accepts."
+msgstr "輸入來篩選；上下鍵挑選，Enter 確定。"
+
+#: more.go:770
+msgid "Pick or type a team"
+msgstr "選擇或輸入團隊"
+
+#: more.go:773
+msgid "Start typing, e.g. “ta”"
+msgstr "開始輸入，例如「ta」"
+
+#: more.go:789
+msgid "Page navigation"
+msgstr "頁面導覽"
+
+#: more.go:789
+msgid "A stack of pages with animated transitions. Alt+Left goes back."
+msgstr "有轉場動畫的頁面堆疊，Alt+左鍵返回。"
+
+#: more.go:794
+msgid "Shared axis"
+msgstr "共用軸線"
+
+#: more.go:794
+msgid "Slide over"
+msgstr "滑入覆蓋"
+
+#: more.go:794
+msgid "Fade"
+msgstr "淡入淡出"
+
+#: more.go:810
+msgid "Adaptive layout"
+msgstr "自適應版面"
+
+#: more.go:810
+msgid "One scaffold: a bottom bar on phones, a rail on tablets and a sidebar on desktops, chosen by width."
+msgstr "同一個骨架依寬度切換：手機用底部列、平板用側邊導覽、桌面用側邊欄。"
+
+#: more.go:816
+msgid "Phone"
+msgstr "手機"
+
+#: more.go:816
+msgid "Tablet"
+msgstr "平板"
+
+#: more.go:816
+msgid "Desktop"
+msgstr "桌面"
+
+#: more.go:830
+msgid "Fish Mail"
+msgstr ""
+
+#: more.go:875
+msgid "Temples, gardens and quiet streets"
+msgstr "寺廟、庭園和寧靜的街道"
+
+#: more.go:875
+msgid "Hills, trams and the Atlantic"
+msgstr "山丘、電車和大西洋"
+
+#: more.go:875
+msgid "Northern lights and hot springs"
+msgstr "極光與溫泉"
+
+#: more.go:875
+msgid "Night markets and mountain trails"
+msgstr "夜市和山間步道"
+
+#: more.go:896
+#, go-format
+msgid "%s. Use the back button or Alt+Left to return to the list."
+msgstr "%s。按返回按鈕或 Alt+左鍵回到清單。"
+
+#: more.go:905
+msgid "Destinations"
+msgstr "目的地"
+
+#: more.go:935
+msgid "Accessibility and language"
+msgstr "無障礙與語言"
+
+#: more.go:935
+msgid "Settings that apply to every component."
+msgstr "套用到每個元件的設定。"
+
+#: more.go:937 themeeditor.go:265
+msgid "High contrast"
+msgstr "高對比"
+
+#: more.go:938
+msgid "Compact density"
+msgstr "緊湊密度"
+
+#: more.go:939
+msgid "Performance overlay"
+msgstr "效能疊加層"
+
+#: more.go:940
+msgid "Right-to-left layout"
+msgstr "由右至左版面"
+
+#: more.go:943
+msgid "Language"
+msgstr "語言"
+
+#: more.go:948
+msgid "Changes the gallery's words and Fish's own: placeholders, date names and validation messages. Arabic lays out right to left."
+msgstr "改變 gallery 和 Fish 元件本身的文字：提示文字、日期名稱和驗證訊息。阿拉伯文會由右至左排版。"
+
+#: more.go:955
+msgid "Data binding"
+msgstr "資料繫結"
+
+#: more.go:955
+msgid "Two sliders and two toggles share one value each. Change one and the other follows, even from another goroutine."
+msgstr "兩個滑桿和兩個開關各自共用一個值。改其中一個，另一個就跟著變，即使是從別的 goroutine 改的。"
+
+#: more.go:960
+#, go-format
+msgid "Shared value: %.0f%%"
+msgstr "共用值：%.0f%%"
+
+#: more.go:965 more.go:966
+msgid "Online"
+msgstr "上線"
+
+#: more.go:971
+msgid "Change from code"
+msgstr "從程式碼改變"
+
+#: more.go:990
+msgid "Custom looks"
+msgstr "自訂外觀"
+
+#: more.go:990
+msgid "Theme.Override restyles one component or a whole section, like a class name or CSS variables, and leaves the rest of the window as it is."
+msgstr "Theme.Override 可以重新設計一個元件或整個區塊，就像 class 名稱或 CSS 變數，視窗其他部分維持原樣。"
+
+#: more.go:994
+msgid "One component"
+msgstr "單一元件"
+
+#: more.go:998
+msgid "Default"
+msgstr "預設"
+
+#: more.go:1000
+msgid "Red, square"
+msgstr "紅色、方角"
+
+#: more.go:1003
+msgid "Pill"
+msgstr "膠囊形"
+
+#: more.go:1006
+msgid "Emerald"
+msgstr "翡翠綠"
+
+#: more.go:1014
+msgid "A whole section: dark, compact, small corners"
+msgstr "整個區塊：深色、緊湊、小圓角"
+
+#: more.go:1019
+msgid "Studio panel"
+msgstr "錄音室面板"
+
+#: more.go:1020
+msgid "Monitor input"
+msgstr "監聽輸入"
+
+#: more.go:1024
+msgid "Record"
+msgstr "錄音"
+
+#: pages.go:28
+msgid "Monthly revenue"
+msgstr "月營收"
+
+#: pages.go:31
+msgid "Active users"
+msgstr "活躍使用者"
+
+#: pages.go:34
+msgid "Churn rate"
+msgstr "流失率"
+
+#: pages.go:88
+msgid "vs. last month"
+msgstr "相較上月"
+
+#: pages.go:119
+msgid "merged “Redesign settings page”"
+msgstr "合併了「重新設計設定頁」"
+
+#: pages.go:119
+msgid "2 min ago"
+msgstr "2 分鐘前"
+
+#: pages.go:120
+msgid "commented on “Dark mode contrast”"
+msgstr "在「深色模式對比」留言"
+
+#: pages.go:120
+msgid "18 min ago"
+msgstr "18 分鐘前"
+
+#: pages.go:121
+msgid "opened “Tooltip delay is too long”"
+msgstr "開了「提示延遲太長」"
+
+#: pages.go:121
+msgid "1 hour ago"
+msgstr "1 小時前"
+
+#: pages.go:122
+msgid "deployed v1.4.2 to production"
+msgstr "將 v1.4.2 部署到正式環境"
+
+#: pages.go:122
+msgid "3 hours ago"
+msgstr "3 小時前"
+
+#: pages.go:123
+msgid "invited 3 people to Apollo"
+msgstr "邀請 3 人加入 Apollo"
+
+#: pages.go:123
+msgid "Yesterday"
+msgstr "昨天"
+
+#: pages.go:128
+msgid "Recent activity"
+msgstr "最近動態"
+
+#: pages.go:128
+msgid "What your team did today"
+msgstr "團隊今天做了什麼"
+
+#: pages.go:142
+msgid "Quick settings"
+msgstr "快速設定"
+
+#: pages.go:144 pages.go:144
+msgid "Email notifications"
+msgstr "電子郵件通知"
+
+#: pages.go:145 pages.go:145
+msgid "Auto-sync files"
+msgstr "自動同步檔案"
+
+#: pages.go:149 pages.go:298
+msgid "Volume"
+msgstr "音量"
+
+#: pages.go:160
+msgid "Projects"
+msgstr "專案"
+
+#: pages.go:160
+msgid "Progress this sprint"
+msgstr "本次衝刺的進度"
+
+#: pages.go:189
+msgid "Variants"
+msgstr "樣式"
+
+#: pages.go:189
+msgid "Pick one primary action per view; use the others for everything else."
+msgstr "每個畫面只選一個主要動作，其他情況用其餘樣式。"
+
+#: pages.go:191 pages.go:230 pages.go:533
+msgid "Primary"
+msgstr "主要"
+
+#: pages.go:192 pages.go:231
+msgid "Secondary"
+msgstr "次要"
+
+#: pages.go:193 pages.go:232
+msgid "Outline"
+msgstr "外框"
+
+#: pages.go:194
+msgid "Ghost"
+msgstr "透明"
+
+#: pages.go:195 pages.go:233
+msgid "Destructive"
+msgstr "危險"
+
+#: pages.go:200
+msgid "Sizes"
+msgstr "尺寸"
+
+#: pages.go:200
+msgid "Small, medium and large share the same proportions."
+msgstr "小、中、大使用相同的比例。"
+
+#: pages.go:202 pages.go:205
+msgid "Small"
+msgstr "小"
+
+#: pages.go:203 pages.go:206 pages.go:304
+msgid "Medium"
+msgstr "中"
+
+#: pages.go:204 pages.go:207
+msgid "Large"
+msgstr "大"
+
+#: pages.go:212
+msgid "Icons and loading"
+msgstr "圖示與載入中"
+
+#: pages.go:212
+msgid "Click “Save changes” to see its loading state."
+msgstr "點「儲存變更」看看載入中的樣子。"
+
+#: pages.go:213
+msgid "Save changes"
+msgstr "儲存變更"
+
+#: pages.go:215
+msgid "Continue"
+msgstr "繼續"
+
+#: pages.go:218
+msgid "Send message"
+msgstr "傳送訊息"
+
+#: pages.go:221
+msgid "Download"
+msgstr "下載"
+
+#: pages.go:222
+msgid "Favorite"
+msgstr "加入最愛"
+
+#: pages.go:227 pages.go:344 pages.go:356
+msgid "Disabled"
+msgstr "已停用"
+
+#: pages.go:227
+msgid "Disabled controls keep their shape but drop their color."
+msgstr "停用的控制項保留形狀，但不顯示顏色。"
+
+#: pages.go:238
+msgid "Icon buttons"
+msgstr "圖示按鈕"
+
+#: pages.go:238
+msgid "Square or round, in any variant. Hover them to see their tooltips."
+msgstr "方形或圓形，任何樣式皆可。滑鼠移過去可看到提示。"
+
+#: pages.go:266
+msgid "Text fields"
+msgstr "文字欄位"
+
+#: pages.go:266
+msgid "Click into a field to see its focus ring."
+msgstr "點進欄位可看到焦點框。"
+
+#: pages.go:269
+msgid "We'll never share your email."
+msgstr "我們絕不會分享你的電子郵件。"
+
+#: pages.go:272
+msgid "Use at least 8 characters."
+msgstr "請至少使用 8 個字元。"
+
+#: pages.go:273
+msgid "Search components…"
+msgstr "搜尋元件…"
+
+#: pages.go:282
+msgid "Workspace ID"
+msgstr "工作區 ID"
+
+#: pages.go:287
+msgid "About you"
+msgstr "關於你"
+
+#: pages.go:287
+msgid "Write a few sentences…"
+msgstr "寫幾句話…"
+
+#: pages.go:292
+msgid "Free and stepped."
+msgstr "連續與分段。"
+
+#: pages.go:304
+msgid "Low"
+msgstr "低"
+
+#: pages.go:304
+msgid "High"
+msgstr "高"
+
+#: pages.go:304
+msgid "Ultra"
+msgstr "極高"
+
+#: pages.go:304
+msgid "Max"
+msgstr "最大"
+
+#: pages.go:306
+msgid "Render quality"
+msgstr "繪圖品質"
+
+#: pages.go:315
+msgid "Number fields"
+msgstr "數字欄位"
+
+#: pages.go:315
+msgid "Drag sideways to change, Shift for big steps and Alt for small ones; click to type, sums such as 1920/2 included."
+msgstr "左右拖曳來改變，Shift 大步調整、Alt 小步調整；點一下即可輸入，也能輸入 1920/2 這類算式。"
+
+#: pages.go:320
+msgid "Opacity"
+msgstr "不透明度"
+
+#: pages.go:322
+msgid "Angle"
+msgstr "角度"
+
+#: pages.go:328
+msgid "Selection"
+msgstr "選取"
+
+#: pages.go:328
+msgid "Check boxes, radio buttons and switches, with optional descriptions."
+msgstr "核取方塊、單選按鈕和開關，可加上說明。"
+
+#: pages.go:329
+msgid "Product updates"
+msgstr "產品更新"
+
+#: pages.go:330
+msgid "A short email when we ship something new."
+msgstr "推出新功能時寄一封簡短的信。"
+
+#: pages.go:331
+msgid "Free"
+msgstr "免費"
+
+#: pages.go:332
+msgid "Up to 3 projects"
+msgstr "最多 3 個專案"
+
+#: pages.go:333
+msgid "Pro"
+msgstr "專業版"
+
+#: pages.go:334
+msgid "Unlimited projects, $12/month"
+msgstr "不限專案數，每月 12 美元"
+
+#: pages.go:336
+msgid "Shared workspaces and roles"
+msgstr "共用工作區與角色"
+
+#: pages.go:340
+msgid "CHECK BOXES"
+msgstr "核取方塊"
+
+#: pages.go:341
+msgid "I accept the terms"
+msgstr "我接受條款"
+
+#: pages.go:343
+msgid "Join the beta"
+msgstr "加入測試版"
+
+#: pages.go:348
+msgid "RADIO BUTTONS"
+msgstr "單選按鈕"
+
+#: pages.go:352
+msgid "SWITCHES"
+msgstr "開關"
+
+#: pages.go:353
+msgid "Wi-Fi"
+msgstr ""
+
+#: pages.go:354
+msgid "Bluetooth"
+msgstr "藍牙"
+
+#: pages.go:355
+msgid "Focus mode"
+msgstr "專注模式"
+
+#: pages.go:363
+msgid "Chips"
+msgstr "標籤"
+
+#: pages.go:363
+msgid "Toggleable filters."
+msgstr "可切換的篩選條件。"
+
+#: pages.go:364
+msgid "Engineering"
+msgstr "工程"
+
+#: pages.go:364
+msgid "Marketing"
+msgstr "行銷"
+
+#: pages.go:364
+msgid "Sales"
+msgstr "業務"
+
+#: pages.go:364
+msgid "Support"
+msgstr "客服"
+
+#: pages.go:382
+msgid "Tabs"
+msgstr "分頁"
+
+#: pages.go:382
+msgid "The indicator slides to the selected tab."
+msgstr "指示條會滑到選取的分頁。"
+
+#: pages.go:384
+msgid "Overview of the account: plan, usage and billing contact."
+msgstr "帳號總覽：方案、用量和帳務聯絡人。"
+
+#: pages.go:385
+msgid "Members can be invited by email and given a role."
+msgstr "可以用電子郵件邀請成員並指派角色。"
+
+#: pages.go:386
+msgid "Every change in the last 90 days, newest first."
+msgstr "過去 90 天的所有變更，最新的在前。"
+
+#: pages.go:387
+msgid "Danger zone: transfer or delete the workspace."
+msgstr "危險區域：轉移或刪除工作區。"
+
+#: pages.go:391
+msgid "General"
+msgstr "一般"
+
+#: pages.go:391
+msgid "Members"
+msgstr "成員"
+
+#: pages.go:391
+msgid "Activity"
+msgstr "動態"
+
+#: pages.go:391
+msgid "Advanced"
+msgstr "進階"
+
+#: pages.go:400
+msgid "Segmented controls"
+msgstr "分段控制項"
+
+#: pages.go:400
+msgid "For switching views of the same content."
+msgstr "用來切換同一內容的不同檢視。"
+
+#: pages.go:402
+msgid "Year"
+msgstr "年"
+
+#: pages.go:403
+msgid "List"
+msgstr "清單"
+
+#: pages.go:403
+msgid "Board"
+msgstr "看板"
+
+#: pages.go:408
+msgid "List rows"
+msgstr "清單列"
+
+#: pages.go:408
+msgid "Rows highlight on hover and show the selection."
+msgstr "滑鼠移過時會反白，也會顯示選取狀態。"
+
+#: pages.go:427
+msgid "Avatars"
+msgstr "頭像"
+
+#: pages.go:427
+msgid "Initials on a color derived from the name."
+msgstr "用姓名縮寫，底色依名字計算。"
+
+#: pages.go:448
+msgid "Toasts stack in the corner and dismiss themselves."
+msgstr "快顯通知會堆疊在角落，並自動消失。"
+
+#: pages.go:450
+msgid "Info"
+msgstr "資訊"
+
+#: pages.go:451 pages.go:534
+msgid "Success"
+msgstr "成功"
+
+#: pages.go:452 pages.go:534
+msgid "Warning"
+msgstr "警告"
+
+#: pages.go:453
+msgid "Error"
+msgstr "錯誤"
+
+#: pages.go:458
+msgid "Dialog"
+msgstr "對話框"
+
+#: pages.go:458
+msgid "Modal confirmation with a dimmed backdrop. Escape or a click outside closes it."
+msgstr "背景變暗的確認對話框。按 Esc 或點外面即可關閉。"
+
+#: pages.go:460
+msgid "Delete project…"
+msgstr "刪除專案…"
+
+#: pages.go:464
+msgid "Progress"
+msgstr "進度"
+
+#: pages.go:464
+msgid "Determinate bars animate to new values."
+msgstr "確定進度條會以動畫移到新數值。"
+
+#: pages.go:470
+msgid "Uploading 24 files"
+msgstr "正在上傳 24 個檔案"
+
+#: pages.go:476
+msgid "Preparing workspace"
+msgstr "正在準備工作區"
+
+#: pages.go:489
+msgid "Advance progress"
+msgstr "推進進度"
+
+#: pages.go:497
+msgid "Badges"
+msgstr "徽章"
+
+#: pages.go:497
+msgid "Soft, solid and with a status dot."
+msgstr "柔和、實心和帶狀態點的樣式。"
+
+#: pages.go:499
+msgid "Draft"
+msgstr "草稿"
+
+#: pages.go:499
+msgid "In review"
+msgstr "審查中"
+
+#: pages.go:499 themeeditor.go:302
+msgid "Active"
+msgstr "使用中"
+
+#: pages.go:499
+msgid "Pending"
+msgstr "待處理"
+
+#: pages.go:499
+msgid "Failed"
+msgstr "失敗"
+
+#: pages.go:525
+msgid "Color tokens"
+msgstr "顏色標記"
+
+#: pages.go:525
+msgid "Generated from the accent; switch the theme or accent in the sidebar."
+msgstr "由強調色產生；可在側邊欄切換主題或強調色。"
+
+#: pages.go:532
+msgid "Background"
+msgstr "背景"
+
+#: pages.go:532
+msgid "Surface"
+msgstr "表面"
+
+#: pages.go:532
+msgid "Sunken"
+msgstr "凹陷"
+
+#: pages.go:532
+msgid "Border"
+msgstr "邊框"
+
+#: pages.go:533
+msgid "Text"
+msgstr "文字"
+
+#: pages.go:533
+msgid "Text muted"
+msgstr "次要文字"
+
+#: pages.go:533
+msgid "Primary soft"
+msgstr "主要（柔和）"
+
+#: pages.go:534
+msgid "Danger"
+msgstr "危險"
+
+#: pages.go:534
+msgid "Inverse"
+msgstr "反色"
+
+#: pages.go:546
+msgid "Type scale"
+msgstr "字級"
+
+#: pages.go:546
+msgid "Inter, with tuned sizes, weights and line heights."
+msgstr "使用 Inter 字型，並調整過大小、字重和行高。"
+
+#: pages.go:553
+msgid "Display"
+msgstr "展示"
+
+#: pages.go:553
+msgid "Title"
+msgstr "標題"
+
+#: pages.go:553
+msgid "Heading"
+msgstr "大標"
+
+#: pages.go:554
+msgid "Subheading"
+msgstr "小標"
+
+#: pages.go:554
+msgid "Body"
+msgstr "內文"
+
+#: pages.go:554
+msgid "Label"
+msgstr "標籤"
+
+#: pages.go:554
+msgid "Caption"
+msgstr "說明文字"
+
+#: pages.go:568
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr "敏捷的棕色狐狸跳過了懶狗"
+
+#: pages.go:611
+msgid "Apollo website"
+msgstr "Apollo 網站"
+
+#: pages.go:611
+msgid "Mobile app v2"
+msgstr "行動 App v2"
+
+#: pages.go:611
+msgid "Design system"
+msgstr "設計系統"
+
+#: themeeditor.go:146
+msgid "Custom"
+msgstr "自訂"
+
+#: themeeditor.go:147
+msgid "Comfortable"
+msgstr "寬鬆"
+
+#: themeeditor.go:147
+msgid "Compact"
+msgstr "緊湊"
+
+#: themeeditor.go:231
+msgid "Change the theme and see it on a few components. The code below builds the same theme."
+msgstr "調整主題，在幾個元件上看效果。下方的程式碼會建立同樣的主題。"
+
+#: themeeditor.go:241
+msgid "Code"
+msgstr "程式碼"
+
+#: themeeditor.go:241
+msgid "Paste it into your program; it needs only the fish package."
+msgstr "貼到你的程式裡；只需要 fish 套件。"
+
+#: themeeditor.go:246
+msgid "Copy code"
+msgstr "複製程式碼"
+
+#: themeeditor.go:266
+msgid "Accent"
+msgstr "強調色"
+
+#: themeeditor.go:277
+#, go-format
+msgid "Corner radius: %v dp"
+msgstr "圓角：%v dp"
+
+#: themeeditor.go:278
+#, go-format
+msgid "Type scale: %v%%"
+msgstr "字級：%v%%"
+
+#: themeeditor.go:283
+msgid "Density"
+msgstr "密度"
+
+#: themeeditor.go:296
+msgid "Preview"
+msgstr "預覽"
+
+#: themeeditor.go:300
+msgid "Save"
+msgstr "儲存"
+
+#: themeeditor.go:305
+msgid "Project name"
+msgstr "專案名稱"
+
+#: themeeditor.go:305
+msgid "Fish"
+msgstr ""
+
+#: themeeditor.go:307
+msgid "Remember me"
+msgstr "記住我"
+
+#: themeeditor.go:310
+msgid "Cards, fields and buttons follow the radius and type scale."
+msgstr "卡片、欄位和按鈕都會依照圓角和字級變化。"
+
+msgid "Shared value"
+msgstr "共用的值"
+
+msgid "Input level"
+msgstr "輸入音量"
+
+msgid "Corner radius"
+msgstr "圓角半徑"

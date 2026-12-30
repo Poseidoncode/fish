@@ -1,0 +1,32 @@
+# [[.Title]]
+
+[[.Description]] Made with [Fish](https://github.com/Poseidoncode/fish)
+from the `[[.Template]]` template.
+
+```sh
+fish run              # build and start; add -watch to restart when files change
+go test ./...         # the window's tests run without a display
+fish build -targets all
+```
+
+On Linux without a display, run the screenshot tests with
+`EGL_PLATFORM=surfaceless go test ./...`. The first run records
+`internal/ui/testdata/screen-*.png`; commit them, and later runs compare
+against them. After an intended change to the look, record them again
+with `go test ./internal/ui -run Screens -update`. The Arabic screenshot
+checks the right-to-left layout and needs a font with Arabic letters.
+
+`fish.json` holds the name, identifier, version and icon that
+packaging uses. Replace `icon.png` with your own (1024 × 1024 is best).
+
+## Where things are
+
+- `main.go` opens the window and runs the frame loop.
+- `internal/ui` is the window itself; it knows nothing of the operating
+  system, so its tests click, type and take screenshots without one.
+- `locales` holds the translations, one PO file per language. After
+  changing the window's words, run `fish i18n update`; `fish i18n new fr`
+  starts another language, and `fish i18n check` finds broken
+  translations. The program follows the system's language; a PO file in
+  a `locales` folder next to the installed program adds or fixes one.
+  See https://github.com/Poseidoncode/fish/blob/main/docs/i18n.md.

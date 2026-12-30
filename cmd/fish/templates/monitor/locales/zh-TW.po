@@ -1,0 +1,63 @@
+# Translation into Chinese (Traditional).
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: zh-TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: internal/ui/ui.go:154
+#, go-format
+msgid "Oven temperature above %.0f °C"
+msgstr "爐溫超過 %.0f °C"
+
+#: internal/ui/ui.go:244 internal/ui/ui.go:295
+msgid "Temperature"
+msgstr "溫度"
+
+#: internal/ui/ui.go:245
+msgid "Warning"
+msgstr "警戒"
+
+#: internal/ui/ui.go:246
+#, go-format
+msgid "Alarm %.0f °C"
+msgstr "警報 %.0f °C"
+
+#: internal/ui/ui.go:265
+msgid "Line 1"
+msgstr "一號產線"
+
+#. TRANSLATORS: the production line's name and how many alarms wait.
+#: internal/ui/ui.go:268
+#, go-format
+msgid "Line 1 · %d to acknowledge"
+msgid_plural "Line 1 · %d to acknowledge"
+msgstr[0] "一號產線 · %d 筆待確認"
+
+#: internal/ui/ui.go:275 main.go:92
+msgid "Pause"
+msgstr "暫停"
+
+#: internal/ui/ui.go:301
+msgid "Pressure"
+msgstr "壓力"
+
+#: internal/ui/ui.go:307
+msgid "Flow"
+msgstr "流量"
+
+#: internal/ui/ui.go:313
+msgid "Oven TT-101"
+msgstr "爐 TT-101"
+
+#: main.go:91
+#, go-format
+msgid "Show %s"
+msgstr "顯示 %s"
+
+#: main.go:94
+msgid "Quit"
+msgstr "結束"

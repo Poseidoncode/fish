@@ -7,15 +7,15 @@ import (
 	"image/color"
 	"time"
 
-	"gioui.org/f32"
-	"gioui.org/io/event"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Toaster holds the queue of transient notifications of a window.
@@ -218,9 +218,13 @@ func closeButton(gtx layout.Context, th *Theme, c *widget.Clickable, size unit.D
 		semantic.DescriptionOp(th.Strings.Close).Add(gtx.Ops)
 		st := clickState(gtx, th, c)
 		s := gtx.Dp(size)
+		// In Touch density the target grows; the cross stays its size.
+		t := gtx.Dp(th.dense(size))
+		o := op.Offset(image.Pt((t-s)/2, (t-s)/2)).Push(gtx.Ops)
 		fillCircle(gtx, image.Pt(s/2, s/2), s/2, stateOverlay(th.Scheme.Text, st.hover, st.press))
 		drawCross(gtx, float32(s), float32(gtx.Dp(1.5)), Mix(th.Scheme.TextSubtle, th.Scheme.Text, st.hover))
-		return layout.Dimensions{Size: image.Pt(s, s)}
+		o.Pop()
+		return layout.Dimensions{Size: image.Pt(t, t)}
 	})
 }
 

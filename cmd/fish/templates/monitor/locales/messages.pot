@@ -1,0 +1,62 @@
+# Words to translate, collected by "fish i18n extract".
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: internal/ui/ui.go:154
+#, go-format
+msgid "Oven temperature above %.0f °C"
+msgstr ""
+
+#: internal/ui/ui.go:244 internal/ui/ui.go:295
+msgid "Temperature"
+msgstr ""
+
+#: internal/ui/ui.go:245
+msgid "Warning"
+msgstr ""
+
+#: internal/ui/ui.go:246
+#, go-format
+msgid "Alarm %.0f °C"
+msgstr ""
+
+#: internal/ui/ui.go:265
+msgid "Line 1"
+msgstr ""
+
+#. TRANSLATORS: the production line's name and how many alarms wait.
+#: internal/ui/ui.go:268
+#, go-format
+msgid "Line 1 · %d to acknowledge"
+msgid_plural "Line 1 · %d to acknowledge"
+msgstr[0] ""
+msgstr[1] ""
+
+#: internal/ui/ui.go:275 main.go:92
+msgid "Pause"
+msgstr ""
+
+#: internal/ui/ui.go:301
+msgid "Pressure"
+msgstr ""
+
+#: internal/ui/ui.go:307
+msgid "Flow"
+msgstr ""
+
+#: internal/ui/ui.go:313
+msgid "Oven TT-101"
+msgstr ""
+
+#: main.go:91
+#, go-format
+msgid "Show %s"
+msgstr ""
+
+#: main.go:94
+msgid "Quit"
+msgstr ""

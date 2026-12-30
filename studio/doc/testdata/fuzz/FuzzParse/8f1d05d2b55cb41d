@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("package A\nimport(\" /layout\"\n\"0/paint\"\n\"00/charts\"\n\"controls\"\n\"0/data\"\n\"0/fish\")\ntype Monitor struct{}\nfunc A(A){data.A}\nfunc(A*Monitor)Layout(){paint.A(func(){0((func(){0(func(){controls.A(0(charts.A))})})%layout.A(fish.A) )})}")

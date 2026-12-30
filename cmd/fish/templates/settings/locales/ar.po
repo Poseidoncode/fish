@@ -1,0 +1,106 @@
+# Translation into Arabic.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n == 0) ? 0 : (n == 1) ? 1 : (n == 2) ? 2 : (n % 100 >= 3 && n % 100 <= 10) ? 3 : (n % 100 >= 11 && n % 100 <= 99) ? 4 : 5;\n"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:255
+msgid "General"
+msgstr "عام"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:220
+msgid "Appearance"
+msgstr "المظهر"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:242
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:249
+msgid "About"
+msgstr "حول"
+
+#: internal/ui/ui.go:151
+msgid "System language"
+msgstr "لغة النظام"
+
+#: internal/ui/ui.go:182
+msgid "Not saved"
+msgstr "لم يُحفظ"
+
+#: internal/ui/ui.go:185
+msgid "Settings saved"
+msgstr "تم حفظ الإعدادات"
+
+#: internal/ui/ui.go:189
+msgid "Saved settings could not be read"
+msgstr "تعذّرت قراءة الإعدادات المحفوظة"
+
+#: internal/ui/ui.go:221
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+#: internal/ui/ui.go:228
+msgid "Accent color"
+msgstr "اللون المميز"
+
+#: internal/ui/ui.go:234
+#, go-format
+msgid "Text size: %d%%"
+msgstr "حجم النص: %d%%"
+
+#: internal/ui/ui.go:236
+msgid "Takes effect the next time the program starts."
+msgstr "يسري عند تشغيل البرنامج في المرة القادمة."
+
+#: internal/ui/ui.go:243
+msgid "Tell me about new versions"
+msgstr "أخبرني بالإصدارات الجديدة"
+
+#: internal/ui/ui.go:244
+msgid "Send a weekly summary"
+msgstr "أرسل ملخصًا أسبوعيًا"
+
+#: internal/ui/ui.go:245
+msgid "Play a sound"
+msgstr "تشغيل صوت"
+
+#: internal/ui/ui.go:251
+msgid "Made with Fish, a widget library for Gio."
+msgstr "صُنع باستخدام Fish، مكتبة عناصر واجهة لـ Gio."
+
+#: internal/ui/ui.go:256
+msgid "Display name"
+msgstr "الاسم المعروض"
+
+#: internal/ui/ui.go:258
+msgid "Email (optional)"
+msgstr "البريد الإلكتروني (اختياري)"
+
+#: internal/ui/ui.go:259
+msgid "Used only for the weekly summary."
+msgstr "يُستخدم للملخص الأسبوعي فقط."
+
+#: internal/ui/ui.go:263
+msgid "Language"
+msgstr "اللغة"
+
+#: internal/ui/ui.go:273
+msgid "All changes saved"
+msgstr "تم حفظ كل التغييرات"
+
+#: internal/ui/ui.go:275
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+#: internal/ui/ui.go:278
+msgid "Save"
+msgstr "حفظ"
+
+#: internal/ui/ui.go:279
+msgid "Revert"
+msgstr "تراجع"

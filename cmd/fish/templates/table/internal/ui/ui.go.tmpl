@@ -1,0 +1,236 @@
+// Package ui is the window of [[.Title]]. It knows nothing of the
+// operating system, so its tests run without a display.
+package ui
+
+import (
+	"context"
+	"io"
+	"strings"
+
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
+
+	"github.com/Poseidoncode/fish/data"
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/i18n"
+)
+
+// columnTitles are the table's column names; they are translated when
+// drawn.
+var columnTitles = []string{i18n.Mark("SKU"), i18n.Mark("Name"), i18n.Mark("Category"), i18n.Mark("Stock"), i18n.Mark("Price")}
+
+// UI is the window's state. It lives across frames; styles are made
+// every frame.
+type UI struct {
+	th    *fish.Theme
+	items []Item
+	// view sorts and filters the items in the background; the grid
+	// shows it, however many rows there are.
+	view     *data.View
+	search   fish.Search
+	category fish.Select
+	grid     data.Grid
+	split    fish.Split
+	export   widget.Clickable
+	toasts   fish.Toaster
+	list     widget.List
+
+	wantExport bool
+
+	// The columns and filter choices in the window's language, made
+	// again when it changes.
+	lang       string
+	trTitles   []string
+	trCategory []string
+}
+
+// translated makes the columns' titles and the filter's choices in the
+// window's language.
+func (u *UI) translated() {
+	if u.lang == Tr.Language() && u.trTitles != nil {
+		return
+	}
+	u.lang = Tr.Language()
+	u.trTitles = u.trTitles[:0]
+	for _, t := range columnTitles {
+		u.trTitles = append(u.trTitles, Tr.T(t))
+	}
+	u.trCategory = append(u.trCategory[:0], Tr.T("All categories"))
+	for _, c := range Categories {
+		u.trCategory = append(u.trCategory, Tr.T(c))
+	}
+	// Categories are shown translated.
+	u.grid.Refresh()
+}
+
+// New returns the window's state for items.
+func New(th *fish.Theme, items []Item) *UI {
+	u := &UI{th: th, items: items}
+	u.view = data.NewView(Frame(items))
+	u.category.Selected = 0
+	u.split.Ratio = 0.68
+	u.list.Axis = layout.Vertical
+	return u
+}
+
+// SetInvalidate makes results of sorting and filtering, which run in the
+// background, show at once; pass the window's Invalidate.
+func (u *UI) SetInvalidate(f func()) { u.view.OnChange = f }
+
+// filter applies the search and the category.
+func (u *UI) filter() {
+	var fs []data.Filter
+	if q := strings.TrimSpace(u.search.Editor.Text()); q != "" {
+		fs = append(fs, data.Contains(q, colSKU, colName, colCategory))
+	}
+	if s := u.category.Selected; s > 0 {
+		fs = append(fs, data.Equals(colCategory, Categories[s-1]))
+	}
+	switch len(fs) {
+	case 0:
+		u.view.SetFilter(nil)
+	case 1:
+		u.view.SetFilter(fs[0])
+	default:
+		u.view.SetFilter(data.And(fs...))
+	}
+}
+
+// Shown returns the number of rows that pass the search and the filter.
+func (u *UI) Shown() int { return u.view.Count() }
+
+// Selected returns the selected item, if any.
+func (u *UI) Selected() (*Item, bool) {
+	if k, ok := u.grid.Selection(); ok && k >= 0 && int(k) < len(u.items) {
+		return &u.items[k], true
+	}
+	return nil, false
+}
+
+// ExportRequested reports, once, that the user asked for a CSV file.
+func (u *UI) ExportRequested() bool {
+	w := u.wantExport
+	u.wantExport = false
+	return w
+}
+
+// WriteCSV writes the rows shown, in the order shown.
+func (u *UI) WriteCSV(w io.Writer) error {
+	return data.WriteCSV(context.Background(), w, u.view)
+}
+
+// Done tells the user how an export went.
+func (u *UI) Done(err error) {
+	if err != nil {
+		u.toasts.Push(fish.Critical, Tr.T("Export failed"), err.Error())
+		return
+	}
+	u.toasts.Push(fish.Positive, Tr.T("Exported"), Tr.N("%d row written.", "%d rows written.", u.view.Count()))
+}
+
+// Layout draws the window.
+func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
+	paint.Fill(gtx.Ops, u.th.Scheme.Background)
+	u.translated()
+	th := u.th
+	if u.export.Clicked(gtx) {
+		u.wantExport = true
+	}
+	full := gtx.Constraints.Max
+	layout.UniformInset(fish.S6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+			layout.Rigid(u.toolbar),
+			layout.Rigid(fish.Gap(fish.S2)),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return fish.Text(th, fish.Caption, u.count()).Muted().Layout(gtx)
+			}),
+			layout.Rigid(fish.Gap(fish.S4)),
+			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+				s := fish.SplitOf(th, &u.split, u.drawTable, u.detail)
+				s.MinFirst, s.MinSecond = 320, 240
+				return s.Layout(gtx)
+			}),
+		)
+	})
+	gtx.Constraints = layout.Exact(full)
+	return fish.Toasts(th, &u.toasts).Layout(gtx)
+}
+
+// count says how many items are shown, with the theme's number marks.
+func (u *UI) count() string {
+	nf := u.th.Strings.Numbers
+	shown := string(nf.Append(nil, float64(u.view.Count()), 0))
+	all := string(nf.Append(nil, float64(len(u.items)), 0))
+	// TRANSLATORS: %[2]s is the number of items shown, %[3]s of all items.
+	return Tr.N("%[2]s of %[3]s item", "%[2]s of %[3]s items", len(u.items), shown, all)
+}
+
+func (u *UI) toolbar(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+		layout.Rigid(fish.Text(th, fish.Title, "[[gostr .Title]]").Layout),
+		layout.Rigid(fish.Gap(fish.S5)),
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(380))
+			gtx.Constraints.Min.X = min(gtx.Constraints.Min.X, gtx.Constraints.Max.X)
+			return fish.SearchBar(th, &u.search, Tr.T("Search SKU, name or category")).Layout(gtx)
+		}),
+		layout.Rigid(fish.Gap(fish.S4)),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Dp(180)
+			gtx.Constraints.Max.X = gtx.Constraints.Min.X
+			return fish.SelectField(th, &u.category, "", u.trCategory...).Layout(gtx)
+		}),
+		layout.Rigid(fish.Gap(fish.S4)),
+		layout.Rigid(fish.OutlineButton(th, &u.export, Tr.T("Export CSV")).Layout),
+	)
+}
+
+func (u *UI) drawTable(gtx layout.Context) layout.Dimensions {
+	// The search bar and the filter were laid out above, so a change made
+	// this frame takes effect at once.
+	if u.search.Changed() || u.category.Changed() {
+		u.filter()
+	}
+	g := data.GridView(u.th, &u.grid, u.view)
+	g.Titles = u.trTitles
+	g.Striped = true
+	return g.Layout(gtx)
+}
+
+func (u *UI) detail(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	return layout.Inset{Left: fish.S4}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return fish.Card(th).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			it, ok := u.Selected()
+			if !ok {
+				return fish.Column(gtx, fish.S2,
+					fish.Text(th, fish.Subheading, Tr.T("No item selected")).Layout,
+					fish.Text(th, fish.Body, Tr.T("Pick a row to see its details. Arrow keys move the selection.")).Muted().Layout,
+				)
+			}
+			field := func(label, value string) layout.Widget {
+				return func(gtx layout.Context) layout.Dimensions {
+					return fish.Column(gtx, 2,
+						fish.Text(th, fish.Caption, label).Muted().Layout,
+						fish.Text(th, fish.Body, value).Layout,
+					)
+				}
+			}
+			return fish.Column(gtx, fish.S4,
+				fish.Text(th, fish.Subheading, it.Name).Layout,
+				func(gtx layout.Context) layout.Dimensions {
+					if it.Low() {
+						return fish.Badge(th, fish.Caution, Tr.T("Low stock")).Layout(gtx)
+					}
+					return fish.Badge(th, fish.Positive, Tr.T("In stock")).Layout(gtx)
+				},
+				field(Tr.T("SKU"), it.SKU),
+				field(Tr.T("Category"), Tr.T(it.Category)),
+				field(Tr.T("Stock"), it.stockText),
+				field(Tr.T("Price"), it.priceText),
+			)
+		})
+	})
+}

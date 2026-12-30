@@ -3,19 +3,19 @@
 package fish
 
 import (
-	"gioui.org/io/event"
-	"gioui.org/io/pointer"
-	"gioui.org/op/clip"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/op/clip"
 	"image"
 	"sort"
 
-	"gioui.org/io/key"
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/text"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // Table is the state of a data table: scroll position, sort column and
@@ -36,6 +36,8 @@ type Table struct {
 	sortedBy [2]int
 	rowCount int
 	changed  bool
+	// selKey is the key of the selected row, when TableStyle.Key is set.
+	selKey   any
 	init     bool
 	focusKey int
 }
@@ -81,7 +83,13 @@ type TableStyle struct {
 	Less func(a, b, col int) bool
 	// Striped tints every other row.
 	Striped bool
-	th      *Theme
+	// Key, if set, returns a value that identifies a data row, such as a
+	// record ID. When the rows change, for example after filtering, the
+	// selection then follows the row with the same key, or is cleared if
+	// it is gone. Without Key, the selection is a row index and stays on
+	// the same index.
+	Key func(row int) any
+	th  *Theme
 }
 
 // DataTable returns a table of rows rows.
@@ -100,6 +108,34 @@ func TableText(th *Theme, s string, align text.Alignment) layout.Widget {
 	}
 }
 
+// rememberKey records the key of the selected row, for followKey.
+func (s TableStyle) rememberKey() {
+	t := s.State
+	if t.Selected >= 0 && t.Selected < s.Rows {
+		t.selKey = s.Key(t.Selected)
+	} else {
+		t.selKey = nil
+	}
+}
+
+// followKey moves the selection to the row whose key was selected, after
+// the rows changed.
+func (s TableStyle) followKey() {
+	t := s.State
+	if t.selKey == nil {
+		return
+	}
+	for i := 0; i < s.Rows; i++ {
+		if s.Key(i) == t.selKey {
+			if t.Selected != i {
+				t.Selected = i
+			}
+			return
+		}
+	}
+	t.Selected, t.selKey = -1, nil
+}
+
 // less reports whether data row a comes before b in the current order.
 func (s TableStyle) less(a, b int) bool {
 	if s.State.SortDescending {
@@ -116,6 +152,41 @@ func (s TableStyle) sorted() bool {
 			return false
 		}
 	}
+	return true
+}
+
+// sortAppended sorts rows added at the end into the sorted order, for a
+// table that grows, such as a live log: a full sort of every row in
+// every frame costs far more. The rows of the old order may have changed
+// too, so the result is checked to be exactly what a full stable sort
+// gives, ordered by value and then by row; sortAppended reports false,
+// leaving the order to be made again, when it isn't.
+func (s TableStyle) sortAppended() bool {
+	t := s.State
+	old := t.order
+	add := make([]int, 0, s.Rows-len(old))
+	for i := len(old); i < s.Rows; i++ {
+		add = append(add, i)
+	}
+	sort.SliceStable(add, func(i, j int) bool { return s.less(add[i], add[j]) })
+	merged := make([]int, 0, s.Rows)
+	i := 0
+	for _, r := range add {
+		// After the old rows equal to r: they come first, as their rows
+		// are lower.
+		j := i + sort.Search(len(old)-i, func(k int) bool { return s.less(r, old[i+k]) })
+		merged = append(merged, old[i:j]...)
+		merged = append(merged, r)
+		i = j
+	}
+	merged = append(merged, old[i:]...)
+	for k := 1; k < len(merged); k++ {
+		a, b := merged[k-1], merged[k]
+		if s.less(b, a) || !s.less(a, b) && a > b {
+			return false
+		}
+	}
+	t.order = merged
 	return true
 }
 
@@ -148,13 +219,20 @@ func (s TableStyle) update(gtx layout.Context) {
 		t.Resort() // the data changed
 	}
 	if len(t.order) != s.Rows || t.sortedBy != [2]int{t.SortColumn, desc} || t.rowCount != s.Rows {
-		t.rowCount = s.Rows
-		t.order = t.order[:0]
-		for i := 0; i < s.Rows; i++ {
-			t.order = append(t.order, i)
+		if s.Key != nil && t.rowCount != s.Rows || s.Key != nil && t.rowCount == -1 {
+			s.followKey()
 		}
-		if t.SortColumn >= 0 && s.Less != nil {
-			sort.SliceStable(t.order, func(i, j int) bool { return s.less(t.order[i], t.order[j]) })
+		grown := t.SortColumn >= 0 && s.Less != nil && t.sortedBy == [2]int{t.SortColumn, desc} &&
+			t.rowCount == len(t.order) && len(t.order) > 0 && s.Rows > len(t.order)
+		t.rowCount = s.Rows
+		if !grown || !s.sortAppended() {
+			t.order = t.order[:0]
+			for i := 0; i < s.Rows; i++ {
+				t.order = append(t.order, i)
+			}
+			if t.SortColumn >= 0 && s.Less != nil {
+				sort.SliceStable(t.order, func(i, j int) bool { return s.less(t.order[i], t.order[j]) })
+			}
 		}
 		t.sortedBy = [2]int{t.SortColumn, desc}
 	}
@@ -265,6 +343,9 @@ func (s TableStyle) widths(total int, gtx layout.Context) []int {
 
 // Layout draws the header row and the visible rows.
 func (s TableStyle) Layout(gtx layout.Context) layout.Dimensions {
+	if s.Key != nil {
+		defer s.rememberKey()
+	}
 	th := s.th
 	sc := &th.Scheme
 	t := s.State

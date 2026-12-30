@@ -3,17 +3,17 @@
 package fish
 
 import (
-	"gioui.org/gesture"
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/semantic"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/semantic"
 	"image"
 
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // SliderStyle draws a horizontal slider over widget.Float, whose Value is
@@ -22,6 +22,9 @@ type SliderStyle struct {
 	Float *widget.Float
 	// Steps, if above 1, snaps the value to that many intervals.
 	Steps int
+	// Label names the slider for screen readers, such as "Volume"; they
+	// read the value after it. The program draws any visible label.
+	Label string
 	th    *Theme
 }
 
@@ -29,6 +32,9 @@ type SliderStyle struct {
 func Slider(th *Theme, f *widget.Float) SliderStyle {
 	return SliderStyle{Float: f, th: th}
 }
+
+// WithLabel returns the slider with the name screen readers read.
+func (s SliderStyle) WithLabel(label string) SliderStyle { s.Label = label; return s }
 
 // Layout draws the slider across the available width.
 func (s SliderStyle) Layout(gtx layout.Context) layout.Dimensions {
@@ -81,6 +87,9 @@ func (s SliderStyle) Layout(gtx layout.Context) layout.Dimensions {
 			pass := pointer.PassOp{}.Push(gtx.Ops)
 			event.Op(gtx.Ops, s.Float)
 			pass.Pop()
+		}
+		if s.Label != "" {
+			semantic.LabelOp(s.Label).Add(gtx.Ops)
 		}
 		semantic.DescriptionOp(percent(s.Float.Value)).Add(gtx.Ops)
 		pointer.CursorPointer.Add(gtx.Ops)

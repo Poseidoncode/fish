@@ -3,16 +3,16 @@
 package fish
 
 import (
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/semantic"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/semantic"
 	"image"
 	"time"
 
-	"gioui.org/gesture"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op/clip"
+	"github.com/Poseidoncode/loaves/gesture"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
 )
 
 // RangeSlider is the state of a slider with two thumbs that select a span.
@@ -65,6 +65,9 @@ type RangeSliderStyle struct {
 	State *RangeSlider
 	// Steps, if above 1, snaps both values to that many intervals.
 	Steps int
+	// Label names the slider for screen readers, such as "Price"; they
+	// read the range after it.
+	Label string
 	th    *Theme
 }
 
@@ -72,6 +75,9 @@ type RangeSliderStyle struct {
 func RangeSliderOf(th *Theme, r *RangeSlider) RangeSliderStyle {
 	return RangeSliderStyle{State: r, th: th}
 }
+
+// WithLabel returns the slider with the name screen readers read.
+func (s RangeSliderStyle) WithLabel(label string) RangeSliderStyle { s.Label = label; return s }
 
 // Layout draws the slider across the available width.
 func (s RangeSliderStyle) Layout(gtx layout.Context) layout.Dimensions {
@@ -198,6 +204,9 @@ func (s RangeSliderStyle) Layout(gtx layout.Context) layout.Dimensions {
 		pass := pointer.PassOp{}.Push(gtx.Ops)
 		event.Op(gtx.Ops, &r.High)
 		pass.Pop()
+	}
+	if s.Label != "" {
+		semantic.LabelOp(s.Label).Add(gtx.Ops)
 	}
 	semantic.DescriptionOp(percent(r.Low) + " – " + percent(r.High)).Add(gtx.Ops)
 	pointer.CursorPointer.Add(gtx.Ops)

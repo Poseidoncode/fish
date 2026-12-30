@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gioui.org/font"
+	"github.com/Poseidoncode/loaves/font"
 )
 
 func TestCollection(t *testing.T) {
@@ -53,5 +53,17 @@ func TestLoadOneInstalled(t *testing.T) {
 func TestLoadMissing(t *testing.T) {
 	if _, err := LoadOne(filepath.Join(t.TempDir(), "none.ttc"), "CJK"); err == nil {
 		t.Error("no error for a missing file")
+	}
+}
+
+func TestForLanguage(t *testing.T) {
+	if ForLanguage("de") != "" || ForLanguage("en-US") != "" {
+		t.Error("Inter covers German and English")
+	}
+	if got := ForLanguage("ja-JP"); got != FindCJK() {
+		t.Errorf("ja: %q", got)
+	}
+	if got := ForLanguage("ar_EG"); got != FindArabic() {
+		t.Errorf("ar: %q", got)
 	}
 }

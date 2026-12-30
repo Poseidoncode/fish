@@ -1,0 +1,106 @@
+# Translation into German.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:255
+msgid "General"
+msgstr "Allgemein"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:220
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:242
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: internal/ui/ui.go:21 internal/ui/ui.go:249
+msgid "About"
+msgstr "Über"
+
+#: internal/ui/ui.go:151
+msgid "System language"
+msgstr "Systemsprache"
+
+#: internal/ui/ui.go:182
+msgid "Not saved"
+msgstr "Nicht gespeichert"
+
+#: internal/ui/ui.go:185
+msgid "Settings saved"
+msgstr "Einstellungen gespeichert"
+
+#: internal/ui/ui.go:189
+msgid "Saved settings could not be read"
+msgstr "Gespeicherte Einstellungen konnten nicht gelesen werden"
+
+#: internal/ui/ui.go:221
+msgid "Dark mode"
+msgstr "Dunkelmodus"
+
+#: internal/ui/ui.go:228
+msgid "Accent color"
+msgstr "Akzentfarbe"
+
+#: internal/ui/ui.go:234
+#, go-format
+msgid "Text size: %d%%"
+msgstr "Textgröße: %d %%"
+
+#: internal/ui/ui.go:236
+msgid "Takes effect the next time the program starts."
+msgstr "Wirkt beim nächsten Start des Programms."
+
+#: internal/ui/ui.go:243
+msgid "Tell me about new versions"
+msgstr "Über neue Versionen informieren"
+
+#: internal/ui/ui.go:244
+msgid "Send a weekly summary"
+msgstr "Wöchentliche Zusammenfassung senden"
+
+#: internal/ui/ui.go:245
+msgid "Play a sound"
+msgstr "Ton abspielen"
+
+#: internal/ui/ui.go:251
+msgid "Made with Fish, a widget library for Gio."
+msgstr "Erstellt mit Fish, einer Widget-Bibliothek für Gio."
+
+#: internal/ui/ui.go:256
+msgid "Display name"
+msgstr "Anzeigename"
+
+#: internal/ui/ui.go:258
+msgid "Email (optional)"
+msgstr "E-Mail (optional)"
+
+#: internal/ui/ui.go:259
+msgid "Used only for the weekly summary."
+msgstr "Nur für die wöchentliche Zusammenfassung."
+
+#: internal/ui/ui.go:263
+msgid "Language"
+msgstr "Sprache"
+
+#: internal/ui/ui.go:273
+msgid "All changes saved"
+msgstr "Alle Änderungen gespeichert"
+
+#: internal/ui/ui.go:275
+msgid "Unsaved changes"
+msgstr "Ungespeicherte Änderungen"
+
+#: internal/ui/ui.go:278
+msgid "Save"
+msgstr "Speichern"
+
+#: internal/ui/ui.go:279
+msgid "Revert"
+msgstr "Zurücksetzen"

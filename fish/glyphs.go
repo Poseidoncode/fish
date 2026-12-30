@@ -7,17 +7,18 @@ import (
 	"image/color"
 	"math"
 
-	"gioui.org/f32"
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // GlyphKind names a built-in line icon. Glyphs are drawn with strokes, so
 // they stay sharp at any size and need no icon font.
 type GlyphKind uint8
 
+// The glyphs, named after what they show.
 const (
 	GlyphChevronLeft GlyphKind = iota
 	GlyphChevronRight

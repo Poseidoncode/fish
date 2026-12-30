@@ -1,0 +1,103 @@
+{
+  "components": [
+    {
+      "name": "Charts",
+      "module": "github.com/Poseidoncode/fish/charts",
+      "summary": "Line, area, bar and scatter charts and sparklines, with axes, tooltips, zoom and pan by mouse or touch, live data and screen reader summaries.",
+      "summaryZh": "折線、面積、長條、散佈圖與走勢線，有座標軸、提示、可用滑鼠或觸控縮放平移、即時資料，以及給螢幕閱讀器的摘要。",
+      "category": "Charts",
+      "license": "Apache-2.0",
+      "maintainer": "Fish maintainers",
+      "repo": "https://github.com/Poseidoncode/fish/tree/main/charts",
+      "docs": "https://pkg.go.dev/github.com/Poseidoncode/fish/charts",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos",
+        "android",
+        "ios",
+        "web"
+      ],
+      "status": "experimental",
+      "checks": {
+        "tests": true,
+        "fishtest": false,
+        "screenReader": true,
+        "steadyFrame": true
+      }
+    },
+    {
+      "name": "Desktop integration",
+      "module": "github.com/Poseidoncode/fish/fishapp",
+      "summary": "Tray icons, notifications, one running copy, start at login, the system's dark mode and languages, macOS menu bar, updates.",
+      "summaryZh": "系統匣圖示、通知、只執行一份、登入時啟動、系統深色模式與語言、macOS 選單列、自動更新。",
+      "category": "Platform",
+      "license": "Apache-2.0",
+      "maintainer": "Fish maintainers",
+      "repo": "https://github.com/Poseidoncode/fish/tree/main/fishapp",
+      "docs": "https://pkg.go.dev/github.com/Poseidoncode/fish/fishapp",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos",
+        "web"
+      ],
+      "status": "experimental",
+      "checks": {
+        "tests": true,
+        "fishtest": false,
+        "screenReader": false,
+        "steadyFrame": false
+      }
+    },
+    {
+      "name": "Fish Studio",
+      "module": "github.com/Poseidoncode/fish/studio",
+      "summary": "A layout tool that writes screens as plain Go code and reads them back after hand edits.",
+      "summaryZh": "排版工具：把畫面寫成一般的 Go 程式碼，手動修改後也能讀回來。",
+      "category": "Tools",
+      "license": "Apache-2.0",
+      "maintainer": "Fish maintainers",
+      "repo": "https://github.com/Poseidoncode/fish/tree/main/studio",
+      "docs": "https://pkg.go.dev/github.com/Poseidoncode/fish/studio",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "status": "experimental",
+      "checks": {
+        "tests": true,
+        "fishtest": true,
+        "screenReader": false,
+        "steadyFrame": false
+      }
+    },
+    {
+      "name": "Raster",
+      "module": "github.com/Poseidoncode/fish/raster",
+      "summary": "A pixel engine for paint programs: tiled layers copied on write, undo and redo with a memory limit, fast blending, a scratch disk.",
+      "summaryZh": "給繪圖程式用的像素引擎：寫入時才複製的分塊圖層、有記憶體上限的復原與重做、快速混合、暫存磁碟。",
+      "category": "Graphics",
+      "license": "Apache-2.0",
+      "maintainer": "Fish maintainers",
+      "repo": "https://github.com/Poseidoncode/fish/tree/main/raster",
+      "docs": "https://pkg.go.dev/github.com/Poseidoncode/fish/raster",
+      "platforms": [
+        "linux",
+        "windows",
+        "macos",
+        "android",
+        "ios",
+        "web"
+      ],
+      "status": "experimental",
+      "checks": {
+        "tests": true,
+        "fishtest": false,
+        "screenReader": false,
+        "steadyFrame": false
+      }
+    }
+  ]
+}

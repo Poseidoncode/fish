@@ -10,13 +10,15 @@ import (
 	"image/color"
 	"time"
 
-	"gioui.org/layout"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
 	"golang.org/x/exp/shiny/materialdesign/icons"
 
 	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/i18n"
 )
 
 type (
@@ -38,6 +40,7 @@ const (
 	Content
 	Feedback
 	Foundations
+	ThemeEditor
 	numPages
 )
 
@@ -45,16 +48,17 @@ var pageInfo = [numPages]struct {
 	title, desc string
 	icon        *widget.Icon
 }{
-	{"Overview", "A sample dashboard built only from Fish components.", mustIcon(icons.ActionDashboard)},
-	{"Buttons", "Emphasis levels, sizes, FABs, split buttons and button groups.", mustIcon(icons.ActionTouchApp)},
-	{"Forms", "Text fields, sliders, check boxes, radios, switches and chips.", mustIcon(icons.ContentCreate)},
-	{"Pickers", "Menus, selects, dates, times and scroll fields.", mustIcon(icons.ActionDateRange)},
-	{"Navigation", "Tabs, segmented controls, list rows and avatars.", mustIcon(icons.NavigationApps)},
-	{"App structure", "App bars, toolbars, navigation bars and rails, carousels and sheets.", mustIcon(icons.ActionViewList)},
-	{"Data", "Tables, trees, accordions, steppers, reordering and swipe to delete.", mustIcon(icons.ActionViewModule)},
-	{"Content", "Menu bars, Markdown, rich text, links, images, colors and files.", mustIcon(icons.EditorInsertDriveFile)},
-	{"Feedback", "Progress, badges, tooltips, snackbars and dialogs.", mustIcon(icons.SocialNotifications)},
-	{"Foundations", "Color tokens and the type scale behind every component.", mustIcon(icons.ImagePalette)},
+	{i18n.Mark("Overview"), i18n.Mark("A sample dashboard built only from Fish components."), mustIcon(icons.ActionDashboard)},
+	{i18n.Mark("Buttons"), i18n.Mark("Emphasis levels, sizes, FABs, split buttons and button groups."), mustIcon(icons.ActionTouchApp)},
+	{i18n.Mark("Forms"), i18n.Mark("Text fields, sliders, check boxes, radios, switches and chips."), mustIcon(icons.ContentCreate)},
+	{i18n.Mark("Pickers"), i18n.Mark("Menus, selects, dates, times and scroll fields."), mustIcon(icons.ActionDateRange)},
+	{i18n.Mark("Navigation"), i18n.Mark("Tabs, segmented controls, list rows and avatars."), mustIcon(icons.NavigationApps)},
+	{i18n.Mark("App structure"), i18n.Mark("App bars, toolbars, navigation bars and rails, carousels and sheets."), mustIcon(icons.ActionViewList)},
+	{i18n.Mark("Data"), i18n.Mark("Tables, trees, accordions, steppers, reordering and swipe to delete."), mustIcon(icons.ActionViewModule)},
+	{i18n.Mark("Content"), i18n.Mark("Menu bars, Markdown, rich text, links, images, colors and files."), mustIcon(icons.EditorInsertDriveFile)},
+	{i18n.Mark("Feedback"), i18n.Mark("Progress, badges, tooltips, snackbars and dialogs."), mustIcon(icons.SocialNotifications)},
+	{i18n.Mark("Foundations"), i18n.Mark("Color tokens and the type scale behind every component."), mustIcon(icons.ImagePalette)},
+	{i18n.Mark("Theme editor"), i18n.Mark("Build a theme, preview it and copy the Go code."), mustIcon(icons.ImageColorLens)},
 }
 
 var (
@@ -95,6 +99,17 @@ type App struct {
 	// CJK reports whether a font for Chinese text is loaded, which turns
 	// on a bilingual sample on the Foundations page.
 	CJK bool
+	// Arabic reports whether a font with Arabic letters is loaded, which
+	// shows the Arabic language by its own name.
+	Arabic bool
+
+	tr                              *i18n.Bundle
+	tsLang                          string
+	tsCache                         map[*string][]string
+	menuCache                       map[*fish.MenuItem][]fish.MenuItem
+	fabCache                        map[*fish.FabMenuItem][]fish.FabMenuItem
+	langLabels                      []string
+	langLabelsCJK, langLabelsArabic bool
 
 	nav        [numPages]widget.Clickable
 	themeBtn   widget.Clickable
@@ -115,6 +130,10 @@ type App struct {
 	search    widget.Editor
 	volume    widget.Float
 	quality   widget.Float
+	numW      fish.NumberField
+	numH      fish.NumberField
+	numAlpha  fish.NumberField
+	numAngle  fish.NumberField
 	agree     widget.Bool
 	updates   widget.Bool
 	betaOpt   widget.Bool
@@ -143,8 +162,9 @@ type App struct {
 	notify widget.Bool
 	sync   widget.Bool
 
-	extra extraState
-	more  moreState
+	extra  extraState
+	more   moreState
+	editor themeEditor
 
 	// Files opens native file dialogs; nil in the screenshot tool.
 	Files Files
@@ -178,7 +198,8 @@ func (a *App) boundary(i int) *fish.Boundary {
 
 // New returns the gallery with its demo data.
 func New(th *fish.Theme) *App {
-	a := &App{Theme: th, progress: 0.62}
+	a := &App{Theme: th, progress: 0.62, tr: newBundle()}
+	a.editor.tr = a.tr
 	a.scroll.Axis = layout.Vertical
 	for _, e := range []*widget.Editor{&a.name, &a.email, &a.password, &a.disabled, &a.search} {
 		e.SingleLine = true
@@ -189,6 +210,7 @@ func New(th *fish.Theme) *App {
 	a.password.Mask = '•'
 	a.volume.Value = 0.65
 	a.quality.Value = 0.5
+	a.numW.Value, a.numH.Value, a.numAlpha.Value, a.numAngle.Value = 1920, 1080, 85, 0
 	a.agree.Value = true
 	a.betaOpt.Value = false
 	a.updates.Value = true
@@ -237,17 +259,17 @@ func (a *App) update(gtx C) {
 		}
 	}
 	if a.bellBtn.Clicked(gtx) {
-		a.toaster.Push(fish.Info, "You're all caught up", "No new notifications since this morning.")
+		a.toaster.Push(fish.Info, a.T("You're all caught up"), a.T("No new notifications since this morning."))
 	}
 	if a.btn[13].Clicked(gtx) {
 		a.loading = gtx.Now.Add(2 * time.Second)
 	}
 	intents := []fish.Intent{fish.Info, fish.Positive, fish.Caution, fish.Critical}
 	texts := [][2]string{
-		{"New version available", "Fish 1.1 adds date pickers and menus."},
-		{"Changes saved", "Your profile was updated."},
-		{"Storage almost full", "You have used 92% of your 10 GB plan."},
-		{"Upload failed", "The server could not be reached. Try again."},
+		{a.T("New version available"), a.T("Fish 1.1 adds date pickers and menus.")},
+		{a.T("Changes saved"), a.T("Your profile was updated.")},
+		{a.T("Storage almost full"), a.T("You have used 92% of your 10 GB plan.")},
+		{a.T("Upload failed"), a.T("The server could not be reached. Try again.")},
 	}
 	for i := range a.toastBtn {
 		if a.toastBtn[i].Clicked(gtx) {
@@ -262,7 +284,7 @@ func (a *App) update(gtx C) {
 	}
 	if a.confirm.Clicked(gtx) {
 		a.modal.Hide()
-		a.toaster.Push(fish.Critical, "Project deleted", "“Apollo” and its 24 files were removed.")
+		a.toaster.Push(fish.Critical, a.T("Project deleted"), a.T("“Apollo” and its 24 files were removed."))
 	}
 	if a.stepBtn.Clicked(gtx) {
 		a.progress += 0.19
@@ -276,10 +298,10 @@ func (a *App) update(gtx C) {
 		}
 	}
 	if a.headerBtns[1].Clicked(gtx) {
-		a.toaster.Push(fish.Positive, "Project created", "“Untitled project” is ready.")
+		a.toaster.Push(fish.Positive, a.T("Project created"), a.T("“Untitled project” is ready."))
 	}
 	if a.headerBtns[0].Clicked(gtx) {
-		a.toaster.Push(fish.Info, "Export started", "We'll email you the CSV when it's ready.")
+		a.toaster.Push(fish.Info, a.T("Export started"), a.T("We'll email you the CSV when it's ready."))
 	}
 }
 
@@ -305,13 +327,13 @@ func (a *App) layout(gtx C) D {
 		},
 	)
 	gtx.Constraints = layout.Exact(full)
-	fish.Dialog(th, &a.modal, "Delete “Apollo”?",
-		"This permanently removes the project, its 24 files and its history. This cannot be undone.").
+	fish.Dialog(th, &a.modal, a.T("Delete “Apollo”?"),
+		a.T("This permanently removes the project, its 24 files and its history. This cannot be undone.")).
 		Layout(gtx, func(gtx C) D {
-			return fish.Checkbox(th, &a.betaOpt, "Also delete the linked repository").Layout(gtx)
+			return fish.Checkbox(th, &a.betaOpt, a.T("Also delete the linked repository")).Layout(gtx)
 		},
-			fish.OutlineButton(th, &a.cancel, "Cancel").Layout,
-			fish.DangerButton(th, &a.confirm, "Delete project").WithIcon(icDelete).Layout,
+			fish.OutlineButton(th, &a.cancel, a.T("Cancel")).Layout,
+			fish.DangerButton(th, &a.confirm, a.T("Delete project")).WithIcon(icDelete).Layout,
 		)
 	a.overlays(gtx)
 	fish.Toasts(th, &a.toaster).Layout(gtx)
@@ -332,13 +354,13 @@ func (a *App) sidebar(gtx C) D {
 				return layout.Inset{Left: 6, Top: 4, Bottom: fish.S6}.Layout(gtx, a.brand)
 			}),
 			layout.Rigid(func(gtx C) D {
-				return layout.Inset{Left: 10, Bottom: fish.S2}.Layout(gtx, fish.Text(th, fish.Overline, "COMPONENTS").Layout)
+				return layout.Inset{Left: 10, Bottom: fish.S2}.Layout(gtx, fish.Text(th, fish.Overline, a.T("COMPONENTS")).Layout)
 			}),
 			layout.Rigid(func(gtx C) D {
 				if a.navItems == nil {
 					for i := range a.nav {
 						a.navItems = append(a.navItems, func(gtx C) D {
-							n := fish.NavItem(th, &a.nav[i], pageInfo[i].icon, pageInfo[i].title, a.Page == Page(i))
+							n := fish.NavItem(th, &a.nav[i], pageInfo[i].icon, a.T(pageInfo[i].title), a.Page == Page(i))
 							if Page(i) == Feedback {
 								n.Badge = "4"
 							}
@@ -366,8 +388,8 @@ func (a *App) compactRail(gtx C) D {
 	for i := range a.nav {
 		i := i
 		items = append(items, func(gtx C) D {
-			return fish.Tooltip(th, &a.nav[i], pageInfo[i].title).Layout(gtx, func(gtx C) D {
-				b := fish.IconButton(th, &a.nav[i], pageInfo[i].icon, pageInfo[i].title)
+			return fish.Tooltip(th, &a.nav[i], a.T(pageInfo[i].title)).Layout(gtx, func(gtx C) D {
+				b := fish.IconButton(th, &a.nav[i], pageInfo[i].icon, a.T(pageInfo[i].title))
 				if a.Page == Page(i) {
 					b.Kind = fish.Secondary
 				}
@@ -407,8 +429,8 @@ func (a *App) brand(gtx C) D {
 		},
 		func(gtx C) D {
 			return fish.Column(gtx, 0,
-				fish.Text(th, fish.Subheading, "Fish UI").Layout,
-				fish.Text(th, fish.Caption, "Modern widgets for Gio").Layout,
+				fish.Text(th, fish.Subheading, a.T("Fish UI")).Layout,
+				fish.Text(th, fish.Caption, a.T("Modern widgets for Gio")).Layout,
 			)
 		},
 	)
@@ -421,9 +443,9 @@ func (a *App) appearance(gtx C) D {
 	return fish.Card(th).Layout(gtx, func(gtx C) D {
 		gtx.Constraints.Min.X = gtx.Constraints.Max.X
 		return fish.Column(gtx, fish.S3,
-			fish.Text(th, fish.LabelText, "Appearance").Layout,
+			fish.Text(th, fish.LabelText, a.T("Appearance")).Layout,
 			func(gtx C) D {
-				s := fish.SegmentedControl(th, &a.modeTabs, modeLabels...)
+				s := fish.SegmentedControl(th, &a.modeTabs, a.Ts(modeLabels)...)
 				s.Fill = true
 				return s.Layout(gtx)
 			},
@@ -450,6 +472,10 @@ func (a *App) accentDot(gtx C, i int) D {
 	selected := th.Accent == acc
 	return fish.Tooltip(th, &a.accents[i], fish.Accents[i].Name).Layout(gtx, func(gtx C) D {
 		return a.accents[i].Layout(gtx, func(gtx C) D {
+			// Screen readers hear the swatches as a set of choices.
+			semantic.RadioButton.Add(gtx.Ops)
+			semantic.LabelOp(fish.Accents[i].Name).Add(gtx.Ops)
+			semantic.SelectedOp(selected).Add(gtx.Ops)
 			s := gtx.Dp(22)
 			sel := th.AnimateBool(gtx, &a.accents[i], 9, selected, th.Motion.Normal)
 			hov := th.AnimateBool(gtx, &a.accents[i], 10, a.accents[i].Hovered(), th.Motion.Fast)
@@ -561,6 +587,8 @@ func (a *App) sections() []layout.Widget {
 		return cat(c(a.feedback), c(a.feedbackExtra))
 	case Foundations:
 		return cat(one(a.customLooks), one(a.foundationsMore), c(a.foundations))
+	case ThemeEditor:
+		return c(a.themeEditor)
 	}
 	return nil
 }
@@ -571,16 +599,16 @@ func (a *App) header(gtx C) D {
 	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
 		layout.Flexed(1, func(gtx C) D {
 			return fish.Column(gtx, 4,
-				fish.Text(th, fish.Title, info.title).Layout,
-				fish.Text(th, fish.Body, info.desc).Muted().Layout,
+				fish.Text(th, fish.Title, a.T(info.title)).Layout,
+				fish.Text(th, fish.Body, a.T(info.desc)).Muted().Layout,
 			)
 		}),
 		layout.Rigid(func(gtx C) D {
 			gtx.Constraints.Min = image.Point{}
 			ic := icMoon
-			tip := "Switch to dark mode"
+			tip := a.T("Switch to dark mode")
 			if th.Dark() {
-				ic, tip = icSun, "Switch to light mode"
+				ic, tip = icSun, a.T("Switch to light mode")
 			}
 			// The Overview page adds two buttons before the bell and the
 			// theme switch.
@@ -591,12 +619,12 @@ func (a *App) header(gtx C) D {
 			return fish.RowFunc(gtx, layout.Middle, fish.S2, 4-first, func(gtx C, i int) (D, bool) {
 				switch i + first {
 				case 0:
-					return fish.OutlineButton(th, &a.headerBtns[0], "Export").WithIcon(icDownload).Layout(gtx), true
+					return fish.OutlineButton(th, &a.headerBtns[0], a.T("Export")).WithIcon(icDownload).Layout(gtx), true
 				case 1:
-					return fish.Button(th, &a.headerBtns[1], "New project").WithIcon(icAdd).Layout(gtx), true
+					return fish.Button(th, &a.headerBtns[1], a.T("New project")).WithIcon(icAdd).Layout(gtx), true
 				case 2:
-					return fish.Tooltip(th, &a.bellBtn, "Notifications").Layout(gtx, func(gtx C) D {
-						return fish.IconButton(th, &a.bellBtn, icBell, "Notifications").Layout(gtx)
+					return fish.Tooltip(th, &a.bellBtn, a.T("Notifications")).Layout(gtx, func(gtx C) D {
+						return fish.IconButton(th, &a.bellBtn, icBell, a.T("Notifications")).Layout(gtx)
 					}), true
 				}
 				return fish.Tooltip(th, &a.themeBtn, tip).Layout(gtx, func(gtx C) D {
@@ -636,4 +664,4 @@ func label(th *fish.Theme, s string) layout.Widget {
 
 // modeLabels are the appearance choices; a shared slice keeps frames from
 // allocating a new one.
-var modeLabels = []string{"Light", "Dark"}
+var modeLabels = []string{i18n.Mark("Light"), i18n.Mark("Dark")}

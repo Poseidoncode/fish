@@ -6,13 +6,13 @@ import (
 	"cmp"
 	"image"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/op/paint"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // AppBarSize selects the height and title placement of a top app bar.
@@ -460,7 +460,7 @@ func (c CarouselStyle) arrow(gtx layout.Context, cl *widget.Clickable, g GlyphKi
 		semantic.Button.Add(gtx.Ops)
 		semantic.DescriptionOp(label).Add(gtx.Ops)
 		st := clickState(gtx, th, cl)
-		s := gtx.Dp(36)
+		s := gtx.Dp(th.dense(36))
 		rect := image.Rectangle{Max: image.Pt(s, s)}
 		Shadow(gtx, th, rect, s/2, Low)
 		fillRRect(gtx, rect, s/2, sc.SurfaceRaised)

@@ -28,32 +28,220 @@ jobs:
         if: matrix.go == 'minimum'
         with:
           go-version-file: go.mod
-      - name: Install Gio's system packages
+      - name: Install Loaves's system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
-            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev \
-            libvulkan-dev libgl1-mesa-dri
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri \
+            fonts-dejavu-core fonts-wqy-zenhei xvfb xdotool
       - name: Check formatting
         if: matrix.go == 'stable'
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - name: Vet
-        run: go vet ./...
+        run: go vet $(go list -m -f '{{.Dir}}/...')
       - name: Staticcheck
         if: matrix.go == 'stable'
-        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 $(go list -m -f '{{.Dir}}/...')
       - name: Check for known vulnerabilities
         if: matrix.go == 'stable'
-        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest $(go list -m -f '{{.Dir}}/...')
       - name: Test
         # Mesa's software renderer runs the screenshot tests without a display.
         env:
           EGL_PLATFORM: surfaceless
-        run: go test ./...
+        run: go test $(go list -m -f '{{.Dir}}/...')
+      - name: Test live windows
+        # fishtest's tests that open windows, and record a session from
+        # input that xdotool sends, on a virtual display.
+        run: tools/fishtest-live.sh
+      - name: Test raster with SIMD
+        if: matrix.go == 'stable'
+        # GOEXPERIMENT=simd needs Go 1.26 or newer; raster builds without it too.
+        run: GOEXPERIMENT=simd go test ./raster/...
       - name: Test with the race detector
         env:
           EGL_PLATFORM: surfaceless
-        run: go test -race ./fish/...
+        run: go test -race ./fish/... ./charts/... ./fishapp/... ./i18n/... ./dock/... ./fishtest/... ./data/... ./printing/... ./richedit/...
+      - name: Data grid frame budget
+        if: matrix.go == 'stable'
+        # Ten million rows; fails when the median frame's CPU work is
+        # over 8 ms (docs/bench/data-scenarios.md).
+        run: go run ./bench/datagrid -frames 120
+      - name: Check the site's code samples and links
+        # Every Go block on the site's pages must be a whole program that
+        # builds, or a part of a compiled file (docs/site.md).
+        run: go run ./site check
+
+  windows:
+    # Fish's tests run on Windows itself, not only cross-compiled.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Vet
+        shell: bash
+        run: go vet $(go list -m -f '{{.Dir}}/...')
+      - name: Test
+        # fishtest drives windows without a display here too; its
+        # screenshot tests skip where no GPU is available.
+        run: go test ./fish/... ./internal/... ./charts/... ./fishtest/... ./data/... ./printing/... ./richedit/... ./gallery/... ./examples/cookbook/... ./cmd/fish/... ./studio/...
+
+  package:
+    # fish package on each platform, from a project made by fish new;
+    # on Windows the installer is also run and the program removed again.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Loaves's system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev squashfs-tools
+      - name: Package a new project
+        shell: bash
+        run: |
+          go build -o "$RUNNER_TEMP/fish" ./cmd/fish
+          "$RUNNER_TEMP/fish" new -fish "$PWD" "$RUNNER_TEMP/demo"
+          cd "$RUNNER_TEMP/demo"
+          "$RUNNER_TEMP/fish" keygen -o "$RUNNER_TEMP/update.key"
+          "$RUNNER_TEMP/fish" package -targets all -update-url https://example.com/demo/update.json -update-key "$RUNNER_TEMP/update.key"
+          ls -l dist
+      - name: Package Fish Studio
+        # Studio is built with Fish and packaged the same way: a Windows
+        # installer, a macOS app and dmg, a Linux deb, tarball and AppImage.
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/fish" package -o "$RUNNER_TEMP/studio-dist" studio
+          ls -l "$RUNNER_TEMP/studio-dist"
+      - name: Install and remove Fish Studio with its Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\studio-dist\*-windows-amd64-setup.exe"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S"
+          $dir = "$env:LOCALAPPDATA\Programs\Fish Studio"
+          if (-not (Test-Path "$dir\fish-studio.exe")) { throw "not installed" }
+          Start-Process -Wait -FilePath "$dir\uninstall.exe" -ArgumentList "/S"
+          Start-Sleep -Seconds 10
+          if (Test-Path $dir) { throw "not removed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-${{ runner.os }}
+          path: ${{ runner.temp }}/studio-dist/
+      - name: Install and remove with the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\demo\dist\*-windows-amd64-setup.exe"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S"
+          $dir = "$env:LOCALAPPDATA\Programs\Demo"
+          if (-not (Test-Path "$dir\demo.exe")) { throw "not installed" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Demo.lnk")) { throw "no Start menu shortcut" }
+          Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\com.example.demo"
+          Start-Process -Wait -FilePath "$dir\uninstall.exe" -ArgumentList "/S"
+          Start-Sleep -Seconds 10
+          if (Test-Path $dir) { throw "not removed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ runner.os }}
+          path: ${{ runner.temp }}/demo/dist/
+
+  bench:
+    # Runs the benchmarks once, briefly, so they keep compiling and
+    # running. The numbers kept in bench/results come from bench/run.sh
+    # on one machine, not from CI.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Loaves's system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri
+      - name: Benchmarks
+        run: go test -run '^$' -bench . -benchtime 1x ./bench ./charts
+
+  fuzz:
+    # A short run of each fuzz test on every change; they found a stack
+    # overflow in number fields (docs/security-drills/2026-12-28.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Loaves's system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri
+      - name: Fuzz
+        run: |
+          go test -run '^$' -fuzz '^FuzzEvalNumber$' -fuzztime 20s ./fish
+          go test -run '^$' -fuzz '^FuzzMarkdown$' -fuzztime 20s ./fish
+          go test -run '^$' -fuzz '^FuzzLoad$' -fuzztime 20s ./dock
+          go test -run '^$' -fuzz '^FuzzParsePO$' -fuzztime 20s ./i18n
+          go test -run '^$' -fuzz '^FuzzPluralForms$' -fuzztime 20s ./i18n
+          go test -run '^$' -fuzz '^FuzzMarkdown$' -fuzztime 20s ./richedit
+          go test -run '^$' -fuzz '^FuzzParse$' -fuzztime 20s ./studio/doc
+
+  ime:
+    # Types Chinese (Zhuyin) and Korean through real IBus and Fcitx5 under
+    # Xvfb into Fish's text fields.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Loaves's system packages and input methods
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri xvfb xdotool dbus-x11 ibus ibus-chewing ibus-hangul \
+            fcitx5 fcitx5-chewing
+      - name: Type through input methods
+        run: tools/imecheck.sh
+
+  kiosk:
+    # Runs the kiosk recipe full screen under the cage Wayland compositor
+    # on a headless output, as on an embedded Linux device, on amd64 and
+    # arm64 (plan M12).
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install Loaves's system packages, cage and grim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libxi-dev \
+            libvulkan-dev libgl1-mesa-dri cage grim
+      - name: Run full screen under cage
+        run: tools/kioskcheck.sh
 
   build:
     runs-on: ubuntu-latest
@@ -73,6 +261,13 @@ jobs:
           GOOS: ${{ matrix.target.goos }}
           GOARCH: ${{ matrix.target.goarch }}
         run: go build ./...
+      - name: Test the browser parts
+        if: matrix.target.goos == 'js'
+        # The wasm runner refuses a large environment, so the test runs
+        # with a small one.
+        run: |
+          GOOS=js GOARCH=wasm go test -c -o "$RUNNER_TEMP/fishapp.test" ./fishapp
+          env -i PATH="$PATH" HOME="$HOME" "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" "$RUNNER_TEMP/fishapp.test"
 
   android:
     runs-on: ubuntu-latest
@@ -100,7 +295,7 @@ jobs:
       - name: Build and test
         run: |
           go build ./...
-          go test ./fish/...
+          go test ./fish/... ./cmd/fish/...
       - name: Build for iOS
         env:
           GOOS: ios

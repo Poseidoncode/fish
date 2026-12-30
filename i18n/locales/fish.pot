@@ -1,0 +1,285 @@
+# Fish's own words: copy to <lang>.po and translate, or add the
+# entries to a program's own PO file.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. fish.Strings.Select
+msgctxt "fish"
+msgid "Select…"
+msgstr ""
+
+#. fish.Strings.PickDate
+msgctxt "fish"
+msgid "Pick a date"
+msgstr ""
+
+#. fish.Strings.PickTime
+msgctxt "fish"
+msgid "Pick a time"
+msgstr ""
+
+#. fish.Strings.Done
+msgctxt "fish"
+msgid "Done"
+msgstr ""
+
+#. fish.Strings.Close
+msgctxt "fish"
+msgid "Close"
+msgstr ""
+
+#. fish.Strings.Search
+msgctxt "fish"
+msgid "Search"
+msgstr ""
+
+#. fish.Strings.NoResults
+msgctxt "fish"
+msgid "No results"
+msgstr ""
+
+#. fish.Strings.AM
+msgctxt "fish"
+msgid "AM"
+msgstr ""
+
+#. fish.Strings.PM
+msgctxt "fish"
+msgid "PM"
+msgstr ""
+
+#. fish.Strings.Required
+msgctxt "fish"
+msgid "This field is required."
+msgstr ""
+
+#. fish.Strings.TooShort
+#, go-format
+msgctxt "fish"
+msgid "Use at least %d characters."
+msgstr ""
+
+#. fish.Strings.InvalidEmail
+msgctxt "fish"
+msgid "Enter a valid email address."
+msgstr ""
+
+#. fish.Strings.Invalid
+msgctxt "fish"
+msgid "This value is not valid."
+msgstr ""
+
+#. fish.Strings.PreviousMonth
+msgctxt "fish"
+msgid "Previous month"
+msgstr ""
+
+#. fish.Strings.NextMonth
+msgctxt "fish"
+msgid "Next month"
+msgstr ""
+
+#. fish.Strings.Hue
+msgctxt "fish"
+msgid "Hue"
+msgstr ""
+
+#. fish.Strings.SaturationBrightness
+msgctxt "fish"
+msgid "Saturation and brightness"
+msgstr ""
+
+#. fish.Strings.Reorder
+msgctxt "fish"
+msgid "Reorder"
+msgstr ""
+
+#. fish.Strings.Actions
+msgctxt "fish"
+msgid "Actions"
+msgstr ""
+
+#. fish.Strings.Previous
+msgctxt "fish"
+msgid "Previous"
+msgstr ""
+
+#. fish.Strings.Next
+msgctxt "fish"
+msgid "Next"
+msgstr ""
+
+#. fish.Strings.Expand
+msgctxt "fish"
+msgid "Expand"
+msgstr ""
+
+#. fish.Strings.Collapse
+msgctxt "fish"
+msgid "Collapse"
+msgstr ""
+
+#. The decimal mark, as in 3.5.
+msgctxt "fish number"
+msgid "."
+msgstr ""
+
+#. The mark between groups of digits, as in 12,345.
+msgctxt "fish number"
+msgid ","
+msgstr ""
+
+#. A calendar's title. {month} is the full name, {m} and {mm} the number.
+msgctxt "fish date"
+msgid "{month} {year}"
+msgstr ""
+
+#. A picked day. {mon} is the short month name, {dd} the day with two digits.
+msgctxt "fish date"
+msgid "{mon} {day}, {year}"
+msgstr ""
+
+#. A day on a chart's time axis.
+msgctxt "fish date"
+msgid "{mon} {day}"
+msgstr ""
+
+#. A month on a chart's time axis.
+msgctxt "fish date"
+msgid "{mon} {year}"
+msgstr ""
+
+msgctxt "fish month"
+msgid "January"
+msgstr ""
+
+msgctxt "fish month"
+msgid "February"
+msgstr ""
+
+msgctxt "fish month"
+msgid "March"
+msgstr ""
+
+msgctxt "fish month"
+msgid "April"
+msgstr ""
+
+msgctxt "fish month"
+msgid "May"
+msgstr ""
+
+msgctxt "fish month"
+msgid "June"
+msgstr ""
+
+msgctxt "fish month"
+msgid "July"
+msgstr ""
+
+msgctxt "fish month"
+msgid "August"
+msgstr ""
+
+msgctxt "fish month"
+msgid "September"
+msgstr ""
+
+msgctxt "fish month"
+msgid "October"
+msgstr ""
+
+msgctxt "fish month"
+msgid "November"
+msgstr ""
+
+msgctxt "fish month"
+msgid "December"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Jan"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Feb"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Mar"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Apr"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "May"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Jun"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Jul"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Aug"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Sep"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Oct"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Nov"
+msgstr ""
+
+msgctxt "fish month short"
+msgid "Dec"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Su"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Mo"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Tu"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "We"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Th"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Fr"
+msgstr ""
+
+#. A short day name above a calendar's column, starting with Sunday.
+msgctxt "fish weekday"
+msgid "Sa"
+msgstr ""

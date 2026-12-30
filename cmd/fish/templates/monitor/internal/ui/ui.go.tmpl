@@ -1,0 +1,342 @@
+// Package ui is the window of [[.Title]]. It knows nothing of the
+// operating system, so its tests run without a display.
+package ui
+
+import (
+	"sync"
+	"time"
+
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/widget"
+
+	"github.com/Poseidoncode/fish/charts"
+	"github.com/Poseidoncode/fish/controls"
+	"github.com/Poseidoncode/fish/data"
+	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/i18n"
+)
+
+// Limits of the oven temperature.
+const (
+	WarnAt  = 78.0
+	AlarmAt = 84.0
+)
+
+const (
+	step = 0.25  // seconds between samples
+	span = 120.0 // seconds of data in view
+)
+
+// UI is the window's state. It lives across frames; styles are made
+// every frame.
+type UI struct {
+	th *fish.Theme
+	// Source gives the readings; New sets Sim.
+	Source Source
+
+	// temp, pres and flow are live series. Any goroutine may push to a
+	// data.Stream, such as one that reads a device; Layout moves new
+	// samples into the chart's series with Sync.
+	temp, pres, flow *data.Stream
+	chart            charts.Chart
+	last             Reading
+	t                float64 // time of the newest sample, in seconds
+	started          bool
+
+	gauges [3]controls.Gauge
+	read   controls.Readout
+	pause  widget.Bool
+
+	alarms  controls.AlarmList
+	active  []controls.Alarm
+	nextID  uint64
+	raised  bool // the temperature alarm is active
+	changed bool
+
+	// OnAlarm, if set, is called when an alarm is raised, for example to
+	// show a notification.
+	OnAlarm func(a controls.Alarm)
+
+	mu      sync.Mutex
+	pending []func()
+
+	wordsFor  *controls.Words
+	wordsLang string
+}
+
+// Do runs f at the start of the next frame, on the window's goroutine.
+// Other goroutines, such as a tray menu's, change the window through it;
+// call the window's Invalidate after.
+func (u *UI) Do(f func()) {
+	u.mu.Lock()
+	u.pending = append(u.pending, f)
+	u.mu.Unlock()
+}
+
+// Paused reports whether the chart and the gauges are paused.
+func (u *UI) Paused() bool { return u.pause.Value }
+
+// SetPaused pauses or resumes; call it through Do from other goroutines.
+func (u *UI) SetPaused(p bool) { u.pause.Value = p }
+
+var (
+	tempZones = []controls.Zone{{From: WarnAt, To: AlarmAt, Intent: fish.Caution}, {From: AlarmAt, To: 120, Intent: fish.Critical}}
+	presZones = []controls.Zone{{From: 5, To: 6, Intent: fish.Caution}, {From: 6, To: 8, Intent: fish.Critical}}
+	flowZones = []controls.Zone{{From: 0, To: 22, Intent: fish.Caution}}
+)
+
+// New returns the window's state.
+func New(th *fish.Theme) *UI {
+	u := &UI{
+		th:     th,
+		Source: Sim{},
+		temp:   data.NewStream(4096),
+		pres:   data.NewStream(4096),
+		flow:   data.NewStream(4096),
+	}
+	u.chart.XTime = true
+	u.chart.Follow = true
+	u.chart.Location = time.Local
+	u.alarms.Filter = controls.ShowAll
+	return u
+}
+
+// Start redraws the window four times a second, so new samples show,
+// and returns a function that stops it.
+func (u *UI) Start(invalidate func()) (stop func()) {
+	done := make(chan struct{})
+	go func() {
+		t := time.NewTicker(time.Duration(step * float64(time.Second)))
+		defer t.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-t.C:
+				invalidate()
+			}
+		}
+	}()
+	return func() { close(done) }
+}
+
+// SetLocation sets the time zone of the chart's labels.
+func (u *UI) SetLocation(loc *time.Location) { u.chart.Location = loc }
+
+// sample adds the readings up to now.
+func (u *UI) sample(now time.Time) {
+	t := float64(now.UnixMilli()) / 1000
+	backfill := !u.started
+	if !u.started {
+		// Fill the view with history, so the chart starts full.
+		u.started = true
+		u.t = t - span
+		u.chart.SetView(charts.View{X0: t - span, X1: t})
+	}
+	for u.t+step <= t {
+		u.t += step
+		r := u.Source.At(u.t)
+		u.temp.PushAt(u.t, r.Temperature)
+		u.pres.PushAt(u.t, r.Pressure)
+		u.flow.PushAt(u.t, r.Flow)
+		u.last = r
+		// History from before the window opened raises no alarms.
+		if !backfill {
+			u.check(time.UnixMilli(int64(u.t * 1000)))
+		}
+	}
+}
+
+// check raises the temperature alarm when the limit is passed and
+// clears it when the temperature is back.
+func (u *UI) check(at time.Time) {
+	switch {
+	case !u.raised && u.last.Temperature >= AlarmAt:
+		u.raised = true
+		u.nextID++
+		a := controls.Alarm{ID: u.nextID, Time: at, Source: "TT-101", Message: Tr.Tf("Oven temperature above %.0f °C", AlarmAt), Priority: controls.High, Active: true}
+		u.active = append(u.active, a)
+		u.changed = true
+		if u.OnAlarm != nil {
+			u.OnAlarm(a)
+		}
+	case u.raised && u.last.Temperature < AlarmAt-1:
+		u.raised = false
+		for i := range u.active {
+			u.active[i].Active = false
+		}
+		u.prune()
+	}
+}
+
+// prune drops alarms that are cleared and acknowledged.
+func (u *UI) prune() {
+	kept := u.active[:0]
+	for _, a := range u.active {
+		if a.Active || !a.Acked {
+			kept = append(kept, a)
+		}
+	}
+	u.active = kept
+	u.changed = true
+}
+
+// Unacknowledged returns the number of alarms nobody has acknowledged.
+func (u *UI) Unacknowledged() int {
+	n := 0
+	for _, a := range u.active {
+		if !a.Acked {
+			n++
+		}
+	}
+	return n
+}
+
+// Last returns the newest reading.
+func (u *UI) Last() Reading { return u.last }
+
+func (u *UI) status() controls.Status {
+	switch {
+	case !u.started:
+		return controls.Offline
+	case u.last.Temperature >= AlarmAt:
+		return controls.Fault
+	case u.last.Temperature >= WarnAt:
+		return controls.Warning
+	}
+	return controls.Normal
+}
+
+// Layout draws the window.
+func (u *UI) Layout(gtx layout.Context) layout.Dimensions {
+	u.mu.Lock()
+	work := u.pending
+	u.pending = nil
+	u.mu.Unlock()
+	for _, f := range work {
+		f()
+	}
+	paint.Fill(gtx.Ops, u.th.Scheme.Background)
+	if !u.pause.Value || !u.started {
+		u.sample(gtx.Now)
+	}
+	for _, s := range []*data.Stream{u.temp, u.pres, u.flow} {
+		s.Sync()
+	}
+	for _, id := range u.alarms.Acknowledged() {
+		for i := range u.active {
+			if u.active[i].ID == id {
+				u.active[i].Acked = true
+			}
+		}
+		u.prune()
+	}
+	if u.changed {
+		u.alarms.Set(u.active)
+		u.changed = false
+	}
+	u.chart.Follow = !u.pause.Value
+	th := u.th
+	return layout.UniformInset(fish.S6).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+			layout.Rigid(u.header),
+			layout.Rigid(fish.Gap(fish.S5)),
+			layout.Rigid(u.gaugeRow),
+			layout.Rigid(fish.Gap(fish.S5)),
+			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Spacing: layout.SpaceBetween}.Layout(gtx,
+					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+						return fish.Card(th).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+							return charts.LineChart(th, &u.chart, charts.Line{Name: Tr.T("Temperature"), Data: u.temp.Series()}).Marks(
+								charts.HBand(WarnAt, AlarmAt, Tr.T("Warning")),
+								charts.Threshold(AlarmAt, Tr.Tf("Alarm %.0f °C", AlarmAt)),
+							).Layout(gtx)
+						})
+					}),
+					layout.Rigid(fish.Gap(fish.S5)),
+					layout.Flexed(1, u.alarmList),
+				)
+			}),
+		)
+	})
+}
+
+func (u *UI) header(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+		layout.Rigid(fish.Text(th, fish.Title, "[[gostr .Title]]").Layout),
+		layout.Rigid(fish.Gap(fish.S5)),
+		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			// The indicator adds the status word after the label.
+			label := Tr.T("Line 1")
+			if n := u.Unacknowledged(); n > 0 {
+				// TRANSLATORS: the production line's name and how many alarms wait.
+				label = Tr.N("Line 1 · %d to acknowledge", "Line 1 · %d to acknowledge", n)
+			}
+			ind := controls.IndicatorOf(th, u.status(), label)
+			ind.Words = u.words()
+			return ind.Layout(gtx)
+		}),
+		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions { return layout.Dimensions{Size: gtx.Constraints.Min} }),
+		layout.Rigid(fish.Switch(th, &u.pause, Tr.T("Pause")).Layout),
+	)
+}
+
+func (u *UI) gaugeRow(gtx layout.Context) layout.Dimensions {
+	th := u.th
+	card := func(w layout.Widget) layout.Widget {
+		return func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.Y = gtx.Dp(200)
+			return fish.Card(th).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min = gtx.Constraints.Max
+				gtx.Constraints.Max.Y = gtx.Dp(168)
+				gtx.Constraints.Min.Y = gtx.Constraints.Max.Y
+				return layout.Center.Layout(gtx, w)
+			})
+		}
+	}
+	return fish.Grid(gtx, 4, fish.S5,
+		card(func(gtx layout.Context) layout.Dimensions {
+			g := controls.GaugeOf(th, &u.gauges[0], u.last.Temperature)
+			g.Min, g.Max, g.Label, g.Unit, g.Decimals, g.Zones = 20, 120, Tr.T("Temperature"), "°C", 1, tempZones
+			g.Words = u.words()
+			return g.Layout(gtx)
+		}),
+		card(func(gtx layout.Context) layout.Dimensions {
+			g := controls.GaugeOf(th, &u.gauges[1], u.last.Pressure)
+			g.Min, g.Max, g.Label, g.Unit, g.Decimals, g.Zones = 0, 8, Tr.T("Pressure"), "bar", 2, presZones
+			g.Words = u.words()
+			return g.Layout(gtx)
+		}),
+		card(func(gtx layout.Context) layout.Dimensions {
+			g := controls.GaugeOf(th, &u.gauges[2], u.last.Flow)
+			g.Min, g.Max, g.Label, g.Unit, g.Decimals, g.Zones = 0, 60, Tr.T("Flow"), "m³/h", 1, flowZones
+			g.Words = u.words()
+			return g.Layout(gtx)
+		}),
+		card(func(gtx layout.Context) layout.Dimensions {
+			r := controls.ReadoutOf(th, &u.read, u.last.Temperature)
+			r.Label, r.Unit, r.Decimals, r.Status = Tr.T("Oven TT-101"), "°C", 1, u.status()
+			r.Words = u.words()
+			return r.Layout(gtx)
+		}),
+	)
+}
+
+func (u *UI) alarmList(gtx layout.Context) layout.Dimensions {
+	l := controls.AlarmListOf(u.th, &u.alarms)
+	l.Words = u.words()
+	return l.Layout(gtx)
+}
+
+// words returns the controls' words in the window's language, made
+// again when the language changes.
+func (u *UI) words() *controls.Words {
+	if u.wordsLang != Tr.Language() || u.wordsFor == nil {
+		w := controls.EnglishWords
+		Tr.Fill(&w, i18n.ControlsContext)
+		u.wordsFor, u.wordsLang = &w, Tr.Language()
+	}
+	return u.wordsFor
+}

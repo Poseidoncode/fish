@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/text"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // TestSteadyFrameAllocations keeps common components free of
@@ -36,11 +36,18 @@ func TestSteadyFrameAllocations(t *testing.T) {
 		menuBar MenuBar
 		date    DatePicker
 		tree    Tree
+		ttable  Tree
 		val     = NewValue(3)
 		bound   Boundary
 	)
 	roots := []*TreeNode{{Label: "src", Children: []*TreeNode{{Label: "main.go"}, {Label: "app.go"}}}}
 	roots[0].Open = true
+	troots := []*TreeNode{{Label: "src", Value: "2 files", Children: []*TreeNode{{Label: "main.go", Value: "4 KB"}}}}
+	troots[0].Open = true
+	tcols := []TableColumn{{Title: "Name"}, {Title: "Size", Align: text.End}}
+	tcell := func(gtx layout.Context, n *TreeNode, col int) layout.Dimensions {
+		return Text(th, Body, n.Value.(string)).Layout(gtx)
+	}
 	menus := []MenuGroup{{Title: "File", Items: []MenuNode{{MenuItem: MenuItem{Label: "Open"}}}}, {Title: "Edit"}}
 	swatches := []color.NRGBA{{R: 200, A: 255}, {G: 200, A: 255}, {B: 200, A: 255}}
 	now := time.Unix(1e6, 0)
@@ -84,6 +91,10 @@ func TestSteadyFrameAllocations(t *testing.T) {
 			TopAppBar(th, "Inbox").Layout,
 			func(gtx layout.Context) layout.Dimensions {
 				return TreeView(th, &tree, roots...).Layout(gtx)
+			},
+			func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Max.Y = 200
+				return TreeTable(th, &ttable, tcols, tcell, troots...).Layout(gtx)
 			},
 			func(gtx layout.Context) layout.Dimensions {
 				return bound.Layout(gtx, th, func(gtx layout.Context) layout.Dimensions {

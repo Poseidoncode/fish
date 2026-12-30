@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · {{.Site}}</title>
+<link rel="stylesheet" href="{{.Base}}assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">{{if eq .Lang "zh-TW"}}跳到內容{{else}}Skip to content{{end}}</a>
+<header>
+<a class="brand" href="index.html">{{.Site}}</a>
+<a class="lang" href="{{.Other}}" hreflang="{{if eq .Lang "en"}}zh-TW{{else}}en{{end}}">{{.OtherName}}</a>
+</header>
+<div class="frame">
+<nav aria-label="{{if eq .Lang "zh-TW"}}網站{{else}}Site{{end}}">
+{{range .Nav}}<h2>{{.Title}}</h2>
+<ul>{{range .Items}}<li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Title}}</a></li>{{end}}</ul>
+{{end}}</nav>
+<main id="main">
+{{if .Note}}<p class="note">{{.Note}}</p>{{end}}
+{{.Body}}
+</main>
+</div>
+<footer>Apache License 2.0 · <a href="https://github.com/Poseidoncode/fish">GitHub</a></footer>
+</body>
+</html>

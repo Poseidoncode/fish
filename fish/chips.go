@@ -6,10 +6,10 @@ import (
 	"image"
 	"image/color"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // ActionChipStyle is an assist or suggestion chip: a small button that
@@ -50,7 +50,7 @@ func (c ActionChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 			icol = sc.TextDisabled
 		}
 		dims, call := chipContent(gtx, th, iconWidget(c.Icon, 16, icol), c.Text, fg, nil)
-		h := gtx.Dp(30)
+		h := gtx.Dp(th.dense(30))
 		padL, padR := gtx.Dp(12), gtx.Dp(12)
 		if c.Icon != nil {
 			padL = gtx.Dp(8)
@@ -144,7 +144,7 @@ func (c InputChipStyle) Layout(gtx layout.Context) layout.Dimensions {
 			return closeButton(gtx, th, &st.remove, 20)
 		}
 		dims, call := chipContent(gtx, th, lead, c.Text, sc.Text, trail)
-		h := gtx.Dp(30)
+		h := gtx.Dp(th.dense(30))
 		padL, padR := gtx.Dp(12), gtx.Dp(5)
 		if c.Avatar != "" {
 			padL = gtx.Dp(4)

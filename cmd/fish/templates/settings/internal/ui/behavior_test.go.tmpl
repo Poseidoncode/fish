@@ -1,0 +1,107 @@
+package ui
+
+import (
+	"image"
+	"testing"
+
+	"github.com/Poseidoncode/fish/fish"
+)
+
+func TestSaveValidatesAndStores(t *testing.T) {
+	th := fish.NewTheme()
+	store := &MemoryStore{}
+	u := New(th, store)
+	w := open(t, th, u.Layout)
+
+	// An empty name is refused.
+	w.Find("Save").Click()
+	if store.Saved != nil {
+		t.Fatal("saved with an empty name")
+	}
+
+	w.Find("Display name").SetText("Grace Hopper")
+	w.Find("Appearance").Click()
+	w.Find("Dark mode").Click()
+	if !th.Dark() {
+		t.Error("the window isn't dark before saving")
+	}
+	w.Find("Save").Click()
+	w.WaitFor("Settings saved")
+	if store.Saved == nil || store.Saved.Name != "Grace Hopper" || !store.Saved.Dark {
+		t.Fatalf("saved %+v", store.Saved)
+	}
+	if u.Dirty() {
+		t.Error("dirty right after saving")
+	}
+}
+
+func TestRevertRestoresSaved(t *testing.T) {
+	th := fish.NewTheme()
+	saved := Defaults
+	saved.Name = "Ada"
+	u := New(th, &MemoryStore{Saved: &saved})
+	w := open(t, th, u.Layout)
+	w.Find("Display name").SetText("Someone else")
+	if !u.Dirty() {
+		t.Fatal("not dirty after an edit")
+	}
+	w.WaitFor("Unsaved changes")
+	w.Find("Revert").Click()
+	if got := u.name.Editor.Text(); got != "Ada" {
+		t.Errorf("name after revert = %q", got)
+	}
+	w.WaitFor("All changes saved")
+}
+
+func TestFileStoreRoundTrip(t *testing.T) {
+	s := &FileStore{Path: t.TempDir() + "/x/settings.json"}
+	v, err := s.Load()
+	if err != nil || v != Defaults {
+		t.Fatalf("first load = %+v, %v", v, err)
+	}
+	v.Name, v.Accent = "Linus", 3
+	if err := s.Save(v); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Load()
+	if err != nil || got != v {
+		t.Fatalf("load = %+v, %v; want %+v", got, err, v)
+	}
+}
+
+// screen is the size of the test window, in dp.
+var screen = image.Pt(1000, 700)
+
+// testUI returns the window for the screenshots, with a name saved and
+// the theme's light or dark and the language kept.
+func testUI(th *fish.Theme) *UI {
+	saved := Defaults
+	saved.Name, saved.Dark, saved.Language = "Ada Lovelace", th.Dark(), Tr.Language()
+	u := New(th, &MemoryStore{Saved: &saved})
+	return u
+}
+
+func TestLanguageChoice(t *testing.T) {
+	th := fish.NewTheme()
+	saved := Defaults
+	saved.Name = "Ada"
+	u := New(th, &MemoryStore{Saved: &saved})
+	defer SetLanguage(th, "en")
+	w := open(t, th, u.Layout)
+	u.language.Selected = languageIndex("de")
+	u.language.Changed()
+	u.apply(u.Current())
+	if Tr.Language() != "de" || th.Strings.Done != fish.GermanStrings.Done {
+		t.Fatalf("language %s, Done %q", Tr.Language(), th.Strings.Done)
+	}
+	if u.Current().Language != "de" || !u.Dirty() {
+		t.Errorf("current %+v, dirty %v", u.Current(), u.Dirty())
+	}
+	w.Frame()
+	if !w.Has(Tr.T("General")) {
+		t.Errorf("no %q in the window:\n%s", Tr.T("General"), w.Dump())
+	}
+	if u.dests[0].Label != Tr.T("General") || Tr.T("General") == "General" {
+		t.Errorf("sidebar not translated: %q", u.dests[0].Label)
+	}
+}

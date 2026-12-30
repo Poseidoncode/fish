@@ -6,14 +6,14 @@ import (
 	"image"
 	"testing"
 
-	"gioui.org/f32"
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/io/pointer"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/io/pointer"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/clip"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 func TestBoundaryReplaysAndInvalidates(t *testing.T) {
@@ -354,5 +354,70 @@ func TestBoundaryHoverUnderStillPointer(t *testing.T) {
 	}
 	if click.Hovered() {
 		t.Error("the button should not stay hovered once the pointer is off it")
+	}
+}
+
+// A press in an area of IsolatePresses doesn't refresh boundaries
+// elsewhere; a press outside it still does.
+func TestIsolatePressesKeepsBoundariesReplaying(t *testing.T) {
+	h := newHarness(false)
+	th := h.th
+	var b Boundary
+	calls, canvasPresses := 0, 0
+	var canvasTag int
+	panel := func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints = layout.Exact(image.Pt(200, 200))
+		return b.Layout(gtx, th, func(gtx layout.Context) layout.Dimensions {
+			calls++
+			return Label(th, "Brush").Layout(gtx)
+		})
+	}
+	canvas := func(gtx layout.Context) layout.Dimensions {
+		for {
+			ev, ok := gtx.Event(pointer.Filter{Target: &canvasTag, Kinds: pointer.Press})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(pointer.Event); ok && e.Kind == pointer.Press {
+				canvasPresses++
+			}
+		}
+		size := image.Pt(400, 400)
+		defer clip.Rect{Max: size}.Push(gtx.Ops).Pop()
+		event.Op(gtx.Ops, &canvasTag)
+		return layout.Dimensions{Size: size}
+	}
+	w := h.root(func(gtx layout.Context) layout.Dimensions {
+		panel(gtx)
+		defer op.Offset(image.Pt(300, 0)).Push(gtx.Ops).Pop()
+		return th.IsolatePresses(gtx, canvas)
+	})
+	press := func(x, y float32) {
+		h.router.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: f32.Pt(x, y), PointerID: 1})
+		h.frame(w)
+		h.router.Queue(pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: f32.Pt(x, y), PointerID: 1})
+		h.frame(w)
+	}
+	h.router.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: f32.Pt(500, 100)})
+	for i := 0; i < 10; i++ {
+		h.frame(w)
+	}
+	if !b.Replaying() {
+		t.Fatal("the panel should replay")
+	}
+	n := calls
+	for i := 0; i < 3; i++ {
+		press(500, 100)
+	}
+	if canvasPresses != 3 {
+		t.Fatalf("the canvas got %d presses, want 3", canvasPresses)
+	}
+	if calls != n || !b.Replaying() {
+		t.Fatalf("presses on the canvas laid the panel out %d times", calls-n)
+	}
+	// A press outside, in empty space, refreshes as before.
+	press(250, 450)
+	if calls == n {
+		t.Fatal("a press outside the isolated area must refresh boundaries")
 	}
 }

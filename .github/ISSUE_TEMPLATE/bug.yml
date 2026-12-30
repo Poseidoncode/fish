@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in Fish doesn't work as documented. 回報錯誤（中英文皆可）
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Security problems go through the Security tab instead, never here.
+        感謝回報。安全問題請改用 Security 分頁私下回報，不要貼在這裡。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest program or steps that show it
+      description: A main.go of a few dozen lines is ideal. Screenshots help for visual problems.
+      render: go
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Fish version or commit
+      placeholder: v1.1.0
+    validations:
+      required: true
+  - type: input
+    id: loaves
+    attributes:
+      label: Loaves version
+      placeholder: v0.1.0
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system, desktop or device, Go version
+      placeholder: Windows 11 23H2, go1.26.1 / Ubuntu 24.04 GNOME Wayland / Pixel 8
+    validations:
+      required: true

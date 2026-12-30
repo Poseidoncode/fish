@@ -7,8 +7,8 @@ import (
 
 	"image"
 
-	"gioui.org/layout"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 func TestBinding(t *testing.T) {

@@ -8,12 +8,12 @@ import (
 	"sort"
 	"unicode"
 
-	"gioui.org/io/system"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/text"
-	"gioui.org/widget"
-	"gioui.org/x/richtext"
+	"github.com/Poseidoncode/loaves/io/system"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/widget"
+	"github.com/Poseidoncode/loaves/x/richtext"
 	fix "golang.org/x/image/math/fixed"
 	"golang.org/x/text/unicode/bidi"
 )

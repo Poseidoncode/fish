@@ -1,0 +1,340 @@
+# Fish's own words in Arabic.
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n == 0) ? 0 : (n == 1) ? 1 : (n == 2) ? 2 : (n % 100 >= 3 && n % 100 <= 10) ? 3 : (n % 100 >= 11 && n % 100 <= 99) ? 4 : 5;\n"
+
+msgctxt "fish"
+msgid "Select…"
+msgstr "اختر…"
+
+msgctxt "fish"
+msgid "Pick a date"
+msgstr "اختر تاريخًا"
+
+msgctxt "fish"
+msgid "Pick a time"
+msgstr "اختر وقتًا"
+
+msgctxt "fish"
+msgid "Done"
+msgstr "تم"
+
+msgctxt "fish"
+msgid "Close"
+msgstr "إغلاق"
+
+msgctxt "fish"
+msgid "Search"
+msgstr "بحث"
+
+msgctxt "fish"
+msgid "No results"
+msgstr "لا توجد نتائج"
+
+msgctxt "fish"
+msgid "AM"
+msgstr "ص"
+
+msgctxt "fish"
+msgid "PM"
+msgstr "م"
+
+msgctxt "fish"
+msgid "This field is required."
+msgstr "هذا الحقل مطلوب."
+
+msgctxt "fish"
+msgid "Use at least %d characters."
+msgstr "استخدم %d أحرف على الأقل."
+
+msgctxt "fish"
+msgid "Enter a valid email address."
+msgstr "أدخل عنوان بريد إلكتروني صالحًا."
+
+msgctxt "fish"
+msgid "This value is not valid."
+msgstr "هذه القيمة غير صالحة."
+
+msgctxt "fish"
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgctxt "fish"
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgctxt "fish"
+msgid "Hue"
+msgstr "درجة اللون"
+
+msgctxt "fish"
+msgid "Saturation and brightness"
+msgstr "التشبع والسطوع"
+
+msgctxt "fish"
+msgid "Reorder"
+msgstr "إعادة الترتيب"
+
+msgctxt "fish"
+msgid "Actions"
+msgstr "إجراءات"
+
+msgctxt "fish"
+msgid "Previous"
+msgstr "السابق"
+
+msgctxt "fish"
+msgid "Next"
+msgstr "التالي"
+
+msgctxt "fish"
+msgid "Expand"
+msgstr "توسيع"
+
+msgctxt "fish"
+msgid "Collapse"
+msgstr "طي"
+
+msgctxt "fish controls"
+msgid "Normal"
+msgstr "عادي"
+
+msgctxt "fish controls"
+msgid "Warning"
+msgstr "تحذير"
+
+msgctxt "fish controls"
+msgid "Fault"
+msgstr "عطل"
+
+msgctxt "fish controls"
+msgid "Offline"
+msgstr "غير متصل"
+
+msgctxt "fish controls"
+msgid "Critical"
+msgstr "حرج"
+
+msgctxt "fish controls"
+msgid "High"
+msgstr "مرتفع"
+
+msgctxt "fish controls"
+msgid "Medium"
+msgstr "متوسط"
+
+msgctxt "fish controls"
+msgid "Low"
+msgstr "منخفض"
+
+msgctxt "fish controls"
+msgid "All"
+msgstr "الكل"
+
+msgctxt "fish controls"
+msgid "Unacknowledged"
+msgstr "غير مُقرّ بها"
+
+msgctxt "fish controls"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "fish controls"
+msgid "Cleared"
+msgstr "زال"
+
+msgctxt "fish controls"
+msgid "Acknowledged"
+msgstr "مُقرّ به"
+
+msgctxt "fish controls"
+msgid "Acknowledge"
+msgstr "إقرار"
+
+msgctxt "fish controls"
+msgid "Acknowledge all"
+msgstr "إقرار الكل"
+
+msgctxt "fish controls"
+msgid "Priority"
+msgstr "الأولوية"
+
+msgctxt "fish controls"
+msgid "Time"
+msgstr "الوقت"
+
+msgctxt "fish controls"
+msgid "Source"
+msgstr "المصدر"
+
+msgctxt "fish controls"
+msgid "Message"
+msgstr "الرسالة"
+
+msgctxt "fish controls"
+msgid "State"
+msgstr "الحالة"
+
+msgctxt "fish controls"
+msgid "No alarms"
+msgstr "لا إنذارات"
+
+msgctxt "fish controls"
+msgid "rising"
+msgstr "في ارتفاع"
+
+msgctxt "fish controls"
+msgid "falling"
+msgstr "في انخفاض"
+
+msgctxt "fish controls"
+msgid "steady"
+msgstr "مستقر"
+
+msgctxt "fish controls"
+msgid "out of range"
+msgstr "خارج النطاق"
+
+msgctxt "fish date"
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+msgctxt "fish date"
+msgid "{mon} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "fish date"
+msgid "{mon} {day}"
+msgstr "{day} {month}"
+
+msgctxt "fish date"
+msgid "{mon} {year}"
+msgstr "{month} {year}"
+
+msgctxt "fish month"
+msgid "January"
+msgstr "يناير"
+
+msgctxt "fish month"
+msgid "February"
+msgstr "فبراير"
+
+msgctxt "fish month"
+msgid "March"
+msgstr "مارس"
+
+msgctxt "fish month"
+msgid "April"
+msgstr "أبريل"
+
+msgctxt "fish month"
+msgid "May"
+msgstr "مايو"
+
+msgctxt "fish month"
+msgid "June"
+msgstr "يونيو"
+
+msgctxt "fish month"
+msgid "July"
+msgstr "يوليو"
+
+msgctxt "fish month"
+msgid "August"
+msgstr "أغسطس"
+
+msgctxt "fish month"
+msgid "September"
+msgstr "سبتمبر"
+
+msgctxt "fish month"
+msgid "October"
+msgstr "أكتوبر"
+
+msgctxt "fish month"
+msgid "November"
+msgstr "نوفمبر"
+
+msgctxt "fish month"
+msgid "December"
+msgstr "ديسمبر"
+
+msgctxt "fish month short"
+msgid "Jan"
+msgstr "يناير"
+
+msgctxt "fish month short"
+msgid "Feb"
+msgstr "فبراير"
+
+msgctxt "fish month short"
+msgid "Mar"
+msgstr "مارس"
+
+msgctxt "fish month short"
+msgid "Apr"
+msgstr "أبريل"
+
+msgctxt "fish month short"
+msgid "May"
+msgstr "مايو"
+
+msgctxt "fish month short"
+msgid "Jun"
+msgstr "يونيو"
+
+msgctxt "fish month short"
+msgid "Jul"
+msgstr "يوليو"
+
+msgctxt "fish month short"
+msgid "Aug"
+msgstr "أغسطس"
+
+msgctxt "fish month short"
+msgid "Sep"
+msgstr "سبتمبر"
+
+msgctxt "fish month short"
+msgid "Oct"
+msgstr "أكتوبر"
+
+msgctxt "fish month short"
+msgid "Nov"
+msgstr "نوفمبر"
+
+msgctxt "fish month short"
+msgid "Dec"
+msgstr "ديسمبر"
+
+msgctxt "fish weekday"
+msgid "Su"
+msgstr "ح"
+
+msgctxt "fish weekday"
+msgid "Mo"
+msgstr "ن"
+
+msgctxt "fish weekday"
+msgid "Tu"
+msgstr "ث"
+
+msgctxt "fish weekday"
+msgid "We"
+msgstr "ر"
+
+msgctxt "fish weekday"
+msgid "Th"
+msgstr "خ"
+
+msgctxt "fish weekday"
+msgid "Fr"
+msgstr "ج"
+
+msgctxt "fish weekday"
+msgid "Sa"
+msgstr "س"

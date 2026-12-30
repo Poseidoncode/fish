@@ -5,11 +5,11 @@ package fish
 import (
 	"image"
 
-	"gioui.org/io/semantic"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/widget"
-	"gioui.org/widget/material"
+	"github.com/Poseidoncode/loaves/io/semantic"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/widget"
+	"github.com/Poseidoncode/loaves/widget/material"
 )
 
 // ListItemStyle is a row with a title, optional subtitle and leading and
@@ -87,14 +87,14 @@ func (l ListItemStyle) layout(gtx layout.Context, st interaction, selected bool)
 		}),
 	)
 	call := m.Stop()
-	size := image.Pt(w, dims.Size.Y+2*padY)
+	size := image.Pt(w, max(dims.Size.Y+2*padY, gtx.Dp(th.dense(0))))
 	rect := image.Rectangle{Max: size}
 	rr := gtx.Dp(th.Radius.Md)
 	if selected {
 		fillRRect(gtx, rect, rr, sc.Primary.Soft)
 	}
 	fillRRect(gtx, rect, rr, stateOverlay(sc.Text, st.hover*0.7, st.press))
-	off := op.Offset(image.Pt(padX, padY)).Push(gtx.Ops)
+	off := op.Offset(image.Pt(padX, (size.Y-dims.Size.Y)/2)).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	off.Pop()
 	focusRingInside(gtx, th, rect, rr, st.focus)
@@ -128,7 +128,7 @@ func (n NavItemStyle) Layout(gtx layout.Context) layout.Dimensions {
 		sel := th.AnimateBool(gtx, n.Clickable, slotValue, n.Selected, th.Motion.Normal)
 		fg := Mix(sc.TextMuted, sc.Primary.OnSoft, sel)
 		padX := gtx.Dp(10)
-		h := gtx.Dp(36)
+		h := gtx.Dp(th.dense(36))
 		w := gtx.Constraints.Max.X
 		m := op.Record(gtx.Ops)
 		cgtx := gtx
@@ -179,7 +179,8 @@ func (n NavItemStyle) Layout(gtx layout.Context) layout.Dimensions {
 }
 
 // List returns a scrollable list over state with a slim scrollbar that
-// overlays the content.
+// overlays the content. It returns Gio's material.ListStyle, so that
+// type's fields and methods are part of what List offers.
 func List(th *Theme, state *widget.List) material.ListStyle {
 	mt := &material.Theme{FingerSize: th.FingerSize}
 	mt.Palette.Fg = th.Scheme.Text

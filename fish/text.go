@@ -3,16 +3,18 @@
 package fish
 
 import (
-	"gioui.org/io/system"
+	"time"
+
+	"github.com/Poseidoncode/loaves/io/system"
 	"image/color"
 
-	"gioui.org/font"
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/op/paint"
-	"gioui.org/text"
-	"gioui.org/unit"
-	"gioui.org/widget"
+	"github.com/Poseidoncode/loaves/font"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/op/paint"
+	"github.com/Poseidoncode/loaves/text"
+	"github.com/Poseidoncode/loaves/unit"
+	"github.com/Poseidoncode/loaves/widget"
 )
 
 // LabelStyle draws text in a step of the type scale.
@@ -92,12 +94,27 @@ func (l LabelStyle) layoutColor(gtx layout.Context, col color.NRGBA) layout.Dime
 		return l.Selectable.Layout(gtx, l.th.Shaper, f, l.Size, textMat, selMat)
 	}
 	draw := func(gtx layout.Context) layout.Dimensions {
-		return widget.Label{
+		lbl := widget.Label{
 			Alignment:       l.Alignment,
 			MaxLines:        l.MaxLines,
 			Truncator:       l.Truncator,
 			LineHeightScale: l.LineHeight,
-		}.Layout(gtx, l.th.Shaper, f, l.Size, l.Text, colorMacro(gtx, col))
+		}
+		mat := colorMacro(gtx, col)
+		m := op.Record(gtx.Ops)
+		dims := lbl.Layout(gtx, l.th.Shaper, f, l.Size, l.Text, mat)
+		call := m.Stop()
+		if dims.Size.Y >= gtx.Constraints.Max.Y {
+			call.Add(gtx.Ops)
+			return dims
+		}
+		// Gio gives the label's screen reader node the whole space
+		// offered, a million pixels high inside a list; laid out again
+		// in its own height, the node covers the text. The shaper keeps
+		// the lines, so the second layout costs little, and only when
+		// the label's drawing isn't cached.
+		gtx.Constraints.Max.Y = max(dims.Size.Y, gtx.Constraints.Min.Y)
+		return lbl.Layout(gtx, l.th.Shaper, f, l.Size, l.Text, mat)
 	}
 	if l.th.NoTextCache {
 		return draw(gtx)
@@ -138,16 +155,41 @@ type labelEntry struct {
 // of walking its glyphs again. It keeps two generations: entries unused
 // for a whole generation are dropped, which bounds its size even while
 // colors animate.
+//
+// A generation holds at least labelCacheSize labels, and at least twice
+// as many as the busiest of the last two frames drew, so a screen with
+// more labels than labelCacheSize still replays them all instead of
+// shaping every label in every frame.
 type labelCache struct {
 	cur, prev map[labelKey]*labelEntry
 	// hits and misses count labels drawn from the cache and drawn anew,
 	// for the performance overlay.
 	hits, misses int
+	// frame is the time of the frame being counted; seen and lastSeen
+	// count the labels drawn in it and in the frame before.
+	frame          time.Time
+	seen, lastSeen int
 }
 
 const labelCacheSize = 2048
 
+// limit is the size at which a new generation starts.
+func (c *labelCache) limit() int {
+	return max(labelCacheSize, 2*max(c.seen, c.lastSeen))
+}
+
 func (c *labelCache) layout(gtx layout.Context, k labelKey, draw layout.Widget) layout.Dimensions {
+	if !gtx.Now.IsZero() {
+		if !gtx.Now.Equal(c.frame) {
+			c.frame, c.lastSeen, c.seen = gtx.Now, c.seen, 0
+			// After a busy screen goes away, start new generations so
+			// its labels are dropped.
+			if len(c.cur)+len(c.prev) > 2*c.limit() {
+				c.prev, c.cur = c.cur, make(map[labelKey]*labelEntry)
+			}
+		}
+		c.seen++
+	}
 	e, ok := c.cur[k]
 	if !ok {
 		if e, ok = c.prev[k]; ok {
@@ -162,7 +204,7 @@ func (c *labelCache) layout(gtx layout.Context, k labelKey, draw layout.Widget) 
 			e.dims = draw(cg)
 			e.call = m.Stop()
 		}
-		if c.cur == nil || len(c.cur) >= labelCacheSize {
+		if c.cur == nil || len(c.cur) >= c.limit() {
 			c.prev, c.cur = c.cur, make(map[labelKey]*labelEntry)
 		}
 		c.cur[k] = e

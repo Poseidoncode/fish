@@ -1,0 +1,116 @@
+# Translation into Arabic.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fish template\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n == 0) ? 0 : (n == 1) ? 1 : (n == 2) ? 2 : (n % 100 >= 3 && n % 100 <= 10) ? 3 : (n % 100 >= 11 && n % 100 <= 99) ? 4 : 5;\n"
+
+#: internal/ui/data.go:33
+msgid "Hardware"
+msgstr "عُدد معدنية"
+
+#: internal/ui/data.go:33
+msgid "Electrical"
+msgstr "كهربائيات"
+
+#: internal/ui/data.go:33
+msgid "Plumbing"
+msgstr "سباكة"
+
+#: internal/ui/data.go:33
+msgid "Garden"
+msgstr "حديقة"
+
+#: internal/ui/data.go:33
+msgid "Tools"
+msgstr "أدوات"
+
+#: internal/ui/data.go:33
+msgid "Paint"
+msgstr "دهانات"
+
+#: internal/ui/ui.go:25 internal/ui/ui.go:295
+msgid "SKU"
+msgstr "رمز الصنف"
+
+#: internal/ui/ui.go:26
+msgid "Name"
+msgstr "الاسم"
+
+#: internal/ui/ui.go:27 internal/ui/ui.go:296
+msgid "Category"
+msgstr "الفئة"
+
+#: internal/ui/ui.go:28 internal/ui/ui.go:297
+msgid "Stock"
+msgstr "المخزون"
+
+#: internal/ui/ui.go:29 internal/ui/ui.go:298
+msgid "Price"
+msgstr "السعر"
+
+#: internal/ui/ui.go:68
+msgid "All categories"
+msgstr "كل الفئات"
+
+#: internal/ui/ui.go:158
+msgid "Export failed"
+msgstr "فشل التصدير"
+
+#: internal/ui/ui.go:161
+msgid "Exported"
+msgstr "تم التصدير"
+
+#: internal/ui/ui.go:161
+#, go-format
+msgid "%d row written."
+msgid_plural "%d rows written."
+msgstr[0] "لم يُكتب أي صف."
+msgstr[1] "كُتب صف واحد."
+msgstr[2] "كُتب صفان."
+msgstr[3] "كُتبت %d صفوف."
+msgstr[4] "كُتب %d صفًا."
+msgstr[5] "كُتب %d صف."
+
+#. TRANSLATORS: %[2]s is the number of items shown, %[3]s of all items.
+#: internal/ui/ui.go:198
+#, go-format
+msgid "%[2]s of %[3]s item"
+msgid_plural "%[2]s of %[3]s items"
+msgstr[0] "%[2]s من %[3]s عنصر"
+msgstr[1] "%[2]s من %[3]s عنصر"
+msgstr[2] "%[2]s من %[3]s عنصرين"
+msgstr[3] "%[2]s من %[3]s عناصر"
+msgstr[4] "%[2]s من %[3]s عنصرًا"
+msgstr[5] "%[2]s من %[3]s عنصر"
+
+#: internal/ui/ui.go:208
+msgid "Search SKU, name or category"
+msgstr "ابحث برمز الصنف أو الاسم أو الفئة"
+
+#: internal/ui/ui.go:217
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+#: internal/ui/ui.go:275
+msgid "No item selected"
+msgstr "لم يُحدَّد أي عنصر"
+
+#: internal/ui/ui.go:276
+msgid "Pick a row to see its details. Arrow keys move the selection."
+msgstr "اختر صفًا لترى تفاصيله. تنقل مفاتيح الأسهم التحديد."
+
+#: internal/ui/ui.go:291
+msgid "Low stock"
+msgstr "مخزون منخفض"
+
+#: internal/ui/ui.go:293
+msgid "In stock"
+msgstr "متوفر"
+
+#: main.go:58
+msgid "items"
+msgstr "العناصر"

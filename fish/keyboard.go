@@ -3,9 +3,9 @@
 package fish
 
 import (
-	"gioui.org/io/event"
-	"gioui.org/io/key"
-	"gioui.org/layout"
+	"github.com/Poseidoncode/loaves/io/event"
+	"github.com/Poseidoncode/loaves/io/key"
+	"github.com/Poseidoncode/loaves/layout"
 )
 
 // navMove is one navigation key press.
@@ -24,6 +24,12 @@ func navKeys(gtx layout.Context, tag event.Tag) []navMove {
 	return navKeysOpt(gtx, tag, true)
 }
 
+// enterKeys is navKeys with Enter but not Space, which stays free for
+// shortcuts such as a spring-loaded hand tool.
+func enterKeys(gtx layout.Context, tag event.Tag) []navMove {
+	return navKeysFilter(gtx, tag, true, false)
+}
+
 // arrowKeys is navKeys without Enter and Space, for widgets such as
 // buttons that handle those themselves.
 func arrowKeys(gtx layout.Context, tag event.Tag) []navMove {
@@ -31,6 +37,10 @@ func arrowKeys(gtx layout.Context, tag event.Tag) []navMove {
 }
 
 func navKeysOpt(gtx layout.Context, tag event.Tag, activate bool) []navMove {
+	return navKeysFilter(gtx, tag, activate, activate)
+}
+
+func navKeysFilter(gtx layout.Context, tag event.Tag, activate, space bool) []navMove {
 	if !gtx.Focused(tag) {
 		// Keys only reach the focused tag, so an unfocused one needs just
 		// to stay focusable. This keeps unfocused widgets allocation-free.
@@ -60,8 +70,10 @@ func navKeysOpt(gtx layout.Context, tag event.Tag, activate bool) []navMove {
 			key.FocusFilter{Target: tag},
 			key.Filter{Focus: tag, Name: key.NameReturn},
 			key.Filter{Focus: tag, Name: key.NameEnter},
-			key.Filter{Focus: tag, Name: key.NameSpace},
 		)
+		if space {
+			filters = append(filters, key.Filter{Focus: tag, Name: key.NameSpace})
+		}
 	}
 	for {
 		ev, ok := gtx.Event(filters...)

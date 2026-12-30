@@ -6,9 +6,9 @@ import (
 	"image"
 	"slices"
 
-	"gioui.org/layout"
-	"gioui.org/op"
-	"gioui.org/unit"
+	"github.com/Poseidoncode/loaves/layout"
+	"github.com/Poseidoncode/loaves/op"
+	"github.com/Poseidoncode/loaves/unit"
 )
 
 // Gap returns an empty square widget of the given size, for spacing.
@@ -308,7 +308,9 @@ func WrapFunc(gtx layout.Context, gap unit.Dp, n int, item func(gtx layout.Conte
 }
 
 // GridMinColumn is the narrowest column Grid makes; in narrower space it
-// uses fewer columns, so grids reflow on small windows.
+// uses fewer columns, so grids reflow on small windows. It is the only
+// package-level setting; set it once, before the first frame, not while
+// windows are being laid out.
 var GridMinColumn unit.Dp = 200
 
 // Grid lays out children in rows of up to cols equal-width columns, in
