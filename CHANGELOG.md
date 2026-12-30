@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## v0.4.0 (2026-12-31)
+
+Published dependencies and fixes found by building a fresh clone:
+
+- Fish needs `github.com/Poseidoncode/loaves v0.1.0` and
+  `github.com/Poseidoncode/typesetting v0.3.6`. Both are tagged now; before,
+  neither had a tag, so `go build`, `go run ...@latest` and `fish new`
+  failed with `unknown revision`. `go.sum` holds the hash of the published
+  `loaves v0.1.0`.
+- `fishapp` links on macOS again: a program that imported it failed with
+  `duplicate symbol '_OBJC_CLASS_$_FishAppTarget'`, because the class was
+  defined in the cgo preamble of a file with `//export` functions, which
+  cgo copies into `_cgo_export.c`. It is implemented in `tray_darwin.m`
+  now, and the preamble only declares it.
+- Licences: `NOTICE`, both READMEs and the gallery's "Is Fish free to use?"
+  answer (with its translations) name Loaves, which is under the Unlicense
+  or the MIT licence like Gio, and typesetting, which is under the
+  Unlicense or the BSD 3-Clause licence like go-text, in place of Gio
+  alone. Fish itself stays under the Apache License 2.0.
+
 Fish is built on Loaves (`github.com/Poseidoncode/loaves`), the fork of
 Gio maintained next to it, and no longer on Gio (2026-12-30):
 
@@ -339,6 +359,25 @@ Fixed:
   are now refused. Fuzz tests for number fields, Markdown and `dock`
   layouts run in CI.
 
+Also from the v0.4 line:
+
+Added:
+
+- CI runs every test on both stock Gio and the Gio fork
+  (`github.com/Poseidoncode/gio`), and runs Fish's tests on Windows itself.
+- Benchmarks in `bench/` for gallery frames, a 100,000-row `DataTable` and
+  typing into a 20,000-line `TextField`, with the v0.4 numbers in
+  `bench/results/` and `bench/run.sh` to record the next release.
+- `internal/depcheck` fails CI when a package imports something its rule
+  in ADR-001 does not allow.
+- `docs/adr/001-scope-and-rules.md`: scope, the list of things Fish will not
+  do, package dependency rules and the stability policy.
+
+Changed:
+
+- The README names the one API difference of the Gio fork:
+  `text.Glyph.Runes` is a `uint32` there and a `uint16` in stock Gio.
+
 ## v1.1.0 (not released yet)
 
 The milestone branches v1.2 to v1.16 in one minor release: charts for
@@ -580,25 +619,6 @@ Fixed:
 - Validation messages from `Required`, `MinLength` and `EmailRule` follow
   a change of `Theme.Strings`; they used to keep the language they were
   made in.
-
-## Unreleased (v0.4)
-
-Added:
-
-- CI runs every test on both stock Gio and the Gio fork
-  (`github.com/Poseidoncode/gio`), and runs Fish's tests on Windows itself.
-- Benchmarks in `bench/` for gallery frames, a 100,000-row `DataTable` and
-  typing into a 20,000-line `TextField`, with the v0.4 numbers in
-  `bench/results/` and `bench/run.sh` to record the next release.
-- `internal/depcheck` fails CI when a package imports something its rule
-  in ADR-001 does not allow.
-- `docs/adr/001-scope-and-rules.md`: scope, the list of things Fish will not
-  do, package dependency rules and the stability policy.
-
-Changed:
-
-- The README names the one API difference of the Gio fork:
-  `text.Glyph.Runes` is a `uint32` there and a `uint16` in stock Gio.
 
 ## v0.3.0
 
