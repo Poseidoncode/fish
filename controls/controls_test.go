@@ -169,7 +169,13 @@ func TestScreenReaderLabels(t *testing.T) {
 				rs.Label, rs.Unit, rs.Decimals, rs.Trend = "Flow", "m³/h", 2, Down
 				return rs.Layout(gtx)
 			}),
-			layout.Flexed(1, AlarmListOf(th, &a).Layout),
+			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+				// Times are shown in the machine's time zone unless told
+				// otherwise; the expected text is in UTC.
+				s := AlarmListOf(th, &a)
+				s.Location = time.UTC
+				return s.Layout(gtx)
+			}),
 		)
 	}
 	f.frame(th, w)

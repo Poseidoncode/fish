@@ -8,6 +8,7 @@ import (
 	"image"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -29,7 +30,11 @@ var update = flag.Bool("update", false, "rewrite the golden screenshots")
 //	go test ./gallery -run Golden -update
 //
 // Text is drawn with the embedded Inter font only, so results don't
-// depend on the fonts installed on the machine.
+// depend on the fonts installed on the machine. The exception is the
+// shots in a language Inter lacks (Arabic, Japanese, Chinese): they use a
+// font of the system, whose version changes line heights and glyphs, so
+// they are kept per operating system in testdata/golden/<GOOS> and
+// skipped where none is recorded.
 func TestGolden(t *testing.T) {
 	size := image.Pt(1100, 760)
 	shots := []struct {
@@ -71,6 +76,11 @@ func TestGolden(t *testing.T) {
 				th.AddFallbackFonts(faces...)
 				a.SetLanguage(s.lang)
 			}
+			// Pictures drawn with a system font belong to this system.
+			golden := filepath.Join("testdata", "golden")
+			if s.lang != "" && fonts.ForLanguage(s.lang) != "" {
+				golden = filepath.Join(golden, runtime.GOOS)
+			}
 			a.Page = s.page
 			if s.setup != nil {
 				s.setup(a)
@@ -81,10 +91,13 @@ func TestGolden(t *testing.T) {
 			w.Frames(2)
 			// A missing screenshot is a skip here, not a recording: the
 			// gallery's set is fixed, and -update records them.
-			if _, err := os.Stat(filepath.Join("testdata", "golden", s.name+".png")); err != nil && !*update {
+			if _, err := os.Stat(filepath.Join(golden, s.name+".png")); err != nil && !*update {
 				t.Skipf("no golden screenshot (%v); run with -update to create it", err)
 			}
-			w.Match(s.name, fishtest.Dir(filepath.Join("testdata", "golden")))
+			if *update {
+				os.MkdirAll(golden, 0o755)
+			}
+			w.Match(s.name, fishtest.Dir(golden))
 		})
 	}
 }

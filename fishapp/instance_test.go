@@ -19,6 +19,11 @@ func TestSingleInstance(t *testing.T) {
 
 	doc := filepath.Join(t.TempDir(), "layout.plant")
 	os.WriteFile(doc, nil, 0o644)
+	// The working folder is reported with its links resolved (macOS keeps
+	// /var as a link to /private/var), and so are the arguments.
+	if r, err := filepath.EvalSymlinks(doc); err == nil {
+		doc = r
+	}
 	wd, _ := os.Getwd()
 	os.Chdir(filepath.Dir(doc))
 	_, ok, err = singleInstance("com.example.test", []string{"-v", "layout.plant"})
@@ -44,7 +49,13 @@ func TestSingleInstance(t *testing.T) {
 }
 
 func TestSingleInstanceAfterCrash(t *testing.T) {
-	dir := t.TempDir()
+	// A short folder: a socket path over about 100 bytes goes elsewhere (see
+	// socketPath), and t.TempDir is long enough on macOS to get there.
+	dir, err := os.MkdirTemp("", "fa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
 	t.Setenv("XDG_RUNTIME_DIR", dir)
 	// A socket file left by a copy that crashed.
 	os.WriteFile(filepath.Join(dir, "com.example.crash.sock"), nil, 0o600)

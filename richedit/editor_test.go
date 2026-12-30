@@ -3,6 +3,7 @@
 package richedit_test
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/Poseidoncode/loaves/layout"
@@ -47,8 +48,13 @@ func TestTyping(t *testing.T) {
 	if got, want := ed.Markdown(), "Oven **hot** today\n\n- check fan\n- call Ada"; got != want {
 		t.Fatalf("Markdown %q, want %q", got, want)
 	}
-	// Select the last word with the keyboard and make it italic.
-	w.Press("Ctrl+Shift+Left")
+	// Select the last word with the keyboard and make it italic. Words are
+	// skipped with Ctrl, or with Option on macOS (key.ModShortcutAlt).
+	wordKey := "Ctrl+Shift+Left"
+	if runtime.GOOS == "darwin" {
+		wordKey = "Alt+Shift+Left"
+	}
+	w.Press(wordKey)
 	w.Find("Italic").Click()
 	if got := ed.Markdown(); got != "Oven **hot** today\n\n- check fan\n- call *Ada*" {
 		t.Errorf("after italic: %q", got)

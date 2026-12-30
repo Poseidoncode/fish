@@ -53,13 +53,20 @@ func TestTemplates(t *testing.T) {
 					t.Errorf("missing %s", f)
 				}
 			}
-			// ar is the window in Arabic, right to left.
+			// ar is the window in Arabic, right to left. It is drawn with a
+			// font of the system, so its screenshot is kept per operating
+			// system; where none is recorded the project records its own.
+			arRecorded := true
 			for _, shade := range []string{"light", "dark", "ar"} {
-				src := filepath.Join("testdata", "golden", name+"-"+shade+".png")
+				src := goldenPath(name, shade)
 				if *updateGolden {
 					continue
 				}
 				b, err := os.ReadFile(src)
+				if err != nil && shade == "ar" && os.IsNotExist(err) {
+					arRecorded = false
+					continue
+				}
 				if err != nil {
 					t.Fatalf("golden screenshot: %v (run with -update)", err)
 				}
@@ -78,7 +85,12 @@ func TestTemplates(t *testing.T) {
 			if strings.Contains(test, "--- SKIP: TestScreens") {
 				t.Log("the screenshot test was skipped: no headless GPU")
 			}
-			if strings.Contains(test, "recorded testdata") && !*updateGolden {
+			recorded := test
+			if !arRecorded {
+				// Expected: no Arabic screenshot is kept for this system.
+				recorded = strings.ReplaceAll(recorded, "recorded testdata/screen-ar.png", "")
+			}
+			if strings.Contains(recorded, "recorded testdata") && !*updateGolden {
 				t.Errorf("the project recorded new screenshots instead of comparing")
 			}
 			if *updateGolden {
@@ -87,13 +99,24 @@ func TestTemplates(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if err := os.WriteFile(filepath.Join("testdata", "golden", name+"-"+shade+".png"), b, 0o644); err != nil {
+					dst := goldenPath(name, shade)
+					os.MkdirAll(filepath.Dir(dst), 0o755)
+					if err := os.WriteFile(dst, b, 0o644); err != nil {
 						t.Fatal(err)
 					}
 				}
 			}
 		})
 	}
+}
+
+// goldenPath is where a template's screenshot is kept. The Arabic one uses
+// a font of the system, which differs from one system to the next.
+func goldenPath(template, shade string) string {
+	if shade == "ar" {
+		return filepath.Join("testdata", "golden", runtime.GOOS, template+"-ar.png")
+	}
+	return filepath.Join("testdata", "golden", template+"-"+shade+".png")
 }
 
 // goCmd runs the go command in dir outside any workspace, with Mesa's

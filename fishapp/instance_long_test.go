@@ -16,7 +16,13 @@ import (
 // folder where another user could take its name first.
 func TestLongIDSocketIsPrivate(t *testing.T) {
 	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
-	tmp := t.TempDir()
+	// A short folder: the socket goes in a folder inside it, and macOS
+	// allows 104 bytes for the whole path, which t.TempDir's names exceed.
+	tmp, err := os.MkdirTemp("", "fa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmp)
 	t.Setenv("TMPDIR", tmp)
 	id := "com.example." + strings.Repeat("long", 40)
 	p, err := socketPath(id)

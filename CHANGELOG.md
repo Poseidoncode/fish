@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+Tests that failed on macOS now pass there (tests only, no change to the
+libraries):
+
+- Screenshots drawn with a font of the system (the gallery's Arabic,
+  Japanese and Chinese shots, and the Arabic shot of each `fish new`
+  template) are kept per operating system, in `testdata/golden/<GOOS>`,
+  and skipped where none is recorded; one system's font used to fail
+  another's comparison.
+- `fishapp` single-instance tests use short temporary folders (macOS
+  limits a socket path to 104 bytes) and resolve `/var` to `/private/var`.
+- `richedit` jumps by word with Option on macOS, `controls`' screen reader
+  test sets its time zone to UTC.
+
 ## v0.4.0 (2026-12-31)
 
 Published dependencies and fixes found by building a fresh clone:
