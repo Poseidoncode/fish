@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // This file was laid out with Fish Studio. Edit it here or in Studio:
 // Studio reads it back and keeps the code it doesn't know as it is.
 

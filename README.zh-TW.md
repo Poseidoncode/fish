@@ -189,4 +189,4 @@ Fish 從 v1.0.0 起依語意化版本發佈。各套件的狀態：
 
 ## 授權
 
-Fish 採 Apache License 2.0（見 LICENSE 和 NOTICE），Gio 本身仍是 Unlicense 或 MIT 雙授權。內嵌的 Inter 字型採 SIL Open Font License 1.1；程式碼用的 Go Mono 字型採 Go 字型的 BSD 授權；Markdown 功能使用 `github.com/Poseidoncode/loaves/x`（Unlicense 或 MIT）與 goldmark（MIT）。
+Fish 採 Apache License 2.0（見 LICENSE 和 NOTICE），所依賴的函式庫維持各自的授權：Loaves（我們從 Gio 分支出來的版本）與 Gio 相同，為 Unlicense 或 MIT 雙授權；typesetting（我們從 go-text/typesetting 分支出來的版本）與 go-text 相同，為 Unlicense 或 BSD 3-Clause 雙授權。內嵌的 Inter 字型採 SIL Open Font License 1.1；程式碼用的 Go Mono 字型採 Go 字型的 BSD 授權；Markdown 功能使用 `github.com/Poseidoncode/loaves/x`（Unlicense 或 MIT）與 goldmark（MIT）。

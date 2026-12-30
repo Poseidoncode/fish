@@ -1141,8 +1141,8 @@ msgid "Is Fish free to use?"
 msgstr "Fish は無料で使えますか？"
 
 #: more.go:452
-msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
-msgstr "はい。Fish は Apache License 2.0、Gio は Unlicense または MIT のオープンソースです。"
+msgid "Yes. Fish is open source under the Apache License 2.0, and Loaves under the Unlicense or MIT."
+msgstr "はい。Fish は Apache License 2.0、Loaves は Unlicense または MIT のオープンソースです。"
 
 #: more.go:453
 msgid "Does it replace Gio?"

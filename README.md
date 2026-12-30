@@ -561,7 +561,12 @@ privately in [SECURITY.md](SECURITY.md).
 ## License
 
 Fish is licensed under the [Apache License 2.0](LICENSE); see also
-[NOTICE](NOTICE). Gio itself stays under the Unlicense or the MIT license.
+[NOTICE](NOTICE). The libraries it builds on keep their own licenses:
+[Loaves](https://github.com/Poseidoncode/loaves), our fork of Gio, is under
+the Unlicense or the MIT license, as Gio is, and
+[typesetting](https://github.com/Poseidoncode/typesetting), our fork of
+go-text/typesetting, is under the Unlicense or the BSD 3-Clause license, as
+go-text is.
 The embedded Inter font is licensed under the
 [SIL Open Font License 1.1](fish/fonts/OFL.txt). The Go Mono font used for code
 is licensed under the BSD license of the Go fonts.

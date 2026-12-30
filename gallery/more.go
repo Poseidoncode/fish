@@ -449,7 +449,7 @@ func (a *App) data(gtx C) D {
 				func(gtx C) D {
 					return a.section(gtx, a.T("Accordion"), a.T("Only one answer stays open at a time."), func(gtx C) D {
 						qs := [][2]string{
-							{a.T("Is Fish free to use?"), a.T("Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT.")},
+							{a.T("Is Fish free to use?"), a.T("Yes. Fish is open source under the Apache License 2.0, and Loaves under the Unlicense or MIT.")},
 							{a.T("Does it replace Gio?"), a.T("No. Fish is a widget and theme layer on top of Gio's layout, text and GPU renderer.")},
 							{a.T("Can I use my own colors?"), a.T("Pick one of six accents, or build a Scheme from any color you like.")},
 							{a.T("Which platforms work?"), a.T("Every platform Gio supports: Windows, macOS, Linux, Android, iOS and the web.")},

@@ -1141,8 +1141,8 @@ msgid "Is Fish free to use?"
 msgstr "Ist Fish kostenlos?"
 
 #: more.go:452
-msgid "Yes. Fish is open source under the Apache License 2.0, and Gio under the Unlicense or MIT."
-msgstr "Ja. Fish ist Open Source unter der Apache License 2.0, Gio unter Unlicense oder MIT."
+msgid "Yes. Fish is open source under the Apache License 2.0, and Loaves under the Unlicense or MIT."
+msgstr "Ja. Fish ist Open Source unter der Apache License 2.0, Loaves unter Unlicense oder MIT."
 
 #: more.go:453
 msgid "Does it replace Gio?"
