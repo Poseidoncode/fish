@@ -45,7 +45,7 @@ the template's `UI.Do` queues a function for the next frame, then calls
 | Start at login | `~/.config/autostart/<id>.desktop` | `HKCU\…\CurrentVersion\Run` | `~/Library/LaunchAgents/<id>.plist` |
 | Light or dark | the desktop portal's `color-scheme`, then `gsettings` | `AppsUseLightTheme` in the registry | `AppleInterfaceStyle`, checked every 2 seconds |
 | Menu bar | none (`SetMenuBar` returns `ErrUnsupported`) | none | the application menu (cgo) |
-| Files dragged in | not yet | `WM_DROPFILES`; the drop only, no enter or move (cross-compiled, not run) | `NSDraggingDestination`, with enter, move, leave and drop (checked on an M1) |
+| Files dragged in | X11 without cgo: XDND version 5, `text/uri-list` (checked under Xvfb with a GTK3 source) | `WM_DROPFILES`; the drop only, no enter or move (cross-compiled, not run) | `NSDraggingDestination`, with enter, move, leave and drop (checked on an M1) |
 | Opened files | in `os.Args`; a second launch passes them to the first through `Messages` | the same | `app.URLEvent` with a `file://` address, from Gio's `app.Events` |
 
 `NewTray` returns an error when the desktop has no tray (GNOME without
@@ -56,7 +56,7 @@ works there.
 ## Files dragged in
 
 Loaves reports files dragged from the file manager as `app.FileDropEvent`
-(macOS and Windows; X11 does not yet). `fish.DropZone` keeps the state and
+(macOS, Windows, and X11 built without cgo). `fish.DropZone` keeps the state and
 `fish.DropArea` draws it, outlined in the primary color while files are
 over it, in the danger color when none is accepted:
 
@@ -79,6 +79,9 @@ zone.Accept = func(p string) bool { return strings.HasSuffix(p, ".png") }
 fish.DropArea(th, &zone, "Drop images here").Layout(gtx, content)
 for _, path := range zone.Files() { /* open path */ }
 ```
+
+On X11 the file list comes with the drop, so `FileDragEnter` has no
+paths and the zone cannot refuse a drag by its file names until then.
 
 A widget cannot learn where it is in the window, so set `zone.Origin` to
 its top left corner when the zone does not fill the area below the title

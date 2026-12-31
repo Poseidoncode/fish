@@ -12,8 +12,8 @@
   document.
 
 - `fish.DropZone` and `fish.DropArea`: an area that takes files dragged in
-  from the file manager (needs Loaves' new `app.FileDropEvent`, macOS and
-  Windows; see `docs/desktop-integration.md`).
+  from the file manager (needs Loaves' new `app.FileDropEvent`, macOS,
+  Windows and X11 built without cgo; see `docs/desktop-integration.md`).
 
 Tests that failed on macOS now pass there (tests only, no change to the
 libraries):
