@@ -87,6 +87,43 @@ A widget cannot learn where it is in the window, so set `zone.Origin` to
 its top left corner when the zone does not fill the area below the title
 bar. `FileDropEvent` needs a Loaves newer than v0.1.0.
 
+## Files dragged out
+
+`fish.DragSource` is an area the user can pull files out of, into a file
+manager or another program. It does not import the window package: it
+says when the pull has gone far enough, and the frame loop starts the
+system drag with `app.Window.DragFiles`:
+
+```go
+src.Paths = []string{"/home/me/report.pdf"} // absolute, existing
+src.Layout(gtx, content)
+if src.Started() {
+	if err := win.DragFiles(src.Paths); err != nil {
+		// not supported here, or no mouse button is down
+	}
+}
+```
+
+`Started` is true once per pull, after the pointer moved `Threshold`
+(6 dp by default) with the button down, so a click does not drag. Once the
+system takes the drag, widgets get a `pointer.Cancel` and no release, and
+the program is not told where the files were dropped.
+
+| Platform | Drag out |
+| --- | --- |
+| macOS | Yes (`NSDraggingSource`; the file's icon follows the pointer) |
+| X11 (no cgo) | Yes, by XDND version 5; Escape abandons the drag |
+| Windows, Wayland, X11 with cgo, Android, iOS, web | `DragFiles` returns `app.ErrFileDragUnsupported` |
+
+Checked on a Mac by pressing and dragging with synthetic mouse events:
+`DragFiles` started a drag and the drag pasteboard held both files as
+`file://` URLs; without a button down it returned an error. Checked on X11
+under Xvfb with two windows (one a source, one a `FileDropEvent` target):
+the target got the enter, the moves and a drop with both paths, one with a
+space in its name; Escape and a release over nothing dropped nothing; and
+the source took pointer events again afterwards. Not checked: a drop into
+Finder or a Linux file manager. Needs Loaves v0.3.2 or newer.
+
 ## Clipboard formats
 
 The clipboard carries text by default. Loaves' `clipboard.WriteCmd` and

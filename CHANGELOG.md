@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
+
+- `fish.DragSource`: an area files can be dragged out of, into a file
+  manager or another program. macOS and X11 without cgo; elsewhere
+  `DragFiles` returns an error. See `docs/desktop-integration.md`, "Files
+  dragged out".
+
 ## v0.6.0 (2026-12-31)
 
 Needs `github.com/Poseidoncode/loaves v0.3.0` (`clipboard.ReadCmd.Type`,
