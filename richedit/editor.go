@@ -326,11 +326,11 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 			case back && word:
 				start = e.wordStart(start)
 			case back:
-				start = max(0, start-1)
+				start = e.prevCluster(start)
 			case word:
 				end = e.wordEnd(end)
 			default:
-				end = min(e.Len(), end+1)
+				end = e.nextCluster(end)
 			}
 		}
 		if start != end {
@@ -347,7 +347,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		case word:
 			move(e.wordStart(e.caret))
 		default:
-			move(max(0, e.caret-1))
+			move(e.prevCluster(e.caret))
 		}
 	case key.NameRightArrow:
 		start, end := e.Selection()
@@ -357,7 +357,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		case word:
 			move(e.wordEnd(e.caret))
 		default:
-			move(min(e.Len(), e.caret+1))
+			move(e.nextCluster(e.caret))
 		}
 	case key.NameHome:
 		if k.Modifiers.Contain(key.ModShortcut) {
@@ -437,6 +437,28 @@ func (e *Editor) enter() {
 }
 
 func layoutFPt(p image.Point) f32.Point { return f32.Pt(float32(p.X), float32(p.Y)) }
+
+// prevCluster and nextCluster return the position one user-perceived
+// character before or after pos. A paragraph break counts as one.
+func (e *Editor) prevCluster(pos int) int {
+	if pos <= 0 {
+		return 0
+	}
+	pi, off := e.locate(pos)
+	if off == 0 {
+		return pos - 1
+	}
+	return e.position(pi, clusterBefore(e.paras[pi].text, off))
+}
+
+func (e *Editor) nextCluster(pos int) int {
+	pi, off := e.locate(pos)
+	t := e.paras[pi].text
+	if off >= len(t) {
+		return min(e.Len(), pos+1)
+	}
+	return e.position(pi, clusterAfter(t, off))
+}
 
 func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' }
 

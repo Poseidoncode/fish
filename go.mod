@@ -4,6 +4,7 @@ go 1.25.0
 
 require (
 	github.com/Poseidoncode/loaves v0.1.0
+	github.com/Poseidoncode/typesetting v0.3.6
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0
 	golang.org/x/image v0.43.0
 	golang.org/x/text v0.38.0
@@ -12,7 +13,6 @@ require (
 require (
 	gioui.org/shader v1.0.9 // indirect
 	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0 // indirect
-	github.com/Poseidoncode/typesetting v0.3.6 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect

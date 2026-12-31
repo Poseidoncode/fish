@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `richedit` moves the caret and deletes by user-perceived character, as
+  `fish.TextField` already did: Backspace, Delete and the arrow keys
+  treat a flag, a family emoji, a skin-tone emoji, a letter with its
+  accent and a Hangul syllable as one character. The caret used to stop
+  inside them, and typing there split the character. Text acceptance
+  tests in `richedit` and `fish` keep both editors to the same table,
+  with mixed Chinese and Latin, mixed directions and a 100,000-paragraph
+  document.
+
+- `fish.DropZone` and `fish.DropArea`: an area that takes files dragged in
+  from the file manager (needs Loaves' new `app.FileDropEvent`, macOS and
+  Windows; see `docs/desktop-integration.md`).
+
 Tests that failed on macOS now pass there (tests only, no change to the
 libraries):
 

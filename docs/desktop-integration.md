@@ -45,6 +45,7 @@ the template's `UI.Do` queues a function for the next frame, then calls
 | Start at login | `~/.config/autostart/<id>.desktop` | `HKCU\…\CurrentVersion\Run` | `~/Library/LaunchAgents/<id>.plist` |
 | Light or dark | the desktop portal's `color-scheme`, then `gsettings` | `AppsUseLightTheme` in the registry | `AppleInterfaceStyle`, checked every 2 seconds |
 | Menu bar | none (`SetMenuBar` returns `ErrUnsupported`) | none | the application menu (cgo) |
+| Files dragged in | not yet | `WM_DROPFILES`; the drop only, no enter or move (cross-compiled, not run) | `NSDraggingDestination`, with enter, move, leave and drop (checked on an M1) |
 | Opened files | in `os.Args`; a second launch passes them to the first through `Messages` | the same | `app.URLEvent` with a `file://` address, from Gio's `app.Events` |
 
 `NewTray` returns an error when the desktop has no tray (GNOME without
@@ -52,14 +53,49 @@ the extension, a server without a session bus). Programs should go on
 without the icon, as the template does, and `fishapp.Notify` still
 works there.
 
+## Files dragged in
+
+Loaves reports files dragged from the file manager as `app.FileDropEvent`
+(macOS and Windows; X11 does not yet). `fish.DropZone` keeps the state and
+`fish.DropArea` draws it, outlined in the primary color while files are
+over it, in the danger color when none is accepted:
+
+```go
+case app.FileDropEvent:
+	switch e.Kind {
+	case app.FileDragEnter:
+		zone.Enter(e.Position, e.Paths)
+	case app.FileDragMove:
+		zone.Move(e.Position)
+	case app.FileDragLeave:
+		zone.Leave()
+	case app.FileDrop:
+		zone.Drop(e.Position, e.Paths)
+	}
+```
+
+```go
+zone.Accept = func(p string) bool { return strings.HasSuffix(p, ".png") }
+fish.DropArea(th, &zone, "Drop images here").Layout(gtx, content)
+for _, path := range zone.Files() { /* open path */ }
+```
+
+A widget cannot learn where it is in the window, so set `zone.Origin` to
+its top left corner when the zone does not fill the area below the title
+bar. `FileDropEvent` needs a Loaves newer than v0.1.0.
+
 ## Tested here and still to test by hand
 
 Automated tests run on Linux against a private D-Bus with a fake tray
 host, notification daemon and portal, and the single-instance tests run
 on every platform in CI. The Windows code was also run under Wine
 (tray, balloon, menu, start at login, appearance, one copy). The macOS
-code could not be compiled where this release was prepared, so it needs
-a Mac before it can be called finished.
+code builds and its tests pass on a Mac (an Apple M1 with macOS 27.3, 2026-12-31),
+and the menu bar was checked there by reading the running program's
+`NSApp.mainMenu`: the application menu, the menus, shortcuts, disabled and
+checked items, and `OnClick` all came out as set. The tray icon,
+notifications, start at login and appearance are still to check by hand
+on a Mac.
 
 Check these by hand before a release, on each platform:
 

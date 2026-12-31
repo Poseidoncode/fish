@@ -116,7 +116,7 @@ cost nothing until a screen reader listens.
 | --- | --- | --- | --- |
 | Linux (X11, Xvfb) | Orca 46 | Nothing inside the window | **Tried, 2026-12-28.** Orca reads the gallery's navigation buttons, the accent swatches as radio buttons with their state, text fields by their labels, check boxes and switches with their state, sliders with their name and value as it changes, table headers and rows, and a chart's name and summary in flat review. Tab moves in reading order and Orca follows it. |
 | Windows | Narrator, NVDA | Nothing inside the window | Cross-compiled for amd64, arm64 and 386. Under Wine 9, Wine's UI Automation client walks the gallery's tree with the right names and control types. Not run: Narrator and NVDA on a real PC, the focus and its events, Invoke and Toggle (Wine doesn't implement them). Pointing at an element falls back to the window. |
-| macOS | VoiceOver | Nothing inside the window | Written, not compiled here (no Mac): build with `-tags gioa11ymac`. Not run. |
+| macOS | VoiceOver | Nothing inside the window | **Builds, 2026-12-31** (Apple M1, macOS 27.3, Go 1.27.3): `go build`, `go vet` and `go test ./app/` pass with `-tags gioa11ymac`, and the gallery links and starts with it. Not run: reading the window's tree through the Accessibility API or VoiceOver (the terminal needs the Accessibility permission first). Build with `-tags gioa11ymac`. |
 | Android | TalkBack | Not run; Gio passes the tree on | Same as stock |
 | iOS, Web | VoiceOver, browser readers | No bridge | No bridge |
 
