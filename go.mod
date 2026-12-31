@@ -1,14 +1,14 @@
 module github.com/Poseidoncode/fish
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/Poseidoncode/loaves v0.3.2
 	github.com/Poseidoncode/typesetting v0.3.8
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0
 	golang.org/x/image v0.43.0
-	golang.org/x/net v0.48.0
-	golang.org/x/text v0.38.0
+	golang.org/x/net v0.65.0
+	golang.org/x/text v0.45.0
 )
 
 require (
@@ -20,5 +20,5 @@ require (
 	github.com/jezek/xgb v1.1.1 // indirect
 	github.com/yuin/goldmark v1.7.17 // indirect
 	golang.org/x/exp v0.0.0-20250408133849-7e4ce0ab07d0 // indirect
-	golang.org/x/sys v0.39.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )
