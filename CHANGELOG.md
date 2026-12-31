@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.5.0 (2026-12-31)
 
+Needs `github.com/Poseidoncode/loaves v0.2.0` and
+`github.com/Poseidoncode/typesetting v0.3.7`.
+
+- Start-up memory: a program no longer parses a whole system font at
+  start (typesetting v0.3.7). On an M1 Mac the hello example's footprint
+  went from 96 MB to 41 MB and its RSS from 154 MB to 100 MB.
 - `richedit` moves the caret and deletes by user-perceived character, as
   `fish.TextField` already did: Backspace, Delete and the arrow keys
   treat a flag, a family emoji, a skin-tone emoji, a letter with its
