@@ -1,0 +1,9 @@
+# Fish macOS resources, 2026-12-30, ./examples/monitoring, 120 s each after a 5 s warm-up
+# go version go1.27.3 darwin/arm64
+# macOS 27.3, arm64, Apple M1, 8 CPUs, 16 GB
+# commit ce6ed2b
+# gpu: Apple M1
+start-up to window       first launch  1572.0 ms | later launches: median  1171.5 ms, best  1145.5 ms (4 of 4)
+idle (-paused)           CPU   6.09 s in 120 s =   5.07% of one core | RSS  168.6 MB at start,  193.7 MB at end,  193.8 MB peak | footprint 141 MB
+live, 1 reading/s        CPU   3.92 s in 120 s =   3.27% of one core | RSS  194.8 MB at start,  196.5 MB at end,  196.5 MB peak | footprint 165 MB
+live, 10 readings/s      CPU  30.45 s in 121 s =  25.17% of one core | RSS  202.0 MB at start,  203.4 MB at end,  203.7 MB peak | footprint 179 MB
