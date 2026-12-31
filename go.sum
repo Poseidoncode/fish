@@ -7,8 +7,12 @@ git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0 h1:bGG/g4ypjrCJoSvFrP5hafr
 git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0/go.mod h1:+axXBRUTIDlCeE73IKeD/os7LoEnTKdkp8/gQOFjqyo=
 github.com/Poseidoncode/loaves v0.2.0 h1:QxqP4KKvdgmS+AXeygk4v99cldRz73wEZCmzSCssWpQ=
 github.com/Poseidoncode/loaves v0.2.0/go.mod h1:KxgC/pBSxR3qQl+VvoD7LM3MWksAyWAXIiDcIcenmoY=
+github.com/Poseidoncode/loaves v0.3.0 h1:3nb4VthvBTdChpBZqTkaC7LlDXT+FUSZW2ob9gjiHRs=
+github.com/Poseidoncode/loaves v0.3.0/go.mod h1:KxgC/pBSxR3qQl+VvoD7LM3MWksAyWAXIiDcIcenmoY=
 github.com/Poseidoncode/typesetting v0.3.7 h1:a2xIBT+FmyucT45i21zzJCO6TAshjvsp64ThOjDB3a0=
 github.com/Poseidoncode/typesetting v0.3.7/go.mod h1:0eKVMvmrNvmP/9zu0bNLYWmDkShr6zPQR8hG6J7l5IM=
+github.com/Poseidoncode/typesetting v0.3.8 h1:SNYXEsEXT5s9xjWJpaG8HBg0Z8oOxHyHRhrQcVcn7OU=
+github.com/Poseidoncode/typesetting v0.3.8/go.mod h1:0eKVMvmrNvmP/9zu0bNLYWmDkShr6zPQR8hG6J7l5IM=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/go-ole/go-ole v1.2.6 h1:/Fpf6oFPoeFik9ty7siob0G6Ke8QvQEuVcuChpwXzpY=

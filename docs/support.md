@@ -35,6 +35,23 @@ fork v0.10.3-fish.1.
 | Web (wasm) | CI | Build; `fishapp` dark mode test runs under Node (plan M12) | Not run | Not run: gallery, keyboard, paste |
 | Embedded Linux (Wayland kiosk under cage) | CI (amd64, arm64) | `tools/kioskcheck.sh` passes, stock and fork: full screen, no title bar, headless output with software rendering (2026-12-28) | Not run | Not run: a real board, see below |
 
+## Clipboard formats
+
+Text, HTML and PNG (see `docs/desktop-integration.md`), checked 2026-12-31.
+
+| Platform | Result |
+| --- | --- |
+| macOS (M1, macOS 27.3) | Pass: written as text, HTML and PNG and read back by `osascript`; read from `osascript`; a missing format reads as empty |
+| Linux X11 (Xvfb, `xclip`, container, no cgo) | Pass in both directions, including a clipboard that answers every target with the one thing it holds |
+| Windows | Builds (amd64, arm64, 386); `HTML Format` header unit tested; not run |
+| Wayland, Android, iOS, web | Text only |
+
+## Colour emoji
+
+macOS, 2026-12-31, with Apple Color Emoji, as a screenshot of `fish.Text`:
+😀 and 🎉 draw in colour; ❤️ draws as the black text form and 👨‍👩‍👧 as a
+placeholder (see the changelog). Other platforms and fonts: Not run.
+
 ## Input methods on Linux X11
 
 Typed with `tools/imecheck.sh` on 2026-12-27 (Ubuntu 24.04 packages,

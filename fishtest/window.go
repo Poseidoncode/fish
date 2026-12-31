@@ -75,7 +75,8 @@ type Window struct {
 	stale   bool
 	// treeGen counts rebuilds of nodes.
 	treeGen uint64
-	clip    string
+	// clipFormats is what the window last copied, by format.
+	clipFormats map[string]string
 }
 
 // New returns a window without a display that lays out w. It runs one

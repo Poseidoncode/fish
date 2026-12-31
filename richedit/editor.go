@@ -61,6 +61,7 @@ func (e *Editor) filters() []event.Filter {
 	e.input.filters = []event.Filter{
 		key.FocusFilter{Target: e},
 		transfer.TargetFilter{Target: e, Type: "application/text"},
+		transfer.TargetFilter{Target: e, Type: "text/html"},
 		key.Filter{Focus: e, Name: key.NameReturn, Optional: key.ModShift},
 		key.Filter{Focus: e, Name: key.NameEnter, Optional: key.ModShift},
 		key.Filter{Focus: e, Name: "Z", Required: key.ModShortcut, Optional: key.ModShift},
@@ -254,13 +255,25 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 			e.caret, e.anchor = max(0, min(e.Len(), ev.End)), max(0, min(e.Len(), ev.Start))
 			v.scrollToCaret = true
 		case transfer.DataEvent:
+			var b []byte
 			if r := ev.Open(); r != nil {
-				b, err := io.ReadAll(r)
+				var err error
+				b, err = io.ReadAll(r)
 				r.Close()
-				if err == nil {
-					e.Insert(string(b))
+				if err != nil {
+					break
 				}
 			}
+			if ev.Type == "text/html" {
+				// Styled text wins; without any, ask for plain text.
+				if ps := parseHTML(string(b)); len(ps) > 0 {
+					e.insertParas(ps)
+				} else {
+					gtx.Execute(clipboard.ReadCmd{Tag: e})
+				}
+				break
+			}
+			e.Insert(string(b))
 		}
 	}
 }
@@ -301,12 +314,13 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 			break
 		}
 		gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(e.textRange(start, end)))})
+		gtx.Execute(clipboard.WriteCmd{Type: "text/html", Data: io.NopCloser(strings.NewReader(e.htmlRange(start, end)))})
 		if k.Name == "X" {
 			e.record("")
 			e.replace(start, end, "", 0)
 		}
 	case "V":
-		gtx.Execute(clipboard.ReadCmd{Tag: e})
+		gtx.Execute(clipboard.ReadCmd{Tag: e, Type: "text/html"})
 	case key.NameReturn, key.NameEnter:
 		e.enter()
 	case key.NameDeleteBackward, key.NameDeleteForward:

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Needs `github.com/Poseidoncode/loaves v0.3.0` (`clipboard.ReadCmd.Type`,
+several formats in `clipboard.WriteCmd`) and
+`github.com/Poseidoncode/typesetting v0.3.8`.
+
+- `richedit` copies and cuts as plain text and HTML, and pastes HTML when
+  the clipboard has it: bold, italic, underline, strike, code, headings,
+  lists and quotes from a browser or word processor are kept, and one
+  undo takes a paste back. Plain text works as before. Adds
+  `golang.org/x/net` (its HTML parser) as a direct dependency.
+- Colour emoji: 😀 and 🎉 now draw in colour. They were missing-glyph
+  boxes (typesetting now looks in every font for a rune that no family
+  has) and, once found, speckled (Loaves now scales a large bitmap glyph
+  down with a filter before drawing it). Not yet right: a symbol with a text and an emoji form (❤️)
+  draws the text form, and a ZWJ sequence such as 👨‍👩‍👧 draws as one
+  placeholder instead of one picture.
+- docs/desktop-integration.md: "Clipboard formats" and "Several windows".
+- `fishtest`: `Window.PasteHTML`, `PasteFormats` and `ClipboardFormat`.
+
 ## v0.5.0 (2026-12-31)
 
 Needs `github.com/Poseidoncode/loaves v0.2.0` and

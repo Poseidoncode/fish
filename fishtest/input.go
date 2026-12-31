@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Poseidoncode/loaves/f32"
+	"github.com/Poseidoncode/loaves/io/clipboard"
 	"github.com/Poseidoncode/loaves/io/event"
 	"github.com/Poseidoncode/loaves/io/input"
 	"github.com/Poseidoncode/loaves/io/key"
@@ -158,22 +159,64 @@ func (w *Window) Type(text string) {
 // shortcut.
 func (w *Window) Paste(text string) {
 	w.t.Helper()
+	w.PasteFormats(map[string]string{clipboard.Text: text})
+}
+
+// PasteHTML pastes styled text, which the clipboard offers as text/html
+// and as plain text, as a browser's copy does.
+func (w *Window) PasteHTML(fragment, plain string) {
+	w.t.Helper()
+	w.PasteFormats(map[string]string{"text/html": fragment, clipboard.Text: plain})
+}
+
+// PasteFormats pastes through the clipboard shortcut a clipboard that
+// holds the given formats, by MIME type. A control that asks for a format
+// the clipboard doesn't hold gets empty data.
+func (w *Window) PasteFormats(formats map[string]string) {
+	w.t.Helper()
 	w.Press("Short+V")
-	if w.router.ClipboardRequested() {
-		w.queue(transfer.DataEvent{
-			Type: "application/text",
-			Open: func() io.ReadCloser { return io.NopCloser(strings.NewReader(text)) },
-		})
+	// A control may ask again, for plain text, once it finds no styled text.
+	for range 4 {
+		reads := w.router.ClipboardReads()
+		if len(reads) == 0 {
+			return
+		}
+		for _, typ := range reads {
+			data := formats[clipboard.Kind(typ)]
+			w.queue(transfer.DataEvent{
+				Type: typ,
+				Open: func() io.ReadCloser { return io.NopCloser(strings.NewReader(data)) },
+			})
+		}
 	}
 }
 
 // Clipboard returns the text last copied to the clipboard by the window,
 // such as after Press("Short+C").
 func (w *Window) Clipboard() string {
-	if _, b, ok := w.router.WriteClipboard(); ok {
-		w.clip = string(b)
+	w.takeClipboard()
+	return w.clipFormats[clipboard.Text]
+}
+
+// ClipboardFormat returns what the window last copied as one format, such
+// as "text/html", and whether it copied that format.
+func (w *Window) ClipboardFormat(typ string) (string, bool) {
+	w.takeClipboard()
+	s, ok := w.clipFormats[clipboard.Kind(typ)]
+	return s, ok
+}
+
+// takeClipboard collects what the window copied since the last call.
+// Each copy replaces the whole entry, as on a real clipboard.
+func (w *Window) takeClipboard() {
+	items := w.router.WriteClipboardItems()
+	if len(items) == 0 {
+		return
 	}
-	return w.clip
+	w.clipFormats = make(map[string]string, len(items))
+	for _, it := range items {
+		w.clipFormats[clipboard.Kind(it.Type)] = string(it.Data)
+	}
 }
 
 // MoveFocus moves the keyboard focus forward or back, as Tab and

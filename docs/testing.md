@@ -89,7 +89,7 @@ announce either, so a failing `Find` often points at a missing label.
 
 The window has the same actions by position (`ClickAt`, `DragFrom`,
 `ScrollAt`, `MoveTo`) and for the keyboard: `Press("Short+S")`, where
-`Short` is Ctrl, or ⌘ on Apple systems; `Type`; `Paste`; `Clipboard`
+`Short` is Ctrl, or ⌘ on Apple systems; `Type`; `Paste` (and `PasteHTML`, `PasteFormats`); `Clipboard` (and `ClipboardFormat`)
 for what the window copied; `MoveFocus` for Tab and Shift+Tab.
 
 A control below the bottom of a list isn't laid out yet, so it can't be
