@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.0 (2026-12-31)
 
 Needs `github.com/Poseidoncode/loaves v0.3.0` (`clipboard.ReadCmd.Type`,
 several formats in `clipboard.WriteCmd`) and
