@@ -21,7 +21,7 @@ require (
 	golang.org/x/image v0.43.0 // indirect
 	golang.org/x/net v0.48.0 // indirect
 	golang.org/x/sys v0.39.0 // indirect
-	golang.org/x/text v0.38.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 )
 
 replace github.com/Poseidoncode/fish => ..
