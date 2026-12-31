@@ -3,7 +3,7 @@ module github.com/Poseidoncode/fish
 go 1.25.0
 
 require (
-	github.com/Poseidoncode/loaves v0.3.0
+	github.com/Poseidoncode/loaves v0.3.1
 	github.com/Poseidoncode/typesetting v0.3.8
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0
 	golang.org/x/image v0.43.0
