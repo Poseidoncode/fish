@@ -17,10 +17,13 @@ import (
 func gridWindow(t *testing.T, v *View) (*fishtest.Window, *Grid) {
 	th := fish.NewTheme()
 	var g Grid
+	// The timeout counts in the window's time. The default of 5 s can pass
+	// in one real second, and a busy machine takes longer to sort a million
+	// rows under the race detector.
 	w := fishtest.New(t, func(gtx layout.Context) layout.Dimensions {
 		paint.Fill(gtx.Ops, th.Scheme.Background)
 		return GridView(th, &g, v).Layout(gtx)
-	}, fishtest.Theme(th), fishtest.Size(900, 600))
+	}, fishtest.Theme(th), fishtest.Size(900, 600), fishtest.Timeout(5*time.Minute))
 	return w, &g
 }
 

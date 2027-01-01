@@ -111,7 +111,7 @@ func BenchmarkSortedAppend(b *testing.B) {
 	full := f.Snapshot()
 	part := *full
 	part.n = n
-	prev, _ := v.compute(context.Background(), &part, req, nil)
+	prev := v.compute(context.Background(), &part, req, nil)
 	for b.Loop() {
 		v.compute(context.Background(), full, req, prev)
 	}

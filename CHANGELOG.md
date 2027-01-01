@@ -41,6 +41,13 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
 - The mouse in texts: held beyond the edge while it selects, it scrolls
   on, the faster the farther off it is, in `richedit` and in text fields.
   Before, the text moved only as long as the mouse did.
+- `data`, faults fixed: `View.Wait` and `View.Busy` could say that a sort,
+  filter or group was done before `Sync` had its result; a result that came
+  while `Sync` ran could be lost, and the rows stayed in the old order; a
+  computation that a newer one had replaced could leave "Sorting" on the
+  screen; a view that the program had dropped stayed in memory as long as
+  rows came in. `Paged.SetSort` could bring back an old number of rows,
+  and `NewPaged` read `OnChange` while the program set it.
 - `Theme.PerfOverlay` shows the right layout time on Windows, whose clock
   moves in steps longer than a small layout; it showed 0.
 

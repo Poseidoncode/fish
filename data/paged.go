@@ -36,13 +36,18 @@ type Paged struct {
 	// MaxPages is the number of pages kept; 50 if zero.
 	MaxPages int
 	// OnChange, if set, is called from other goroutines when rows
-	// arrive; set it to the window's Invalidate.
+	// arrive, or their number once the program has asked for it. Set it
+	// to the window's Invalidate before the model is used.
 	OnChange func()
 
-	mu      sync.Mutex
-	n       int
-	known   bool
-	err     error
+	mu    sync.Mutex
+	n     int
+	known bool
+	err   error
+	// asked is whether the program has read what a count changes. Until
+	// then the count that NewPaged starts must leave OnChange alone: the
+	// program sets it meanwhile.
+	asked   bool
 	pages   map[int][][]string
 	used    map[int]uint64
 	loading map[int]bool
@@ -59,11 +64,13 @@ type Paged struct {
 // NewPaged returns a model of src and starts counting its rows.
 func NewPaged(src Source) *Paged {
 	p := &Paged{src: src, sortCol: -1}
-	p.reset()
+	p.reset(false)
 	return p
 }
 
-func (p *Paged) reset() {
+// reset forgets the pages and counts the rows again. If sameRows, only
+// their order changed, and the number known so far stays meanwhile.
+func (p *Paged) reset(sameRows bool) {
 	p.mu.Lock()
 	if p.cancel != nil {
 		p.cancel()
@@ -73,7 +80,7 @@ func (p *Paged) reset() {
 	p.failed = map[int]time.Time{}
 	p.gen++
 	gen, ctx := p.gen, p.ctx
-	p.known, p.err = false, nil
+	p.known, p.err = p.known && sameRows, nil
 	p.mu.Unlock()
 	go func() {
 		n, err := p.src.Len(ctx)
@@ -81,20 +88,24 @@ func (p *Paged) reset() {
 		if gen == p.gen {
 			p.n, p.known, p.err = n, err == nil, err
 		}
+		asked := p.asked
 		p.mu.Unlock()
-		p.notify()
+		if asked {
+			p.notify()
+		}
 	}()
 }
 
 // Reload forgets every page and counts the rows again, after the source
 // changed.
-func (p *Paged) Reload() { p.reset() }
+func (p *Paged) Reload() { p.reset(false) }
 
 // Err returns the last error of the source, if any, until pages load
 // again.
 func (p *Paged) Err() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.asked = true
 	return p.err
 }
 
@@ -118,6 +129,7 @@ func (p *Paged) Columns() []Column { return p.src.Columns() }
 func (p *Paged) Len() int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.asked = true
 	return p.n
 }
 
@@ -230,6 +242,7 @@ func (p *Paged) evict() {
 func (p *Paged) Busy() (string, float64, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.asked = true
 	if !p.known && p.err == nil {
 		return "Counting", -1, true
 	}
@@ -254,13 +267,6 @@ func (p *Paged) SetSort(col int, desc bool) {
 	}
 	p.mu.Lock()
 	p.sortCol, p.desc = col, desc
-	n, known := p.n, p.known
 	p.mu.Unlock()
-	p.reset()
-	if known {
-		// The number of rows doesn't change with the order.
-		p.mu.Lock()
-		p.n, p.known = n, true
-		p.mu.Unlock()
-	}
+	p.reset(true)
 }

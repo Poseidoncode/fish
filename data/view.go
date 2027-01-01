@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode/utf8"
+	"weak"
 )
 
 // View shows a Frame sorted, filtered and grouped. The work runs on other
@@ -29,16 +30,22 @@ import (
 type View struct {
 	f *Frame
 	// OnChange, if set, is called from another goroutine when a new
-	// result or progress is ready; set it to the window's Invalidate.
+	// result or progress is ready; set it to the window's Invalidate,
+	// before other goroutines append to the frame.
 	OnChange func()
 
-	mu      sync.Mutex
-	req     request
-	cancel  context.CancelFunc
-	gen     uint64
-	pending bool // rows were appended while a computation ran
-	closed  bool
+	mu        sync.Mutex
+	req       request
+	cancel    context.CancelFunc // ends the computation under way, if any
+	stale     bool               // rows were appended since the last one began
+	waiting   bool               // startLater is about to compute for them
+	lastStart time.Time
+	closed    bool
 
+	// The last result, and what the computation under way is doing. A
+	// computation stores them with mu held and only while its context
+	// lives, so a later request has the last word, and a view without
+	// work under way has its result.
 	cur  atomic.Pointer[result]
 	busy atomic.Pointer[busyState]
 
@@ -48,7 +55,6 @@ type View struct {
 	expanded map[string]bool
 	vis      []int // prefix sums of visible rows per group
 	visFor   *result
-	lastKick time.Time
 }
 
 // Agg is an aggregate of a column over each group.
@@ -112,15 +118,10 @@ func NewView(f *Frame) *View {
 func (v *View) Close() {
 	v.f.removeHook(v)
 	v.mu.Lock()
-	if v.cancel != nil {
-		v.cancel()
-		v.cancel = nil
-	}
-	v.gen++
-	v.pending = false
+	defer v.mu.Unlock()
+	v.stop()
+	v.stale = false
 	v.closed = true
-	v.mu.Unlock()
-	v.busy.Store(nil)
 }
 
 // Frame returns the view's frame.
@@ -176,7 +177,7 @@ func (v *View) Busy() (what string, progress float64, busy bool) {
 func (v *View) Wait(ctx context.Context) error {
 	for {
 		v.mu.Lock()
-		idle := v.cancel == nil && !v.pending
+		idle := v.cancel == nil && !v.stale
 		v.mu.Unlock()
 		if idle {
 			return nil
@@ -192,41 +193,38 @@ func (v *View) Wait(ctx context.Context) error {
 // appended runs on the appending goroutine.
 func (v *View) appended() {
 	v.mu.Lock()
-	ident := v.req.identity()
-	if !ident {
-		if v.cancel != nil {
-			v.pending = true
-		} else {
-			v.mu.Unlock()
-			v.kickLater()
-			return
-		}
+	ident, closed := v.req.identity(), v.closed
+	if !ident && !closed {
+		v.stale = true
+		v.startLater()
 	}
 	v.mu.Unlock()
-	if ident && v.OnChange != nil {
-		v.OnChange()
+	if ident && !closed {
+		v.notify()
 	}
 }
 
-// kickLater recomputes for appended rows, at most a few times a second.
-func (v *View) kickLater() {
-	v.mu.Lock()
-	wait := 250*time.Millisecond - time.Since(v.lastKick)
-	if v.pending || v.cancel != nil {
-		v.pending = true
-		v.mu.Unlock()
+// startLater computes again for rows appended since the last computation
+// began, at most a few times a second. v.mu is held.
+func (v *View) startLater() {
+	if !v.stale || v.waiting || v.cancel != nil {
 		return
 	}
-	v.pending = true
-	v.mu.Unlock()
+	v.waiting = true
+	wait := 250*time.Millisecond - time.Since(v.lastStart)
+	w := weak.Make(v) // a dropped view is freed though rows still come in
 	go func() {
-		if wait > 0 {
-			time.Sleep(wait)
+		time.Sleep(wait)
+		v := w.Value()
+		if v == nil {
+			return
 		}
 		v.mu.Lock()
-		v.pending = false
-		v.mu.Unlock()
-		v.kick()
+		defer v.mu.Unlock()
+		v.waiting = false
+		if v.stale && v.cancel == nil {
+			v.start()
+		}
 	}()
 }
 
@@ -234,51 +232,52 @@ func (v *View) kickLater() {
 // under way.
 func (v *View) kick() {
 	v.mu.Lock()
-	if v.closed {
-		v.mu.Unlock()
-		return
-	}
-	if v.cancel != nil {
-		v.cancel()
-	}
-	v.gen++
-	gen := v.gen
-	req := v.req
-	v.lastKick = time.Now()
-	if req.identity() {
-		v.cancel = nil
-		v.mu.Unlock()
-		v.cur.Store(&result{snap: v.f.Snapshot(), req: req})
-		v.busy.Store(nil)
+	done := v.start()
+	v.mu.Unlock()
+	if done {
 		v.notify()
-		return
+	}
+}
+
+// start is kick with v.mu held. It reports whether the result is there
+// at once.
+func (v *View) start() bool {
+	if v.closed {
+		return false
+	}
+	v.stop()
+	v.stale = false
+	v.lastStart = time.Now()
+	req, prev, snap := v.req, v.cur.Load(), v.f.Snapshot()
+	if req.identity() {
+		v.cur.Store(&result{snap: snap, req: req})
+		return true
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	v.cancel = cancel
-	v.mu.Unlock()
-	prev := v.cur.Load()
-	snap := v.f.Snapshot()
 	go func() {
-		res, ok := v.compute(ctx, snap, req, prev)
+		res := v.compute(ctx, snap, req, prev)
 		v.mu.Lock()
-		if gen != v.gen {
+		if ctx.Err() != nil {
 			v.mu.Unlock()
 			return
 		}
-		v.cancel = nil
-		again := v.pending
-		v.pending = false
+		v.cur.Store(res)
+		v.stop()
+		v.startLater()
 		v.mu.Unlock()
-		cancel()
-		v.busy.Store(nil)
-		if ok {
-			v.cur.Store(res)
-		}
 		v.notify()
-		if again {
-			v.kickLater()
-		}
 	}()
+	return false
+}
+
+// stop ends the computation under way, if any. v.mu is held.
+func (v *View) stop() {
+	if v.cancel != nil {
+		v.cancel()
+		v.cancel = nil
+	}
+	v.busy.Store(nil)
 }
 
 func (v *View) notify() {
@@ -287,17 +286,26 @@ func (v *View) notify() {
 	}
 }
 
-func (v *View) setBusy(what string) *busyState {
+// setBusy says what the computation of ctx does.
+func (v *View) setBusy(ctx context.Context, what string) *busyState {
 	b := &busyState{what: what}
-	v.busy.Store(b)
-	v.notify()
+	v.mu.Lock()
+	live := ctx.Err() == nil
+	if live {
+		v.busy.Store(b)
+	}
+	v.mu.Unlock()
+	if live {
+		v.notify()
+	}
 	return b
 }
 
 func (b *busyState) set(p float64) { b.progress.Store(math.Float64bits(p)) }
 
-// compute filters, sorts and groups snap.
-func (v *View) compute(ctx context.Context, snap *Snapshot, req request, prev *result) (*result, bool) {
+// compute filters, sorts and groups snap. What it returns is of no use
+// once ctx has ended.
+func (v *View) compute(ctx context.Context, snap *Snapshot, req request, prev *result) *result {
 	n := snap.Len()
 	res := &result{snap: snap, req: req}
 	// Rows appended since prev, with the same request: only the new rows
@@ -306,34 +314,34 @@ func (v *View) compute(ctx context.Context, snap *Snapshot, req request, prev *r
 		from := prev.snap.Len()
 		add := v.filterRange(ctx, snap, req.filter, from, n, nil)
 		if ctx.Err() != nil {
-			return nil, false
+			return nil
 		}
 		v.sortRows(ctx, snap, add, req, nil)
 		res.rows = mergeRows(prev.rows, add, func(a, b int32) int { return rowCmp(snap, req, a, b) })
-		return res, ctx.Err() == nil
+		return res
 	}
 	var b *busyState
 	if req.filter != nil {
-		b = v.setBusy("Filtering")
+		b = v.setBusy(ctx, "Filtering")
 	} else {
-		b = v.setBusy("Sorting")
+		b = v.setBusy(ctx, "Sorting")
 	}
 	rows := v.filterRange(ctx, snap, req.filter, 0, n, b)
 	if ctx.Err() != nil {
-		return nil, false
+		return nil
 	}
 	if req.sortCol >= 0 || req.groupCol >= 0 {
-		b = v.setBusy("Sorting")
+		b = v.setBusy(ctx, "Sorting")
 		v.sortRows(ctx, snap, rows, req, b)
 		if ctx.Err() != nil {
-			return nil, false
+			return nil
 		}
 	}
 	res.rows = rows
 	if req.groupCol >= 0 {
 		res.groups = groups(snap, rows, req)
 	}
-	return res, ctx.Err() == nil
+	return res
 }
 
 func sameRequest(a, b request) bool {
@@ -672,8 +680,12 @@ func (v *View) Sync() {
 	if res.req.identity() {
 		// Every row of the frame, including rows appended just now.
 		if s := v.f.Snapshot(); s != res.snap {
-			res = &result{snap: s, req: res.req}
-			v.cur.CompareAndSwap(v.cur.Load(), res)
+			all := &result{snap: s, req: res.req}
+			if v.cur.CompareAndSwap(res, all) {
+				res = all
+			} else {
+				res = v.cur.Load() // a result came meanwhile
+			}
 		}
 	}
 	v.ui = res
