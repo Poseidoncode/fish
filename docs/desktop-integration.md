@@ -45,7 +45,7 @@ the template's `UI.Do` queues a function for the next frame, then calls
 | Start at login | `~/.config/autostart/<id>.desktop` | `HKCU\…\CurrentVersion\Run` | `~/Library/LaunchAgents/<id>.plist` |
 | Light or dark | the desktop portal's `color-scheme`, then `gsettings` | `AppsUseLightTheme` in the registry | `AppleInterfaceStyle`, checked every 2 seconds |
 | Menu bar | none (`SetMenuBar` returns `ErrUnsupported`) | none | the application menu (cgo) |
-| Files dragged in | X11 without cgo: XDND version 5, `text/uri-list` (checked under Xvfb with a GTK3 source) | `WM_DROPFILES`; the drop only, no enter or move (cross-compiled, not run) | `NSDraggingDestination`, with enter, move, leave and drop (checked on an M1) |
+| Files dragged in | X11: XDND version 5; Wayland: `wl_data_device`; both `text/uri-list` (checked under Xvfb and headless sway) | `WM_DROPFILES`; the drop only, no enter or move (cross-compiled, not run) | `NSDraggingDestination`, with enter, move, leave and drop (checked on an M1) |
 | Opened files | in `os.Args`; a second launch passes them to the first through `Messages` | the same | `app.URLEvent` with a `file://` address, from Gio's `app.Events` |
 
 `NewTray` returns an error when the desktop has no tray (GNOME without
@@ -56,7 +56,7 @@ works there.
 ## Files dragged in
 
 Loaves reports files dragged from the file manager as `app.FileDropEvent`
-(macOS, Windows, and X11 built without cgo). `fish.DropZone` keeps the state and
+(macOS, Windows, X11 and Wayland). `fish.DropZone` keeps the state and
 `fish.DropArea` draws it, outlined in the primary color while files are
 over it, in the danger color when none is accepted:
 
@@ -115,17 +115,20 @@ the program is not told where the files were dropped.
 | Platform | Drag out |
 | --- | --- |
 | macOS | Yes (`NSDraggingSource`; the file's icon follows the pointer) |
-| X11 (no cgo) | Yes, by XDND version 5; Escape abandons the drag |
-| Windows, Wayland, X11 with cgo, Android, iOS, web | `DragFiles` returns `app.ErrFileDragUnsupported` |
+| X11 | Yes, by XDND version 5; Escape abandons the drag |
+| Wayland | Yes, as a copy; the compositor handles Escape |
+| Windows, Android, iOS, web | `DragFiles` returns `app.ErrFileDragUnsupported` |
 
 Checked on a Mac by pressing and dragging with synthetic mouse events:
 `DragFiles` started a drag and the drag pasteboard held both files as
 `file://` URLs; without a button down it returned an error. Checked on X11
-under Xvfb with two windows (one a source, one a `FileDropEvent` target):
-the target got the enter, the moves and a drop with both paths, one with a
-space in its name; Escape and a release over nothing dropped nothing; and
-the source took pointer events again afterwards. Not checked: a drop into
-Finder or a Linux file manager. Needs Loaves v0.3.2 or newer.
+under Xvfb, with and without cgo, and on Wayland under headless sway, each
+with two windows (one a source, one a `FileDropEvent` target): the target
+got the enter, the moves and a drop with both paths, one with a space in
+its name; a release over nothing dropped nothing; a drop on the source
+itself arrived there; and the source took pointer events again afterwards.
+Escape abandoned the drag on X11. Not checked: a drop into or from a file
+manager, and Escape on Wayland. Needs Loaves v0.3.2 or newer.
 
 ## Clipboard formats
 
@@ -155,12 +158,15 @@ to test both directions.
 | --- | --- |
 | macOS | text, `text/html`, `image/png`, `image/tiff`, `text/rtf`, `text/uri-list`; any other type under its own name |
 | Windows | text, `text/html` (`HTML Format`, with its offsets), `image/png` (`PNG`); any other type registered under its name |
-| X11 (no cgo) | text and any type, by target; large data in parts (INCR) |
-| Wayland, X11 with cgo, Android, iOS, web | text only: another format reads as empty |
+| X11 | text and any type, by target; large data in parts (INCR) |
+| Wayland | text and any type, by MIME type |
+| web | text, `text/html`, `image/png`; any other type as a `web ` custom format, which only web pages and programs that know them see. The browser may refuse |
+| Android, iOS | text only: another format reads as empty |
 
 Checked on a Mac with the real pasteboard (`osascript` read what the
 program wrote: text, HTML and PNG; the program read what `osascript`
-wrote) and on X11 under Xvfb with `xclip` in both directions. The Windows
+wrote), on X11 under Xvfb with `xclip`, on Wayland under headless sway with
+`wl-clipboard`, and on the web in headless Chrome 156, in both directions. The Windows
 code builds for amd64, arm64 and 386 and the `HTML Format` header is
 unit tested, but it has not run on Windows. Needs Loaves v0.3.0 or newer.
 

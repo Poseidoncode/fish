@@ -24,9 +24,8 @@ import (
 //		err := win.DragFiles(src.Paths) // app.Window.DragFiles
 //	}
 //
-// DragFiles needs Loaves v0.3.2 or newer, and works on macOS and on
-// X11 without cgo; elsewhere it returns an error, and the drag does not
-// start.
+// DragFiles works on macOS, X11 and Wayland. Elsewhere it returns an
+// error, and the drag does not start.
 type DragSource struct {
 	// Paths are the files the drag carries: absolute paths of existing
 	// files or folders. Set them before Layout; the drag carries what they

@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/Poseidoncode/fish v1.2.0
-	github.com/Poseidoncode/loaves v0.3.6
+	github.com/Poseidoncode/loaves v0.3.7
 )
 
 require (

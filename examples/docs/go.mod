@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/Poseidoncode/fish v1.2.0
 	github.com/Poseidoncode/fish/fishapp v0.1.0
-	github.com/Poseidoncode/loaves v0.3.6
+	github.com/Poseidoncode/loaves v0.3.7
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0
 )
 

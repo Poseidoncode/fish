@@ -43,8 +43,11 @@ Text, HTML and PNG (see `docs/desktop-integration.md`), checked 2026-12-31.
 | --- | --- |
 | macOS (M1, macOS 27.3) | Pass: written as text, HTML and PNG and read back by `osascript`; read from `osascript`; a missing format reads as empty |
 | Linux X11 (Xvfb, `xclip`, container, no cgo) | Pass in both directions, including a clipboard that answers every target with the one thing it holds |
+| Linux X11 (Xvfb, `xclip`, container, cgo; Loaves v0.3.7) | Pass in both directions, with 1 MiB transfers in parts, checked 2027-01-01 |
+| Linux Wayland (headless sway, `wl-clipboard`, container; Loaves v0.3.7) | Pass in both directions, with 1 MiB transfers, checked 2027-01-01 |
 | Windows | Builds (amd64, arm64, 386); `HTML Format` header unit tested; not run |
-| Wayland, Android, iOS, web | Text only |
+| Web (headless Chrome 156, container; Loaves v0.3.7) | Pass in both directions: text, HTML, PNG and a custom type, checked 2027-01-01. Firefox and Safari: not run |
+| Android, iOS | Text only |
 
 ## Colour emoji
 

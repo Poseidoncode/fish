@@ -2,13 +2,18 @@
 
 ## Unreleased
 
+Needs `github.com/Poseidoncode/loaves v0.3.7`.
+
+- With Loaves v0.3.7, Linux desktops have what the Mac has: files drag
+  out of and into windows on X11 with cgo and on Wayland, and the
+  clipboard carries HTML, pictures and other types on X11 with cgo,
+  Wayland and the web. A window whose view is destroyed with events still
+  pending no longer hangs or opens a second window.
 - `go.work` says `go 1.26.0`, as the modules it lists need; with 1.25.0
   the workspace would not load. CI also vets `raster` with
   `GOEXPERIMENT=simd` for darwin, linux, windows, 386, wasm and android.
   `raster/doc.go` says what the SIMD build gains: a 256 by 256 tile takes
   253 µs without it and 68 µs with it on an Apple M1.
-
-Needs `github.com/Poseidoncode/loaves v0.3.6`.
 
 - `fish.DragSource`: an area files can be dragged out of, into a file
   manager or another program. macOS and X11 without cgo; elsewhere

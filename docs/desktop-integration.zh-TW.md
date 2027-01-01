@@ -37,14 +37,14 @@ go fishapp.WatchAppearance(ctx, func(dark bool) {
 | 登入時啟動 | `~/.config/autostart/<id>.desktop` | `HKCU\…\CurrentVersion\Run` | `~/Library/LaunchAgents/<id>.plist` |
 | 淺色或深色 | 桌面 portal 的 `color-scheme`，其次是 `gsettings` | 登錄檔的 `AppsUseLightTheme` | `AppleInterfaceStyle`，每 2 秒檢查一次 |
 | 選單列 | 無（`SetMenuBar` 回傳 `ErrUnsupported`） | 無 | 應用程式選單（cgo） |
-| 拖進來的檔案 | 不用 cgo 的 X11：XDND 第 5 版，`text/uri-list`（在 Xvfb 下用 GTK3 的來源檢查過） | `WM_DROPFILES`；只有放下，沒有進入和移動（交叉編譯過，沒有執行過） | `NSDraggingDestination`，有進入、移動、離開和放下（在 M1 上檢查過） |
+| 拖進來的檔案 | X11：XDND 第 5 版；Wayland：`wl_data_device`；兩者都用 `text/uri-list`（在 Xvfb 和無畫面的 sway 下檢查過） | `WM_DROPFILES`；只有放下，沒有進入和移動（交叉編譯過，沒有執行過） | `NSDraggingDestination`，有進入、移動、離開和放下（在 M1 上檢查過） |
 | 開啟的檔案 | 在 `os.Args`；第二次啟動會透過 `Messages` 交給第一份 | 同左 | Gio `app.Events` 送來的 `app.URLEvent`，網址是 `file://` |
 
 桌面沒有系統匣時（沒裝擴充的 GNOME、沒有工作階段匯流排的伺服器），`NewTray` 會回傳錯誤。程式應該像範本那樣不帶圖示繼續執行，`fishapp.Notify` 在那裡照樣能用。
 
 ## 把檔案拖進視窗
 
-Loaves 用 `app.FileDropEvent` 回報從檔案管理員拖進來的檔案（macOS、Windows，以及不用 cgo 編譯的 X11）。`fish.DropZone` 保存狀態，`fish.DropArea` 負責畫出來：檔案在上方時外框是主色，沒有一個檔案能接受時是危險色：
+Loaves 用 `app.FileDropEvent` 回報從檔案管理員拖進來的檔案（macOS、Windows、X11 和 Wayland）。`fish.DropZone` 保存狀態，`fish.DropArea` 負責畫出來：檔案在上方時外框是主色，沒有一個檔案能接受時是危險色：
 
 ```go
 case app.FileDropEvent:
@@ -92,10 +92,11 @@ if src.Started() {
 | 平台 | 拖出 |
 | --- | --- |
 | macOS | 可以（`NSDraggingSource`；檔案的圖示跟著指標） |
-| X11（不用 cgo） | 可以，XDND 第 5 版；按 Escape 放棄拖曳 |
-| Windows、Wayland、用 cgo 的 X11、Android、iOS、網頁 | `DragFiles` 回傳 `app.ErrFileDragUnsupported` |
+| X11 | 可以，XDND 第 5 版；按 Escape 放棄拖曳 |
+| Wayland | 可以，以複製的方式；Escape 由合成器處理 |
+| Windows、Android、iOS、網頁 | `DragFiles` 回傳 `app.ErrFileDragUnsupported` |
 
-在 Mac 上用合成的滑鼠事件按住再拖，檢查過：`DragFiles` 啟動了拖曳，拖曳用的剪貼簿裡有兩個檔案的 `file://` 網址；沒有按著按鍵時回傳錯誤。在 Xvfb 的 X11 上用兩個視窗（一個是來源，一個接收 `FileDropEvent`）檢查過：接收的一方收到進入、移動，以及帶兩個路徑的放下，其中一個檔名有空格；按 Escape 或在空白處放開都不會放下東西；來源之後仍收得到指標事件。沒檢查過：放進 Finder 或 Linux 的檔案管理員。需要 Loaves v0.3.2 以上。
+在 Mac 上用合成的滑鼠事件按住再拖，檢查過：`DragFiles` 啟動了拖曳，拖曳用的剪貼簿裡有兩個檔案的 `file://` 網址；沒有按著按鍵時回傳錯誤。在 Xvfb 的 X11 上（用 cgo 和不用 cgo 各一次）和無畫面 sway 的 Wayland 上，用兩個視窗（一個是來源，一個接收 `FileDropEvent`）檢查過：接收的一方收到進入、移動，以及帶兩個路徑的放下，其中一個檔名有空格；在空白處放開不會放下東西；放回來源自己身上，它也收得到；來源之後仍收得到指標事件。在 X11 上按 Escape 會放棄拖曳。沒檢查過：和檔案管理員互相拖放，以及 Wayland 上的 Escape。需要 Loaves v0.3.2 以上。
 
 ## 剪貼簿的格式
 
@@ -117,10 +118,12 @@ gtx.Execute(clipboard.ReadCmd{Tag: e, Type: "text/html"})
 | --- | --- |
 | macOS | 文字、`text/html`、`image/png`、`image/tiff`、`text/rtf`、`text/uri-list`；其他類型用它自己的名稱 |
 | Windows | 文字、`text/html`（`HTML Format`，帶位移值）、`image/png`（`PNG`）；其他類型以它的名稱註冊 |
-| X11（不用 cgo） | 文字和任何類型，依 target；大量資料分段傳（INCR） |
-| Wayland、用 cgo 的 X11、Android、iOS、網頁 | 只有文字：要其他格式會讀到空的 |
+| X11 | 文字和任何類型，依 target；大量資料分段傳（INCR） |
+| Wayland | 文字和任何類型，依 MIME 類型 |
+| 網頁 | 文字、`text/html`、`image/png`；其他類型以 `web ` 自訂格式寫出，只有認得的網頁和程式看得到。瀏覽器可能拒絕 |
+| Android、iOS | 只有文字：要其他格式會讀到空的 |
 
-在 Mac 上用真的剪貼簿檢查過（`osascript` 讀出程式寫入的文字、HTML 和 PNG；程式讀出 `osascript` 寫入的內容），也在 Xvfb 的 X11 上用 `xclip` 檢查過兩個方向。Windows 的程式碼可以為 amd64、arm64 和 386 編譯，`HTML Format` 標頭有單元測試，但還沒有在 Windows 上執行過。需要 Loaves v0.3.0 以上。
+在 Mac 上用真的剪貼簿檢查過（`osascript` 讀出程式寫入的文字、HTML 和 PNG；程式讀出 `osascript` 寫入的內容），也在 Xvfb 的 X11 上用 `xclip`、在無畫面 sway 的 Wayland 上用 `wl-clipboard`、在網頁端用無畫面 Chrome 156 檢查過兩個方向。Windows 的程式碼可以為 amd64、arm64 和 386 編譯，`HTML Format` 標頭有單元測試，但還沒有在 Windows 上執行過。需要 Loaves v0.3.0 以上。
 
 ## 多個視窗
 
