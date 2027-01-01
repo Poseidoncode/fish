@@ -47,15 +47,6 @@ jobs:
       - name: Check for known vulnerabilities
         if: matrix.go == 'stable'
         run: go run golang.org/x/vuln/cmd/govulncheck@latest $(go list -m -f '{{.Dir}}/...')
-      - name: Test
-        # Mesa's software renderer runs the screenshot tests without a display.
-        env:
-          EGL_PLATFORM: surfaceless
-        run: go test $(go list -m -f '{{.Dir}}/...')
-      - name: Test live windows
-        # fishtest's tests that open windows, and record a session from
-        # input that xdotool sends, on a virtual display.
-        run: tools/fishtest-live.sh
       - name: Test raster with SIMD
         if: matrix.go == 'stable'
         # GOEXPERIMENT=simd needs Go 1.26 or newer; raster builds without it too.
@@ -68,6 +59,15 @@ jobs:
           for t in darwin/arm64 linux/arm64 windows/amd64 windows/arm64 linux/386 js/wasm android/arm64; do
             (cd raster && GOEXPERIMENT=simd GOOS=${t%/*} GOARCH=${t#*/} go vet .) || exit 1
           done
+      - name: Test
+        # Mesa's software renderer runs the screenshot tests without a display.
+        env:
+          EGL_PLATFORM: surfaceless
+        run: go test $(go list -m -f '{{.Dir}}/...')
+      - name: Test live windows
+        # fishtest's tests that open windows, and record a session from
+        # input that xdotool sends, on a virtual display.
+        run: tools/fishtest-live.sh
       - name: Test with the race detector
         env:
           EGL_PLATFORM: surfaceless
