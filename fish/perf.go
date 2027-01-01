@@ -33,6 +33,7 @@ type perfState struct {
 }
 
 type perfSample struct {
+	used                     bool // false until a frame is recorded here
 	layout                   time.Duration
 	allocs                   uint64
 	boundaryHits, boundaries int
@@ -75,7 +76,7 @@ func (th *Theme) Perf() Perf {
 	n := 0
 	var allocs uint64
 	for _, s := range p.layouts {
-		if s.layout == 0 {
+		if !s.used {
 			continue
 		}
 		n++
@@ -120,7 +121,7 @@ func (th *Theme) perfEnd(gtx layout.Context, start time.Time, allocs0 uint64) {
 	p.frames[p.next] = gtx.Now
 	p.next = (p.next + 1) % len(p.frames)
 	p.layouts[p.nextL] = perfSample{
-		layout: d, allocs: allocs,
+		used: true, layout: d, allocs: allocs,
 		boundaryHits: p.boundaryHits, boundaries: p.boundaryHits + p.boundaryMisses,
 		labelHits: p.labelHits, labelsLaidOut: p.labelHits + p.labelMisses,
 	}

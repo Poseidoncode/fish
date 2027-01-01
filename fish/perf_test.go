@@ -4,6 +4,7 @@ package fish
 
 import (
 	"image"
+	"runtime"
 	"testing"
 	"time"
 
@@ -43,8 +44,13 @@ func TestPerfOverlay(t *testing.T) {
 	if p.Boundaries != 1 || p.BoundaryHits != 1 {
 		t.Errorf("boundaries %d/%d, want 1/1", p.BoundaryHits, p.Boundaries)
 	}
-	if p.Labels == 0 || p.Layout <= 0 {
-		t.Errorf("labels %d, layout %v; want both counted", p.Labels, p.Layout)
+	if p.Labels == 0 {
+		t.Error("no labels counted")
+	}
+	// Go's clock moves in steps on Windows, of half a millisecond or more,
+	// and all of these small layouts can fall within one.
+	if p.Layout <= 0 && runtime.GOOS != "windows" {
+		t.Errorf("layout %v, want it measured", p.Layout)
 	}
 	if !raceEnabled {
 		// The overlay formats its text twice a second; other frames

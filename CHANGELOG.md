@@ -41,6 +41,8 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
 - The mouse in texts: held beyond the edge while it selects, it scrolls
   on, the faster the farther off it is, in `richedit` and in text fields.
   Before, the text moved only as long as the mouse did.
+- `Theme.PerfOverlay` shows the right layout time on Windows, whose clock
+  moves in steps longer than a small layout; it showed 0.
 
 ## v0.6.0 (2026-12-31)
 
