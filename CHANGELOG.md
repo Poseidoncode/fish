@@ -54,6 +54,11 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   built from a checkout with `\r\n` line endings had a stray `\r` in
   their `Plural-Forms` header. `.gitattributes` now keeps `\n` in every
   checkout.
+- docs/desktop-integration.md: a `FileDropEvent` draws no frame by itself,
+  so the samples now call `Invalidate`. Its fragments are parts of a
+  program that runs, `go run ./desktop -files` in `examples/docs`. The
+  Chinese guide has the sections on files, the clipboard and several
+  windows too.
 
 ## v0.6.0 (2026-12-31)
 

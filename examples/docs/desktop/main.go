@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Command desktop runs the sample of the desktop integration guide: one
+// Command desktop runs the samples of the desktop integration guide: one
 // running copy, a tray icon with a menu, and light or dark as the
-// system is set.
+// system is set; or, with -files, files dragged in and out, the
+// clipboard's formats and a second window.
 //
 //	go run ./desktop
 //	go run ./desktop -zh     # the Chinese guide's menu
+//	go run ./desktop -files
 package main
 
 import (
 	"context"
 	"flag"
 	"image"
-	"image/color"
 	"log"
 	"os"
 
@@ -28,7 +29,20 @@ import (
 
 func main() {
 	zh := flag.Bool("zh", false, "use the Chinese menu")
+	files := flag.Bool("files", false, "show the samples for files and the clipboard")
 	flag.Parse()
+	if *files {
+		go func() {
+			w := new(app.Window)
+			w.Option(app.Title("Files"), app.Size(unit.Dp(640), unit.Dp(420)))
+			if err := runFiles(w); err != nil {
+				log.Fatal(err)
+			}
+			os.Exit(0)
+		}()
+		app.Main()
+		return
+	}
 	inst, first, err := fishapp.SingleInstance("com.example.monitor")
 	if err == nil && !first {
 		os.Exit(0) // the running copy was told to come forward
@@ -86,7 +100,6 @@ func run(w *app.Window, inst *fishapp.Instance, zh bool) error {
 	for i := range icon.Pix {
 		icon.Pix[i] = 0xff
 	}
-	_ = color.RGBA{}
 	newT := newTray
 	if zh {
 		newT = newTrayZh

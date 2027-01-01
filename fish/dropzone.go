@@ -27,6 +27,7 @@ import (
 //		case app.FileDrop:
 //			zone.Drop(e.Position, e.Paths)
 //		}
+//		win.Invalidate() // the event alone draws no frame
 //
 // The window accepts a drag over its whole area; the zone decides from the
 // position whether the files are meant for it.

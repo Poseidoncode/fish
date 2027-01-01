@@ -72,12 +72,15 @@ case app.FileDropEvent:
 	case app.FileDrop:
 		zone.Drop(e.Position, e.Paths)
 	}
+	win.Invalidate() // the event alone draws no frame
 ```
 
 ```go
 zone.Accept = func(p string) bool { return strings.HasSuffix(p, ".png") }
 fish.DropArea(th, &zone, "Drop images here").Layout(gtx, content)
-for _, path := range zone.Files() { /* open path */ }
+for _, path := range zone.Files() {
+	open(path)
+}
 ```
 
 On X11 the file list comes with the drop, so `FileDragEnter` has no
@@ -95,7 +98,7 @@ says when the pull has gone far enough, and the frame loop starts the
 system drag with `app.Window.DragFiles`:
 
 ```go
-src.Paths = []string{"/home/me/report.pdf"} // absolute, existing
+src.Paths = []string{report} // absolute, existing
 src.Layout(gtx, content)
 if src.Started() {
 	if err := win.DragFiles(src.Paths); err != nil {
