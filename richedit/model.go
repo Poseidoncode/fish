@@ -37,19 +37,27 @@ const (
 
 // para is one paragraph: its runes, each rune's styles, its kind. The
 // runes and styles are never changed in place once the paragraph is in
-// the text: an edit gives the paragraph new slices. So undo steps share
-// the paragraphs an edit didn't touch, and the layout of a paragraph
-// whose slices didn't change is kept.
+// the text: an edit gives the paragraph new slices. So an undo step can
+// keep a paragraph without copying its text, and the layout of a
+// paragraph whose slices didn't change is kept.
 type para struct {
 	text  []rune
 	marks []Inline
 	block Block
 }
 
-type snapshot struct {
-	paras         []para
+// change is a step of undo or redo. It puts the paragraphs old in place
+// of the n paragraphs from at on, and the caret back where it was. It
+// holds only what an edit changed, so a step in a long text takes no
+// more time and memory than in a short one.
+type change struct {
+	at, n         int
+	old           []para
 	caret, anchor int
 }
+
+// maxUndo is how many edits can be taken back.
+const maxUndo = 500
 
 // Editor is the state of a rich text editor. The zero Editor is empty.
 type Editor struct {
@@ -62,7 +70,7 @@ type Editor struct {
 	typingSet bool
 	// lastEdit names the last edit, so typing makes one undo step.
 	lastEdit   string
-	undo, redo []snapshot
+	undo, redo []change
 	version    int
 	changed    bool
 
@@ -169,30 +177,44 @@ func (e *Editor) textRange(start, end int) string {
 	return b.String()
 }
 
-// snapshot keeps the text for undo. It shares the paragraphs' runes and
-// styles, which edits don't change in place (see para), so it takes time
-// and memory for the paragraphs, not for their text.
-func (e *Editor) snapshot() snapshot {
-	ps := make([]para, len(e.paras))
-	for i, p := range e.paras {
-		ps[i] = para{text: p.text[:len(p.text):len(p.text)], marks: p.marks[:len(p.marks):len(p.marks)], block: p.block}
-	}
-	return snapshot{paras: ps, caret: e.caret, anchor: e.anchor}
-}
-
-// record keeps an undo step before an edit; edits of the same kind in a
-// row, such as typed letters, make one step.
+// record starts an undo step before an edit; edits of the same kind in a
+// row, such as typed letters, make one step. splice fills it in.
 func (e *Editor) record(kind string) {
 	e.init()
 	if kind != "" && kind == e.lastEdit {
 		return
 	}
 	e.lastEdit = kind
-	e.undo = append(e.undo, e.snapshot())
-	if len(e.undo) > 500 {
-		e.undo = e.undo[1:]
+	if len(e.undo) == maxUndo {
+		e.undo = slices.Delete(e.undo, 0, 1)
 	}
-	e.redo = e.redo[:0]
+	e.undo = append(e.undo, change{caret: e.caret, anchor: e.anchor})
+	e.redo = nil
+}
+
+// splice puts paragraphs in place of those from i up to j. Every edit
+// changes the text through it, so that the last undo step knows what was
+// there before.
+func (e *Editor) splice(i, j int, with ...para) {
+	if n := len(e.undo); n > 0 {
+		e.undo[n-1].cover(e.paras, i, j, len(with))
+	}
+	e.paras = slices.Replace(e.paras, i, j, with...)
+}
+
+// cover makes the step take back one more change of the text ps: n
+// paragraphs are about to stand in place of those from i up to j.
+func (c *change) cover(ps []para, i, j, n int) {
+	if c.n == 0 && len(c.old) == 0 {
+		c.at = i // nothing changed so far
+	}
+	// The step covers the paragraphs from lo up to hi: its own, those
+	// about to change, and any between the two.
+	lo, hi := min(c.at, i), max(c.at+c.n, j)
+	if lo < c.at || hi > c.at+c.n {
+		c.old = slices.Concat(ps[lo:c.at], c.old, ps[c.at+c.n:hi])
+	}
+	c.at, c.n = lo, hi-lo-(j-i)+n
 }
 
 func (e *Editor) edited() {
@@ -213,14 +235,21 @@ func (e *Editor) CanUndo() bool { return len(e.undo) > 0 }
 // CanRedo reports whether Redo has anything to do.
 func (e *Editor) CanRedo() bool { return len(e.redo) > 0 }
 
-func (e *Editor) step(from, to *[]snapshot) {
-	if len(*from) == 0 {
+// step makes the last change of one list, and puts the one that takes it
+// back at the end of the other.
+func (e *Editor) step(from, to *[]change) {
+	last := len(*from) - 1
+	if last < 0 {
 		return
 	}
-	s := (*from)[len(*from)-1]
-	*from = (*from)[:len(*from)-1]
-	*to = append(*to, e.snapshot())
-	e.paras, e.caret, e.anchor = s.paras, s.caret, s.anchor
+	c := (*from)[last]
+	*from = slices.Delete(*from, last, last+1)
+	*to = append(*to, change{
+		at: c.at, n: len(c.old), old: slices.Clone(e.paras[c.at : c.at+c.n]),
+		caret: e.caret, anchor: e.anchor,
+	})
+	e.paras = slices.Replace(e.paras, c.at, c.at+c.n, c.old...)
+	e.caret, e.anchor = c.caret, c.anchor
 	e.lastEdit = ""
 	e.typingSet = false
 	e.edited()
@@ -275,7 +304,7 @@ func (e *Editor) replace(start, end int, txt string, marks Inline) {
 		}
 		out = append(out, p)
 	}
-	e.paras = slices.Replace(e.paras, pa, pb+1, out...)
+	e.splice(pa, pb+1, out...)
 	n := utf8.RuneCountInString(strings.ReplaceAll(txt, "\r", ""))
 	e.caret, e.anchor = start+n, start+n
 	e.edited()
@@ -339,12 +368,14 @@ func (e *Editor) ToggleStyle(s Inline) {
 	}
 	e.record("")
 	// The paragraphs get styles of their own before they change: undo
-	// steps and the layout share the old ones.
+	// steps and the layout keep the old ones.
 	pa, _ := e.locate(start)
 	pb, _ := e.locate(end)
-	for i := pa; i <= pb; i++ {
-		e.paras[i].marks = slices.Clone(e.paras[i].marks)
+	ps := slices.Clone(e.paras[pa : pb+1])
+	for i := range ps {
+		ps[i].marks = slices.Clone(ps[i].marks)
 	}
+	e.splice(pa, pb+1, ps...)
 	e.each(start, end, func(p *para, i int) {
 		if on {
 			p.marks[i] |= s
@@ -376,19 +407,26 @@ func (e *Editor) SetBlock(b Block) {
 		b = Paragraph
 	}
 	e.record("")
-	for i := pa; i <= pb; i++ {
-		e.paras[i].block = b
+	e.setBlock(pa, pb+1, b)
+}
+
+// setBlock makes the paragraphs from i up to j of kind b.
+func (e *Editor) setBlock(i, j int, b Block) {
+	ps := slices.Clone(e.paras[i:j])
+	for k := range ps {
+		ps[k].block = b
 	}
+	e.splice(i, j, ps...)
 	e.edited()
 }
 
 // SetText replaces the text with plain paragraphs.
 func (e *Editor) SetText(s string) {
+	e.undo, e.redo = nil, nil
 	e.paras = []para{{}}
 	e.replace(0, 0, s, 0)
 	e.caret, e.anchor = 0, 0
-	e.undo, e.redo = nil, nil
-	e.lastEdit = ""
+	e.lastEdit, e.typingSet = "", false
 }
 
 // Markdown returns the text as Markdown: "#" headings, "-" and "1."

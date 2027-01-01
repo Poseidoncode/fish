@@ -346,8 +346,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 			// plain paragraph first.
 			if back && off == 0 && e.paras[pi].block != Paragraph {
 				e.record("")
-				e.paras[pi].block = Paragraph
-				e.edited()
+				e.setBlock(pi, pi+1, Paragraph)
 				return
 			}
 			switch {
@@ -476,15 +475,13 @@ func (e *Editor) enter() {
 	p := e.paras[pi]
 	e.record("")
 	if start == end && len(p.text) == 0 && p.block != Paragraph {
-		e.paras[pi].block = Paragraph
-		e.edited()
+		e.setBlock(pi, pi+1, Paragraph)
 		return
 	}
 	heading := p.block == Heading1 || p.block == Heading2 || p.block == Heading3
 	e.replace(start, end, "\n", e.marksAt())
 	if heading && off == len(p.text) {
-		e.paras[pi+1].block = Paragraph
-		e.edited()
+		e.setBlock(pi+1, pi+2, Paragraph)
 	}
 }
 

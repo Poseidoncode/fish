@@ -317,7 +317,7 @@ func (e *Editor) insertParas(ins []para) {
 		li := ins[len(ins)-1]
 		out = append(out, para{text: cat(li.text, last.text[ob:]), marks: catm(li.marks, last.marks[ob:]), block: li.block})
 	}
-	e.paras = slices.Replace(e.paras, pa, pb+1, out...)
+	e.splice(pa, pb+1, out...)
 	e.caret, e.anchor = start+n, start+n
 	e.lastEdit = ""
 	e.edited()

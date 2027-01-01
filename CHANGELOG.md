@@ -20,6 +20,9 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   opening takes 10 ms (before: 2.7 s), a new width 2 ms (2.6 s) and a
   frame in which nothing happens 15 µs at the top of the text (828 µs).
   Short texts look as they did, pixel for pixel.
+- `richedit` keeps only the paragraphs an undo step changed. Each step
+  copied the list of all paragraphs: 5.6 MB a step at 100,000 paragraphs,
+  for up to 500 steps.
 - `richedit`, faults fixed: two keys in one frame, such as Enter and Down,
   could crash the program; editors in two windows shared a cache without a
   lock; Down could stay in a paragraph instead of going to the next one; a

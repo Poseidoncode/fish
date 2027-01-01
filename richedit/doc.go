@@ -22,6 +22,8 @@
 //
 // Long texts are fine: only the paragraphs in and near the view are laid
 // out, and the heights of the others are estimates until they come near.
+// An undo step keeps only the paragraphs it changed, and the last 500
+// steps are kept.
 //
 // Not in this version: text written right to left, pictures, tables,
 // links and colors.
