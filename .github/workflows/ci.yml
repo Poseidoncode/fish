@@ -11,6 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -81,10 +82,20 @@ jobs:
         # Every Go block on the site's pages must be a whole program that
         # builds, or a part of a compiled file (docs/site.md).
         run: go run ./site check
+      - name: Keep the screenshots that differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-linux-${{ matrix.go }}
+          path: |
+            /tmp/fish*
+            /tmp/*.png
+          if-no-files-found: ignore
 
   windows:
     # Fish's tests run on Windows itself, not only cross-compiled.
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -97,6 +108,15 @@ jobs:
         # fishtest drives windows without a display here too; its
         # screenshot tests skip where no GPU is available.
         run: go test ./fish/... ./internal/... ./charts/... ./fishtest/... ./data/... ./printing/... ./richedit/... ./gallery/... ./examples/cookbook/... ./cmd/fish/... ./studio/...
+      - name: Keep the screenshots that differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-windows
+          path: |
+            ~/AppData/Local/Temp/fish*
+            ~/AppData/Local/Temp/*.png
+          if-no-files-found: ignore
 
   package:
     # fish package on each platform, from a project made by fish new;
@@ -106,6 +126,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -172,6 +193,7 @@ jobs:
     # running. The numbers kept in bench/results come from bench/run.sh
     # on one machine, not from CI.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -190,6 +212,7 @@ jobs:
     # A short run of each fuzz test on every change; they found a stack
     # overflow in number fields (docs/security-drills/2026-12-28.md).
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -215,6 +238,7 @@ jobs:
     # Types Chinese (Zhuyin) and Korean through real IBus and Fcitx5 under
     # Xvfb into Fish's text fields.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -238,6 +262,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -254,6 +279,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         target:
@@ -280,6 +306,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
@@ -296,6 +323,7 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v5

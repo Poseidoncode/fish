@@ -24,8 +24,15 @@ tmp=$(mktemp -d)
 cage_pid=
 cleanup() {
 	if [ -n "$cage_pid" ]; then
-		# cage aborts on SIGTERM as it shuts down; that is not a failure.
-		kill "$cage_pid" 2>/dev/null
+		# End the app; cage then ends by itself. Asking cage first doesn't
+		# work everywhere: 0.1.5 aborts on SIGTERM, and 0.2.1 waits for
+		# the app, which nobody tells to quit, for ever.
+		[ -s "$tmp/app.pid" ] && kill "$(cat "$tmp/app.pid")" 2>/dev/null
+		for _ in $(seq 50); do
+			kill -0 "$cage_pid" 2>/dev/null || break
+			sleep 0.1
+		done
+		kill -9 "$cage_pid" 2>/dev/null
 		wait "$cage_pid" 2>/dev/null
 	fi
 	rm -rf "$tmp"
@@ -35,7 +42,8 @@ go build -o "$tmp/kiosk" ./examples/cookbook/kiosk || exit 1
 mkdir -m 700 "$tmp/run"
 export XDG_RUNTIME_DIR="$tmp/run"
 WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-	LIBGL_ALWAYS_SOFTWARE=1 cage -- env -u DISPLAY "$tmp/kiosk" ${KIOSK_FLAGS:-} >"$tmp/cage.log" 2>&1 &
+	LIBGL_ALWAYS_SOFTWARE=1 cage -- sh -c 'echo $$ >"$0"; exec "$@"' "$tmp/app.pid" \
+	env -u DISPLAY "$tmp/kiosk" ${KIOSK_FLAGS:-} >"$tmp/cage.log" 2>&1 &
 cage_pid=$!
 shot=
 for _ in $(seq 40); do

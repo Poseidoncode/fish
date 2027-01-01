@@ -82,7 +82,10 @@ func TestRecordRealInput(t *testing.T) {
 				{"click", "1"},
 				{"mousemove", "--window", id, fmt.Sprint(dark.X), fmt.Sprint(dark.Y)},
 				{"click", "1"},
-				{"key", "F12"},
+				// F12 by its keycode: with the keymap of xkeyboard-config
+				// 2.46, xdotool finds the name F12 on a level that needs
+				// Alt, and sends Alt+F12.
+				{"key", "96"},
 			}
 			for _, s := range steps {
 				if err := x(s...); err != nil {
