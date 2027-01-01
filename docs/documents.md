@@ -58,6 +58,10 @@ for Chinese, Japanese and Korean work, and lines wrap between their
 characters. Not yet: text written right to left, pictures, tables and
 links.
 
+The editor lays out only what is in and near the view, so a long text
+opens and scrolls like a short one: with 100,000 paragraphs on an Apple
+M1, opening takes about 10 ms and a typed character about 1 ms.
+
 ## Printing
 
 Package `printing` prints what Fish draws. A `Document` is a page setup

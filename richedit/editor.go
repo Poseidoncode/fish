@@ -99,26 +99,35 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	w := gtx.Constraints.Max.X
 	textW := max(1, w-2*pad)
 	e.layout(gtx, th, textW)
+	v := &e.view
+	// How far the next turn of the wheel may go is known only when the
+	// view has its place, below.
+	if d := in.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Vertical, pointer.ScrollRange{}, pointer.ScrollRange{}); d != 0 {
+		v.scrollY = max(0, min(v.scrollY+d, v.height-v.viewH))
+	}
 	e.events(gtx, th)
 	e.layout(gtx, th, textW) // edits above change the text
-	v := &e.view
 
 	minH := gtx.Dp(s.MinHeight)
 	if s.MinHeight == 0 {
 		minH = gtx.Dp(120)
 	}
-	h := max(minH, gtx.Constraints.Min.Y, v.height+2*pad)
-	h = min(h, max(gtx.Constraints.Max.Y, minH))
+	maxH := max(gtx.Constraints.Max.Y, minH)
+	minH = max(minH, gtx.Constraints.Min.Y)
+	if minH < maxH {
+		e.fill(maxH - 2*pad) // the box is as high as the text
+	}
+	h := min(max(minH, v.height+2*pad), maxH)
 	size := image.Pt(w, h)
-	viewH := h - 2*pad
+	viewH := max(0, h-2*pad)
+	v.viewH = viewH
 
 	// Scrolling.
-	maxScroll := max(0, v.height-viewH)
-	sd := in.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Vertical,
-		pointer.ScrollRange{}, pointer.ScrollRange{Min: -v.scrollY, Max: maxScroll - v.scrollY})
-	v.scrollY += sd
+	focused := gtx.Focused(e)
 	if v.scrollToCaret {
 		v.scrollToCaret = false
+		pi, _ := e.locate(e.caret)
+		e.around(pi, viewH)
 		_, top, lh, _ := e.caretAt(e.caret)
 		if top < v.scrollY {
 			v.scrollY = top
@@ -126,10 +135,14 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 			v.scrollY = top + lh - viewH
 		}
 	}
-	v.scrollY = max(0, min(v.scrollY, maxScroll))
+	if focused {
+		e.lineAt(e.caret) // for draw and updateIME, wherever it is
+	}
+	e.settle(viewH)
+	// Asks for no events, only for the wheel's range to be this.
+	gtx.Event(pointer.Filter{Target: &in.scroll, ScrollY: pointer.ScrollRange{Min: -v.scrollY, Max: max(0, v.height-viewH) - v.scrollY}})
 
 	// The box.
-	focused := gtx.Focused(e)
 	rr := gtx.Dp(th.Radius.Md)
 	rect := image.Rectangle{Max: size}
 	border := sc.Border
@@ -157,7 +170,7 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	in.origin = image.Pt(pad, pad)
 	off := op.Offset(in.origin).Push(gtx.Ops)
 	cl := clip.Rect{Min: image.Pt(-pad, 0), Max: image.Pt(textW+pad, viewH)}.Push(gtx.Ops)
-	if e.Len() == 0 && s.Hint != "" {
+	if s.Hint != "" && len(e.paras) == 1 && len(e.paras[0].text) == 0 {
 		l := fish.Text(th, fish.Body, s.Hint)
 		l.Color = sc.TextSubtle
 		cg := gtx
@@ -177,8 +190,8 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 	in := &e.input
 	v := &e.view
-	toDoc := func(p f32.Point) image.Point {
-		return image.Pt(int(p.X+.5)-in.origin.X, int(p.Y+.5)-in.origin.Y+v.scrollY)
+	inView := func(p f32.Point) image.Point {
+		return image.Pt(int(p.X+.5)-in.origin.X, int(p.Y+.5)-in.origin.Y)
 	}
 	for {
 		ev, ok := in.click.Update(gtx.Source)
@@ -190,7 +203,7 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		}
 		gtx.Execute(key.FocusCmd{Tag: e})
 		gtx.Execute(key.SoftKeyboardCmd{Show: true})
-		pos := e.hit(toDoc(layoutFPt(ev.Position)))
+		pos := e.hit(inView(layoutFPt(ev.Position)))
 		switch {
 		case ev.NumClicks == 2:
 			a, b := e.wordAt(pos)
@@ -214,7 +227,7 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		switch ev.Kind {
 		case pointer.Drag:
 			if in.dragging {
-				e.SetCaret(e.hit(toDoc(ev.Position)), e.anchor)
+				e.SetCaret(e.hit(inView(ev.Position)), e.anchor)
 			}
 		case pointer.Release, pointer.Cancel:
 			in.dragging = false
@@ -324,6 +337,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 	case key.NameReturn, key.NameEnter:
 		e.enter()
 	case key.NameDeleteBackward, key.NameDeleteForward:
+		v.scrollToCaret = true // even when there is nothing to delete
 		start, end := e.Selection()
 		if start == end {
 			back := k.Name == key.NameDeleteBackward
@@ -377,45 +391,31 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		if k.Modifiers.Contain(key.ModShortcut) {
 			move(0)
 		} else {
-			pi, off := e.locate(e.caret)
-			pv := &v.paras[pi]
-			move(e.position(pi, pv.lines[lineOf(pv, off)].start))
+			pi, _, li := e.lineAt(e.caret)
+			move(e.position(pi, e.laid(pi).lines[li].start))
 		}
 	case key.NameEnd:
 		if k.Modifiers.Contain(key.ModShortcut) {
 			move(e.Len())
 		} else {
-			pi, off := e.locate(e.caret)
-			pv := &v.paras[pi]
-			li := lineOf(pv, off)
-			move(e.position(pi, offsetAtX(pv, li, 1<<24)))
+			pi, _, li := e.lineAt(e.caret)
+			move(e.position(pi, e.laid(pi).offsetAt(li, 1<<24)))
 		}
 	case key.NameUpArrow, key.NameDownArrow, key.NamePageUp, key.NamePageDown:
 		vertical = true
-		x, top, h, _ := e.caretAt(e.caret)
+		x, _, _, _ := e.caretAt(e.caret)
 		if !v.hasDesired {
 			v.desiredX, v.hasDesired = x, true
 		}
-		dy := -1
 		switch k.Name {
+		case key.NameUpArrow:
+			move(e.lineFrom(-1))
 		case key.NameDownArrow:
-			dy = h + 1
+			move(e.lineFrom(1))
 		case key.NamePageUp:
-			dy = -gtx.Dp(300)
+			move(e.pageFrom(-1))
 		case key.NamePageDown:
-			dy = gtx.Dp(300)
-		}
-		y := top + dy
-		if k.Name == key.NameDownArrow {
-			y = top + h + 1
-		}
-		switch {
-		case y < 0:
-			move(0)
-		case y >= v.height:
-			move(e.Len())
-		default:
-			move(e.hit(image.Pt(v.desiredX, y)))
+			move(e.pageFrom(1))
 		}
 	case key.NameEscape:
 		if e.caret != e.anchor {
@@ -427,26 +427,64 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 	}
 }
 
+// lineFrom returns the position in the line above the caret's (by is -1)
+// or below it (1), in the column the caret started from.
+func (e *Editor) lineFrom(by int) int {
+	pi, _, li := e.lineAt(e.caret)
+	li += by
+	if li < 0 {
+		if pi--; pi < 0 {
+			return 0
+		}
+		li = len(e.laid(pi).lines) - 1
+	} else if li == len(e.laid(pi).lines) {
+		if pi++; pi == len(e.paras) {
+			return e.Len()
+		}
+		li = 0
+	}
+	l := e.laid(pi)
+	return e.position(pi, l.offsetAt(li, e.view.desiredX-l.indent))
+}
+
+// pageFrom returns the position a page above the caret (by is -1) or below
+// it (1), in the column the caret started from. The text scrolls by as
+// much, so the caret keeps its place in the view.
+func (e *Editor) pageFrom(by int) int {
+	v := &e.view
+	pi, _ := e.locate(e.caret)
+	e.around(pi, 2*v.viewH)
+	_, top, h, _ := e.caretAt(e.caret)
+	// A line of the old page stays in view.
+	dy := by * max(h, v.viewH-h)
+	switch y := top + dy; {
+	case y < 0:
+		return 0
+	case y >= v.height:
+		return e.Len()
+	}
+	v.scrollY += dy
+	return e.hit(image.Pt(v.desiredX, top+dy-v.scrollY))
+}
+
 // enter starts a new paragraph at the caret. On an empty list item or
 // quote it ends the list instead; after a heading the new paragraph is
 // plain.
 func (e *Editor) enter() {
 	start, end := e.Selection()
-	pi, _ := e.locate(start)
-	p := &e.paras[pi]
+	pi, off := e.locate(start)
+	p := e.paras[pi]
 	e.record("")
 	if start == end && len(p.text) == 0 && p.block != Paragraph {
-		p.block = Paragraph
+		e.paras[pi].block = Paragraph
 		e.edited()
 		return
 	}
-	_, off := e.locate(start)
-	atEnd := off == len(p.text)
 	heading := p.block == Heading1 || p.block == Heading2 || p.block == Heading3
 	e.replace(start, end, "\n", e.marksAt())
-	if heading && atEnd {
-		ni, _ := e.locate(e.caret)
-		e.paras[ni].block = Paragraph
+	if heading && off == len(p.text) {
+		e.paras[pi+1].block = Paragraph
+		e.edited()
 	}
 }
 
@@ -560,8 +598,7 @@ func (e *Editor) updateIME(gtx layout.Context) {
 }
 
 func (e *Editor) lineMetrics(pos int) (int, int) {
-	pi, off := e.locate(pos)
-	pv := &e.view.paras[pi]
-	l := &pv.lines[lineOf(pv, off)]
+	pi, _, li := e.lineAt(pos)
+	l := &e.laid(pi).lines[li]
 	return l.ascent, l.descent
 }

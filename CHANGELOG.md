@@ -14,6 +14,19 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   manager or another program. macOS and X11 without cgo; elsewhere
   `DragFiles` returns an error. See `docs/desktop-integration.md`, "Files
   dragged out".
+- `richedit` lays out only the paragraphs in and near the view; the
+  others count with an estimated height until they come near, and what is
+  on the screen stays where it is. With 100,000 paragraphs on an Apple M1,
+  opening takes 10 ms (before: 2.7 s), a new width 2 ms (2.6 s) and a
+  frame in which nothing happens 15 µs at the top of the text (828 µs).
+  Short texts look as they did, pixel for pixel.
+- `richedit`, faults fixed: two keys in one frame, such as Enter and Down,
+  could crash the program; editors in two windows shared a cache without a
+  lock; Down could stay in a paragraph instead of going to the next one; a
+  change of text scale, language or type was not always seen; Page Up and
+  Page Down now move by the height of the view, and the view with the
+  caret; Backspace at the very start and Delete at the very end bring the
+  caret into view.
 
 ## v0.6.0 (2026-12-31)
 

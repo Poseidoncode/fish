@@ -98,23 +98,35 @@ func sameLayout(a, b *view) string {
 	}
 	for i := range a.paras {
 		x, y := &a.paras[i], &b.paras[i]
-		if x.top != y.top || x.height != y.height || x.indent != y.indent || x.marker != y.marker || x.block != y.block {
-			return "paragraph placement differs"
+		if x.top != y.top || x.num != y.num || x.src != y.src {
+			return fmt.Sprintf("paragraph %d: placement differs", i)
 		}
-		if len(x.markerGlyphs) != len(y.markerGlyphs) || !slices.Equal(x.adv, y.adv) || len(x.runs) != len(y.runs) || len(x.lines) != len(y.lines) {
-			return fmt.Sprintf("paragraph %d shaping differs: markers %d/%d adv %v/%v runs %d/%d lines %d/%d block %v src %v/%v", i, len(x.markerGlyphs), len(y.markerGlyphs), x.adv, y.adv, len(x.runs), len(y.runs), len(x.lines), len(y.lines), x.block, string(x.src), string(y.src))
+		if msg := samePara(x, y); msg != "" {
+			return fmt.Sprintf("paragraph %d: %s", i, msg)
 		}
-		for j := range x.runs {
-			p, q := x.runs[j], y.runs[j]
-			if p.start != q.start || p.end != q.end || p.marks != q.marks || len(p.glyphs) != len(q.glyphs) || p.slant != q.slant {
-				return "runs differ"
-			}
+	}
+	return ""
+}
+
+// samePara compares two layouts of a paragraph.
+func samePara(a, b *paraView) string {
+	if a.lay == nil || b.lay == nil {
+		return "not laid out"
+	}
+	x, y := a.lay, b.lay
+	if a.height != b.height || x.indent != y.indent || !slices.Equal(x.adv, y.adv) || len(x.runs) != len(y.runs) || len(x.lines) != len(y.lines) {
+		return fmt.Sprintf("shaping differs: height %d/%d adv %v/%v runs %d/%d lines %d/%d", a.height, b.height, x.adv, y.adv, len(x.runs), len(y.runs), len(x.lines), len(y.lines))
+	}
+	for j := range x.runs {
+		p, q := x.runs[j], y.runs[j]
+		if p.start != q.start || p.end != q.end || p.marks != q.marks || len(p.glyphs) != len(q.glyphs) || p.slant != q.slant {
+			return "runs differ"
 		}
-		for j := range x.lines {
-			p, q := x.lines[j], y.lines[j]
-			if p.start != q.start || p.end != q.end || p.top != q.top || p.height != q.height || p.baseline != q.baseline || !slices.Equal(p.segs, q.segs) {
-				return "lines differ"
-			}
+	}
+	for j := range x.lines {
+		p, q := x.lines[j], y.lines[j]
+		if p.start != q.start || p.end != q.end || p.top != q.top || p.height != q.height || p.baseline != q.baseline || !slices.Equal(p.segs, q.segs) {
+			return "lines differ"
 		}
 	}
 	return ""

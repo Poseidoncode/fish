@@ -14,11 +14,14 @@
 //	)
 //
 // The editor takes typing, input methods for Chinese, Japanese and
-// Korean, the clipboard (as plain text), the mouse and the keyboard:
-// arrows, Home and End, Page Up and Down, Shift to select, Ctrl or Cmd
-// with A, B, I, U, Z, Y, C, X and V, and Enter to start a paragraph,
-// which on an empty list item ends the list. Lines wrap at spaces and
-// between Chinese, Japanese and Korean characters.
+// Korean, the clipboard (as plain text and HTML), the mouse and the
+// keyboard: arrows, Home and End, Page Up and Down, Shift to select,
+// Ctrl or Cmd with A, B, I, U, Z, Y, C, X and V, and Enter to start a
+// paragraph, which on an empty list item ends the list. Lines wrap at
+// spaces and between Chinese, Japanese and Korean characters.
+//
+// Long texts are fine: only the paragraphs in and near the view are laid
+// out, and the heights of the others are estimates until they come near.
 //
 // Not in this version: text written right to left, pictures, tables,
 // links and colors.

@@ -6,7 +6,6 @@ import (
 	"image"
 
 	"github.com/Poseidoncode/loaves/layout"
-	"github.com/Poseidoncode/loaves/op"
 
 	"github.com/Poseidoncode/fish/fish"
 )
@@ -25,15 +24,13 @@ func Blocks(th *fish.Theme, e *Editor) []layout.Widget {
 			if i >= len(v.paras) {
 				return layout.Dimensions{}
 			}
-			pv := &v.paras[i]
+			e.laid(i)
 			// A paragraph's height runs to where the next one starts.
-			h := pv.height
+			h := v.paras[i].height
 			if i+1 < len(v.paras) {
-				h = v.paras[i+1].top - pv.top
+				h += v.gap(e.paras[i].block, e.paras[i+1].block)
 			}
-			off := op.Offset(image.Pt(0, -pv.top)).Push(gtx.Ops)
-			e.drawPara(gtx, th, &e.paras[i], pv, 0, -1, -1)
-			off.Pop()
+			e.drawPara(gtx, th, i, 0, h, 0, -1, -1)
 			return layout.Dimensions{Size: image.Pt(w, h)}
 		}
 	}
