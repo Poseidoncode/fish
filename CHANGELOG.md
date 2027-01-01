@@ -30,6 +30,13 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   Page Down now move by the height of the view, and the view with the
   caret; Backspace at the very start and Delete at the very end bring the
   caret into view.
+- Fingers in texts: a swipe scrolls a `richedit` text, where it selected
+  before, and a tap sets the caret. In text fields and over selectable
+  text, a swipe that wasn't straight did nothing; it scrolls now (fixed
+  in Loaves).
+- The mouse in texts: held beyond the edge while it selects, it scrolls
+  on, the faster the farther off it is, in `richedit` and in text fields.
+  Before, the text moved only as long as the mouse did.
 
 ## v0.6.0 (2026-12-31)
 

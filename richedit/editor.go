@@ -6,6 +6,7 @@ import (
 	"image"
 	"io"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/Poseidoncode/loaves/f32"
@@ -28,9 +29,10 @@ import (
 // input is the editor's gesture state, kept apart from the document.
 type input struct {
 	click    gesture.Click
-	drag     gesture.Drag
 	scroll   gesture.Scroll
-	dragging bool
+	dragging bool        // the mouse selects; also the tag of its events
+	mouse    image.Point // where it was last, in the text in view
+	drifted  time.Time   // when drift last moved the text
 	origin   image.Point // the text's origin in the editor's area
 	filters  []event.Filter
 }
@@ -103,7 +105,11 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	// How far the next turn of the wheel may go is known only when the
 	// view has its place, below.
 	if d := in.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Vertical, pointer.ScrollRange{}, pointer.ScrollRange{}); d != 0 {
-		v.scrollY = max(0, min(v.scrollY+d, v.height-v.viewH))
+		v.scrollY += d
+		if y := max(0, min(v.scrollY, v.height-v.viewH)); y != v.scrollY {
+			v.scrollY = y
+			in.scroll.Stop() // at the end
+		}
 	}
 	e.events(gtx, th)
 	e.layout(gtx, th, textW) // edits above change the text
@@ -123,6 +129,7 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	v.viewH = viewH
 
 	// Scrolling.
+	e.drift(gtx)
 	focused := gtx.Focused(e)
 	if v.scrollToCaret {
 		v.scrollToCaret = false
@@ -159,7 +166,7 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	key.InputHintOp{Tag: e, Hint: key.HintText}.Add(gtx.Ops)
 	in.scroll.Add(gtx.Ops)
 	in.click.Add(gtx.Ops)
-	in.drag.Add(gtx.Ops)
+	event.Op(gtx.Ops, &in.dragging)
 	semantic.Editor.Add(gtx.Ops)
 	if s.Label != "" {
 		semantic.LabelOp(s.Label).Add(gtx.Ops)
@@ -198,7 +205,9 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		if !ok {
 			break
 		}
-		if ev.Kind != gesture.KindPress {
+		// A finger may go on to scroll, so it counts once it is lifted.
+		finger := ev.Source == pointer.Touch
+		if finger && ev.Kind != gesture.KindClick || !finger && ev.Kind != gesture.KindPress {
 			continue
 		}
 		gtx.Execute(key.FocusCmd{Tag: e})
@@ -216,22 +225,29 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		default:
 			e.SetCaret(pos, pos)
 		}
-		in.dragging = ev.NumClicks == 1
+		in.dragging = !finger && ev.NumClicks == 1
+		in.mouse = inView(layoutFPt(ev.Position))
 		v.hasDesired = false
 	}
+	// A gesture.Drag would take fingers away from in.scroll.
 	for {
-		ev, ok := in.drag.Update(gtx.Metric, gtx.Source, gesture.Both)
+		ev, ok := gtx.Event(pointer.Filter{Target: &in.dragging, Kinds: pointer.Drag | pointer.Release | pointer.Cancel})
 		if !ok {
 			break
 		}
-		switch ev.Kind {
-		case pointer.Drag:
-			if in.dragging {
-				e.SetCaret(e.hit(inView(ev.Position)), e.anchor)
-			}
-		case pointer.Release, pointer.Cancel:
-			in.dragging = false
+		p, ok := ev.(pointer.Event)
+		if !ok || p.Source == pointer.Touch || !in.dragging {
+			continue
 		}
+		if p.Kind != pointer.Drag {
+			in.dragging = false
+			continue
+		}
+		if p.Priority < pointer.Grabbed {
+			gtx.Execute(pointer.GrabCmd{Tag: &in.dragging, ID: p.PointerID})
+		}
+		in.mouse = inView(p.Position)
+		e.selectTo(in.mouse)
 	}
 	filters := e.filters()
 	for {
@@ -289,6 +305,45 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 			e.Insert(string(b))
 		}
 	}
+}
+
+// selectTo moves the caret's end of the selection to pt, a point in the
+// text in view. Beyond the edge that is the line at the edge; drift
+// brings up the others.
+func (e *Editor) selectTo(pt image.Point) {
+	v := &e.view
+	y := max(0, min(pt.Y, v.viewH-1))
+	e.SetCaret(e.hit(image.Pt(pt.X, y)), e.anchor)
+	if y != pt.Y {
+		v.scrollToCaret = false
+	}
+}
+
+// drift scrolls on while a mouse that selects is held beyond the edge,
+// each second by 20 times as far as it is beyond.
+func (e *Editor) drift(gtx layout.Context) {
+	in, v := &e.input, &e.view
+	if !gtx.Enabled() {
+		in.dragging = false // it doesn't learn when the button is let go
+	}
+	past := in.mouse.Y - max(0, min(in.mouse.Y, v.viewH-1))
+	if !in.dragging || past < 0 && v.scrollY <= 0 || past > 0 && v.scrollY >= v.height-v.viewH {
+		past = 0
+	}
+	if past == 0 {
+		in.drifted = time.Time{}
+		return
+	}
+	if in.drifted.IsZero() {
+		in.drifted = gtx.Now
+	}
+	dt := min(gtx.Now.Sub(in.drifted), time.Second/10)
+	if d := int(float64(20*past) * dt.Seconds()); d != 0 {
+		in.drifted = gtx.Now
+		v.scrollY += d
+		e.selectTo(in.mouse)
+	}
+	gtx.Execute(op.InvalidateCmd{})
 }
 
 // command handles a key press.
