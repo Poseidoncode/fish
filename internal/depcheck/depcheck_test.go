@@ -52,7 +52,9 @@ var rules = map[string]rule{
 	// a window, written as PDF and sent to the system's printers.
 	"printing": {external: loaves, local: []string{"fish", "internal/pdf"}},
 	// richedit is Experimental (M11): a rich text editor.
-	"richedit":     {external: loavesAndX, local: []string{"fish", "fish/fonts"}},
+	// richedit moves over grapheme clusters with the segmenter Loaves
+	// itself uses, so it adds no module.
+	"richedit":     {external: append(loavesAndX, "github.com/Poseidoncode/typesetting/segmenter"), local: []string{"fish", "fish/fonts"}},
 	"internal/pdf": {},
 	// fishtest is Experimental (M8): it drives windows in tests through
 	// Gio's input router and draws screenshots with Gio's headless GPU.
