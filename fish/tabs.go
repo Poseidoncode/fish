@@ -38,8 +38,10 @@ func (t *Tabs) scrollTabs(gtx layout.Context, view, total, x, w int) {
 		t.offset, t.shown = 0, 0
 		return
 	}
+	// How far the next turn of a wheel may go is known only when the bar
+	// has its place, below.
 	t.offset += t.scroll.Update(gtx.Metric, gtx.Source, gtx.Now, gesture.Horizontal,
-		pointer.ScrollRange{Min: -t.offset, Max: over - t.offset}, pointer.ScrollRange{})
+		pointer.ScrollRange{}, pointer.ScrollRange{})
 	if t.shown != t.Selected+1 || t.view != view {
 		t.shown, t.view = t.Selected+1, view
 		// Show a bit of the next tab too, to hint that there is more.
@@ -48,6 +50,8 @@ func (t *Tabs) scrollTabs(gtx layout.Context, view, total, x, w int) {
 		t.offset = min(t.offset, x-peek)
 	}
 	t.offset = max(0, min(over, t.offset))
+	// Asks for no events, only for the wheel's range to be this.
+	gtx.Event(pointer.Filter{Target: &t.scroll, ScrollX: pointer.ScrollRange{Min: -t.offset, Max: over - t.offset}})
 }
 
 // Changed reports whether the selection changed since the last call.

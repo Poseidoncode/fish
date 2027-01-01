@@ -6,6 +6,7 @@ import (
 	"image"
 	"testing"
 
+	"github.com/Poseidoncode/loaves/f32"
 	"github.com/Poseidoncode/loaves/gpu/headless"
 	"github.com/Poseidoncode/loaves/io/key"
 	"github.com/Poseidoncode/loaves/io/pointer"
@@ -600,6 +601,54 @@ func TestTabBarScrolls(t *testing.T) {
 		if tabs.Selected != len(labels)-1 {
 			t.Errorf("rtl=%v: a click on the last tab selected %d", rtl, tabs.Selected)
 		}
+	}
+}
+
+// A wheel turned back right after a turn away from either end moves the
+// tabs back, and so does the first turn after a tab was scrolled into
+// view.
+func TestTabBarWheelBack(t *testing.T) {
+	h := newHarness(false)
+	h.size = image.Pt(300, 100)
+	var tabs Tabs
+	w := h.root(func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints.Min = image.Point{}
+		return TabBar(h.th, &tabs, "Overview", "Buttons", "Forms", "Pickers", "Navigation", "Structure", "Data").Layout(gtx)
+	})
+	h.frames(3, w)
+	wheel := func(turn int) {
+		h.router.Queue(pointer.Event{
+			Kind: pointer.Scroll, Source: pointer.Mouse, Position: f32.Pt(150, 20), Scroll: f32.Pt(float32(turn), 0),
+		})
+		h.frame(w)
+	}
+	wheel(1 << 20)
+	end := tabs.offset
+	if end < 100 {
+		t.Fatalf("the tab bar scrolls by %d only", end)
+	}
+	for i, tc := range []struct{ turn, want int }{
+		{-30, end - 30},
+		{30, end},
+		{-1 << 20, 0},
+		{30, 30},
+		{-30, 0},
+	} {
+		wheel(tc.turn)
+		if tabs.offset != tc.want {
+			t.Fatalf("turn %d, by %d: the tabs are at %d, want %d", i, tc.turn, tabs.offset, tc.want)
+		}
+	}
+	// The last tab is scrolled into view, and the wheel turned back in
+	// the next frame.
+	tabs.Selected = 6
+	h.frame(w)
+	if tabs.offset != end {
+		t.Fatalf("with the last tab selected the tabs are at %d, want %d", tabs.offset, end)
+	}
+	wheel(-60)
+	if want := end - 60; tabs.offset != want {
+		t.Errorf("after the jump to the last tab: the tabs are at %d, want %d", tabs.offset, want)
 	}
 }
 

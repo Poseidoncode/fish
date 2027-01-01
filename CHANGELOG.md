@@ -30,6 +30,10 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   Page Down now move by the height of the view, and the view with the
   caret; Backspace at the very start and Delete at the very end bring the
   caret into view.
+- The wheel: after a turn away from the start or the end of a tab bar or a
+  `richedit` text, the first turn back did nothing. Lists and text fields
+  had the same fault, and a field of right-to-left text could not be
+  scrolled to its end; both are fixed in Loaves.
 - Fingers in texts: a swipe scrolls a `richedit` text, where it selected
   before, and a tap sets the caret. In text fields and over selectable
   text, a swipe that wasn't straight did nothing; it scrolls now (fixed
