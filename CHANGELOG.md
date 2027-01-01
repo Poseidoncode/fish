@@ -8,7 +8,7 @@
   `raster/doc.go` says what the SIMD build gains: a 256 by 256 tile takes
   253 µs without it and 68 µs with it on an Apple M1.
 
-Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
+Needs `github.com/Poseidoncode/loaves v0.3.6`.
 
 - `fish.DragSource`: an area files can be dragged out of, into a file
   manager or another program. macOS and X11 without cgo; elsewhere
@@ -62,6 +62,12 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   program that runs, `go run ./desktop -files` in `examples/docs`. The
   Chinese guide has the sections on files, the clipboard and several
   windows too.
+- Drawing, faults fixed in Loaves: on Linux with Mesa's software renderer,
+  a window without an sRGB surface ended the program in its first frame;
+  a gradient didn't go with what it filled under a scale, rotation or
+  shear; some coverage was missing beside rounded corners; Windows draws
+  long strokes as the other systems do, so charts look the same there; and
+  extreme transformations no longer end the program on the CPU renderer.
 
 ## v0.6.0 (2026-12-31)
 

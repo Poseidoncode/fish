@@ -23,6 +23,13 @@ or for one part of a window with the `fish.ForTouch` tweak, as with
 `fish.Dense`. A check box, radio button or switch keeps its drawn size;
 the row it sits in grows, and the whole row takes the tap.
 
+## Texts
+
+In a text field, a text area or the rich text editor, a swipe scrolls
+the text, a tap sets the caret, two taps select a word and three a line
+or a paragraph. There are no handles to drag the ends of a selection
+with yet.
+
 ## Testing with a finger
 
 `fishtest` plays touch the way a phone reports it: `Tap` and `TapAt`
