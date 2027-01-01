@@ -88,7 +88,7 @@ func TestTemplates(t *testing.T) {
 			recorded := test
 			if !arRecorded {
 				// Expected: no Arabic screenshot is kept for this system.
-				recorded = strings.ReplaceAll(recorded, "recorded testdata/screen-ar.png", "")
+				recorded = strings.ReplaceAll(recorded, filepath.FromSlash("recorded testdata/screen-ar.png"), "")
 			}
 			if strings.Contains(recorded, "recorded testdata") && !*updateGolden {
 				t.Errorf("the project recorded new screenshots instead of comparing")

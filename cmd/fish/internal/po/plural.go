@@ -21,7 +21,8 @@ func PluralForms(lang string) (header string, nplurals int) {
 	base, _, _ := strings.Cut(lang, "-")
 	found := ""
 	for _, line := range strings.Split(pluralTable, "\n") {
-		tag, h, ok := strings.Cut(line, "\t")
+		// A checkout on Windows may have given the table \r\n.
+		tag, h, ok := strings.Cut(strings.TrimSuffix(line, "\r"), "\t")
 		if !ok {
 			continue
 		}

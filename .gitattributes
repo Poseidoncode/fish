@@ -1,0 +1,3 @@
+# Text has \n line endings in every checkout, on Windows too: golden files,
+# templates and tables are embedded or compared byte by byte.
+* text=auto eol=lf

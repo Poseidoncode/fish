@@ -50,6 +50,10 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   and `NewPaged` read `OnChange` while the program set it.
 - `Theme.PerfOverlay` shows the right layout time on Windows, whose clock
   moves in steps longer than a small layout; it showed 0.
+- `fish` translations: `.po` files written by a `fish` command that was
+  built from a checkout with `\r\n` line endings had a stray `\r` in
+  their `Plural-Forms` header. `.gitattributes` now keeps `\n` in every
+  checkout.
 
 ## v0.6.0 (2026-12-31)
 
