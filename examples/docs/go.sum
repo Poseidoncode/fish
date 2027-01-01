@@ -3,8 +3,8 @@ eliasnaur.com/font v0.0.0-20230308162249-dd43949cb42d/go.mod h1:OYVuxibdk9OSLX8v
 gioui.org/cpu v0.0.0-20210808092351-bfe733dd3334/go.mod h1:A8M0Cn5o+vY5LTMlnRoK3O5kG+rH0kWfJjeKd9QpBmQ=
 gioui.org/shader v1.0.9 h1:XxnqIfmClWpN49kizxH2W0JcCFrrEP4q3jZmNYaltbs=
 gioui.org/shader v1.0.9/go.mod h1:mWdiME581d/kV7/iEhLmUgUK5iZ09XR5XpduXzbePVM=
-github.com/Poseidoncode/loaves v0.3.4 h1:BtyKVgYHJ4gCc7BgL8nHhr56cchZCzoFT9/WL85S0JE=
-github.com/Poseidoncode/loaves v0.3.4/go.mod h1:KxgC/pBSxR3qQl+VvoD7LM3MWksAyWAXIiDcIcenmoY=
+github.com/Poseidoncode/loaves v0.3.5 h1:w9cQNDy7uyRh0uX0RfhCBXtTwBP8H8Z3+YdNsxIsVqg=
+github.com/Poseidoncode/loaves v0.3.5/go.mod h1:KxgC/pBSxR3qQl+VvoD7LM3MWksAyWAXIiDcIcenmoY=
 github.com/Poseidoncode/typesetting v0.3.8 h1:SNYXEsEXT5s9xjWJpaG8HBg0Z8oOxHyHRhrQcVcn7OU=
 github.com/Poseidoncode/typesetting v0.3.8/go.mod h1:0eKVMvmrNvmP/9zu0bNLYWmDkShr6zPQR8hG6J7l5IM=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
