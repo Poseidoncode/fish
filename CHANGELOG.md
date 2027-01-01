@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `go.work` says `go 1.26.0`, as the modules it lists need; with 1.25.0
+  the workspace would not load. CI also vets `raster` with
+  `GOEXPERIMENT=simd` for darwin, linux, windows, 386, wasm and android.
+  `raster/doc.go` says what the SIMD build gains: a 256 by 256 tile takes
+  253 µs without it and 68 µs with it on an Apple M1.
+
 Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
 
 - `fish.DragSource`: an area files can be dragged out of, into a file

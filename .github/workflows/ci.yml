@@ -59,6 +59,14 @@ jobs:
         if: matrix.go == 'stable'
         # GOEXPERIMENT=simd needs Go 1.26 or newer; raster builds without it too.
         run: GOEXPERIMENT=simd go test ./raster/...
+      - name: Vet raster with SIMD for other targets
+        if: matrix.go == 'stable'
+        # The SIMD file must still build where the vector unit is missing or
+        # emulated; BlendOver falls back to plain Go there.
+        run: |
+          for t in darwin/arm64 linux/arm64 windows/amd64 windows/arm64 linux/386 js/wasm android/arm64; do
+            (cd raster && GOEXPERIMENT=simd GOOS=${t%/*} GOARCH=${t#*/} go vet .) || exit 1
+          done
       - name: Test with the race detector
         env:
           EGL_PLATFORM: surfaceless
