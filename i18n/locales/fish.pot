@@ -123,6 +123,26 @@ msgctxt "fish"
 msgid "Collapse"
 msgstr ""
 
+#. fish.Strings.Cut
+msgctxt "fish"
+msgid "Cut"
+msgstr ""
+
+#. fish.Strings.Copy
+msgctxt "fish"
+msgid "Copy"
+msgstr ""
+
+#. fish.Strings.Paste
+msgctxt "fish"
+msgid "Paste"
+msgstr ""
+
+#. fish.Strings.SelectAll
+msgctxt "fish"
+msgid "Select all"
+msgstr ""
+
 #. The decimal mark, as in 3.5.
 msgctxt "fish number"
 msgid "."

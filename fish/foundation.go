@@ -180,7 +180,9 @@ type Strings struct {
 	PreviousMonth, NextMonth, Hue, SaturationBrightness        string
 	Reorder, Actions, Previous, Next                           string
 	Expand, Collapse                                           string
-	Dates                                                      DateLabels
+	// The buttons over a text selected with a finger.
+	Cut, Copy, Paste, SelectAll string
+	Dates                       DateLabels
 	// Numbers says how to write numbers, for example on chart axes.
 	Numbers NumberFormat
 }
@@ -250,7 +252,7 @@ var (
 		PreviousMonth: "Previous month", NextMonth: "Next month",
 		Hue: "Hue", SaturationBrightness: "Saturation and brightness",
 		Reorder: "Reorder", Actions: "Actions", Previous: "Previous", Next: "Next",
-		Expand: "Expand", Collapse: "Collapse",
+		Expand: "Expand", Collapse: "Collapse", Cut: "Cut", Copy: "Copy", Paste: "Paste", SelectAll: "Select all",
 		Dates:   EnglishDates,
 		Numbers: NumberFormat{Decimal: '.', Group: ','},
 	}
@@ -263,6 +265,7 @@ var (
 		Hue: "色相", SaturationBrightness: "飽和度與亮度",
 		Reorder: "重新排序", Actions: "動作", Previous: "上一個", Next: "下一個",
 		Expand: "展開", Collapse: "收合",
+		Cut: "剪下", Copy: "複製", Paste: "貼上", SelectAll: "全選",
 		Dates:   ChineseDates,
 		Numbers: NumberFormat{Decimal: '.', Group: ','},
 	}
@@ -275,6 +278,7 @@ var (
 		Hue: "Farbton", SaturationBrightness: "Sättigung und Helligkeit",
 		Reorder: "Neu anordnen", Actions: "Aktionen", Previous: "Zurück", Next: "Weiter",
 		Expand: "Aufklappen", Collapse: "Zuklappen",
+		Cut: "Ausschneiden", Copy: "Kopieren", Paste: "Einfügen", SelectAll: "Alles auswählen",
 		Dates:   GermanDates,
 		Numbers: NumberFormat{Decimal: ',', Group: '.'},
 	}

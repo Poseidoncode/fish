@@ -30,10 +30,12 @@ var (
 // the test fails until it has one, so the rules are decided, not drifted
 // into.
 var rules = map[string]rule{
-	"fish":       {external: append(loavesAndX, "github.com/yuin/goldmark"), local: []string{"fish/fonts"}},
-	"fish/files": {external: loaves},
-	"fish/fonts": {external: loavesAndX},
-	"charts":     {external: loavesAndX, local: []string{"fish", "fish/fonts"}},
+	// internal/touchsel draws the handles of a finger's selection.
+	"internal/touchsel": {external: loaves},
+	"fish":              {external: append(loavesAndX, "github.com/yuin/goldmark"), local: []string{"fish/fonts", "internal/touchsel"}},
+	"fish/files":        {external: loaves},
+	"fish/fonts":        {external: loavesAndX},
+	"charts":            {external: loavesAndX, local: []string{"fish", "fish/fonts"}},
 	// controls stays in the root module (ADR-003, amended in v1.3), so it
 	// must not need the charts module; charts is allowed for later.
 	"controls": {external: loaves, local: []string{"fish", "charts"}},
@@ -54,7 +56,7 @@ var rules = map[string]rule{
 	// richedit is Experimental (M11): a rich text editor.
 	// richedit moves over grapheme clusters with the segmenter Loaves
 	// itself uses, so it adds no module.
-	"richedit":     {external: append(loavesAndX, "github.com/Poseidoncode/typesetting/segmenter"), local: []string{"fish", "fish/fonts"}},
+	"richedit":     {external: append(loavesAndX, "github.com/Poseidoncode/typesetting/segmenter"), local: []string{"fish", "fish/fonts", "internal/touchsel"}},
 	"internal/pdf": {},
 	// fishtest is Experimental (M8): it drives windows in tests through
 	// Gio's input router and draws screenshots with Gio's headless GPU.

@@ -4,6 +4,12 @@
 
 Needs `github.com/Poseidoncode/loaves v0.3.7`.
 
+- A finger held on text selects the word there and shows two handles to
+  drag and a bar with Cut, Copy, Paste and Select all, in `richedit`,
+  text fields, number fields and selectable text. A password offers no
+  Cut or Copy. `fish.Strings` has the new words `Cut`, `Copy`, `Paste`
+  and `SelectAll`, and the built-in languages translate them. Not yet
+  tried on a phone or a touch screen. See `docs/mobile.md`, "Texts".
 - With Loaves v0.3.7, Linux desktops have what the Mac has: files drag
   out of and into windows on X11 with cgo and on Wayland, and the
   clipboard carries HTML, pictures and other types on X11 with cgo,

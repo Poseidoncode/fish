@@ -99,6 +99,22 @@ msgctxt "fish"
 msgid "Collapse"
 msgstr "折りたたむ"
 
+msgctxt "fish"
+msgid "Cut"
+msgstr "切り取り"
+
+msgctxt "fish"
+msgid "Copy"
+msgstr "コピー"
+
+msgctxt "fish"
+msgid "Paste"
+msgstr "貼り付け"
+
+msgctxt "fish"
+msgid "Select all"
+msgstr "すべて選択"
+
 msgctxt "fish controls"
 msgid "Normal"
 msgstr "正常"

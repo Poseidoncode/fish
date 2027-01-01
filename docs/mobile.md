@@ -27,8 +27,16 @@ the row it sits in grows, and the whole row takes the tap.
 
 In a text field, a text area or the rich text editor, a swipe scrolls
 the text, a tap sets the caret, two taps select a word and three a line
-or a paragraph. There are no handles to drag the ends of a selection
-with yet.
+or a paragraph.
+
+A finger held still for half a second selects the word under it and
+brings up two handles and a bar with Cut, Copy, Paste and Select all.
+Dragging a handle moves that end of the selection. Text made selectable
+with a `widget.Selectable` offers Copy and Select all, and a password
+field never offers Cut or Copy. A mouse gets none of this.
+
+The handles have automated tests but have not been tried on a phone or
+a touch screen yet.
 
 ## Testing with a finger
 

@@ -192,6 +192,7 @@ func (t TextFieldStyle) editor(gtx layout.Context) layout.Dimensions {
 	}
 	edit.Add(gtx.Ops)
 	area.Pop()
+	th.editorTouch(gtx, e, dims.Size)
 	if e.Len() == 0 {
 		hintCall.Add(gtx.Ops)
 	}

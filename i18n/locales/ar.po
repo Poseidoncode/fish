@@ -99,6 +99,22 @@ msgctxt "fish"
 msgid "Collapse"
 msgstr "طي"
 
+msgctxt "fish"
+msgid "Cut"
+msgstr "قص"
+
+msgctxt "fish"
+msgid "Copy"
+msgstr "نسخ"
+
+msgctxt "fish"
+msgid "Paste"
+msgstr "لصق"
+
+msgctxt "fish"
+msgid "Select all"
+msgstr "تحديد الكل"
+
 msgctxt "fish controls"
 msgid "Normal"
 msgstr "عادي"

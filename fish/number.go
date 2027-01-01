@@ -437,6 +437,7 @@ func (s NumberInputStyle) draw(gtx layout.Context) layout.Dimensions {
 	o := op.Offset(image.Pt(at, (h-vd.Size.Y)/2)).Push(gtx.Ops)
 	call.Add(gtx.Ops)
 	if n.editing {
+		th.editorTouch(gtx, &n.editor, vd.Size)
 		a := clip.Rect{Max: vd.Size}.Push(gtx.Ops)
 		pointer.CursorText.Add(gtx.Ops)
 		a.Pop()

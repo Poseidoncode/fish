@@ -91,7 +91,9 @@ func (l LabelStyle) layoutColor(gtx layout.Context, col color.NRGBA) layout.Dime
 		l.Selectable.MaxLines = l.MaxLines
 		l.Selectable.Truncator = l.Truncator
 		l.Selectable.LineHeightScale = l.LineHeight
-		return l.Selectable.Layout(gtx, l.th.Shaper, f, l.Size, textMat, selMat)
+		dims := l.Selectable.Layout(gtx, l.th.Shaper, f, l.Size, textMat, selMat)
+		l.th.selectableTouch(gtx, l.Selectable, dims.Size)
+		return dims
 	}
 	draw := func(gtx layout.Context) layout.Dimensions {
 		lbl := widget.Label{

@@ -25,6 +25,7 @@ import (
 	"github.com/Poseidoncode/loaves/unit"
 
 	"github.com/Poseidoncode/fish/fish"
+	"github.com/Poseidoncode/fish/internal/touchsel"
 )
 
 // input is the editor's gesture state, kept apart from the document.
@@ -38,6 +39,7 @@ type input struct {
 	filters  []event.Filter
 	inTable  []event.Filter // filters, and Tab
 	open     func(string)   // EditorStyle.OpenLink
+	touch    touchsel.State // the handles of a finger's selection
 }
 
 // EditorStyle draws an Editor in a bordered box.
@@ -203,6 +205,7 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	e.draw(gtx, th, image.Pt(textW, viewH), focused)
 	cl.Pop()
+	e.touch(gtx, th, image.Pt(textW, viewH), focused)
 	off.Pop()
 	if focused {
 		e.updateIME(gtx)

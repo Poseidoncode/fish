@@ -3,6 +3,7 @@
 package fish
 
 import (
+	"github.com/Poseidoncode/fish/internal/touchsel"
 	"github.com/Poseidoncode/loaves/io/event"
 	"image"
 	"time"
@@ -22,6 +23,8 @@ type gestures struct {
 	hovered bool
 	since   time.Time
 	seen    time.Time
+	// touch is the finger's selection of an editor or selectable text.
+	touch *touchsel.State
 }
 
 func (th *Theme) gestures(gtx layout.Context, id any) *gestures {
