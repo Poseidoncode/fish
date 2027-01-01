@@ -34,6 +34,9 @@ Needs `github.com/Poseidoncode/loaves v0.3.2` (`app.Window.DragFiles`).
   `richedit` text, the first turn back did nothing. Lists and text fields
   had the same fault, and a field of right-to-left text could not be
   scrolled to its end; both are fixed in Loaves.
+- `raster` builds with `GOEXPERIMENT=simd` on Go 1.26 too, with the plain
+  Go code: the `simd` package it uses came with Go 1.27, so the build
+  failed with `package simd is not in std`.
 - Fingers in texts: a swipe scrolls a `richedit` text, where it selected
   before, and a tap sets the caret. In text fields and over selectable
   text, a swipe that wasn't straight did nothing; it scrolls now (fixed

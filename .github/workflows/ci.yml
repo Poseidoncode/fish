@@ -48,8 +48,8 @@ jobs:
         if: matrix.go == 'stable'
         run: go run golang.org/x/vuln/cmd/govulncheck@latest $(go list -m -f '{{.Dir}}/...')
       - name: Test raster with SIMD
-        if: matrix.go == 'stable'
-        # GOEXPERIMENT=simd needs Go 1.26 or newer; raster builds without it too.
+        # The simd package came with Go 1.27; Go 1.26 knows the experiment
+        # but not the package, and must build the plain code.
         run: GOEXPERIMENT=simd go test ./raster/...
       - name: Vet raster with SIMD for other targets
         if: matrix.go == 'stable'
