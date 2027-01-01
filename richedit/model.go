@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/Poseidoncode/loaves/op/paint"
 )
 
 // Inline is a set of styles of text.
@@ -33,6 +35,9 @@ const (
 	Bullet
 	Numbered
 	Quote
+	// TableCell is a cell of a table. InsertTable makes one; SetBlock
+	// leaves cells as they are.
+	TableCell
 )
 
 // para is one paragraph: its runes, each rune's styles, its kind. The
@@ -42,8 +47,9 @@ const (
 // paragraph whose slices didn't change is kept.
 type para struct {
 	text  []rune
-	marks []Inline
+	marks []mark
 	block Block
+	cell  cell
 }
 
 // change is a step of undo or redo. It puts the paragraphs old in place
@@ -66,13 +72,23 @@ type Editor struct {
 	// newline between paragraphs; the selection lies between them.
 	caret, anchor int
 	// typing holds the styles of the next typed text when set.
-	typing    Inline
+	typing    mark
 	typingSet bool
 	// lastEdit names the last edit, so typing makes one undo step.
 	lastEdit   string
 	undo, redo []change
 	version    int
 	changed    bool
+
+	// urls are the addresses of the links, by number. Undo steps use
+	// the numbers too, so only a new text empties the table.
+	urls     []string
+	urlIndex map[string]int
+	// pics are the pictures, by number, and pixels what they look like,
+	// by their names.
+	pics     []Picture
+	picIndex map[Picture]int
+	pixels   map[string]paint.ImageOp
 
 	view  view
 	input input
@@ -142,7 +158,8 @@ func (e *Editor) SetCaret(caret, anchor int) {
 	e.view.scrollToCaret = true
 }
 
-// Text returns the text without styles, paragraphs on lines of their own.
+// Text returns the text without styles, paragraphs on lines of their
+// own. A picture is the one rune U+FFFC.
 func (e *Editor) Text() string {
 	e.init()
 	var b strings.Builder
@@ -155,8 +172,13 @@ func (e *Editor) Text() string {
 	return b.String()
 }
 
-// textRange returns the plain text between two positions.
-func (e *Editor) textRange(start, end int) string {
+// textRange returns the text between two positions, a picture as the one
+// rune that stands for it.
+func (e *Editor) textRange(start, end int) string { return e.plain(start, end, false) }
+
+// plain returns the text between two positions, with alt each picture as
+// the text that says what it shows.
+func (e *Editor) plain(start, end int, alt bool) string {
 	pa, oa := e.locate(start)
 	pb, ob := e.locate(end)
 	var b strings.Builder
@@ -170,9 +192,24 @@ func (e *Editor) textRange(start, end int) string {
 			to = ob
 		}
 		if i > pa {
-			b.WriteByte('\n')
+			// To other programs a row's cells are apart by tabs.
+			if alt && e.paras[i].cell.col > 0 {
+				b.WriteByte('\t')
+			} else {
+				b.WriteByte('\n')
+			}
 		}
-		b.WriteString(string(t[from:to]))
+		if !alt {
+			b.WriteString(string(t[from:to]))
+			continue
+		}
+		for j := from; j < to; j++ {
+			if m := e.paras[i].marks[j]; m.pic() != 0 {
+				b.WriteString(e.picture(m).Alt)
+			} else {
+				b.WriteRune(t[j])
+			}
+		}
 	}
 	return b.String()
 }
@@ -257,23 +294,31 @@ func (e *Editor) step(from, to *[]change) {
 
 // marksAt returns the styles typed text gets at the caret: the typing
 // styles if set, else those of the rune before the caret.
-func (e *Editor) marksAt() Inline {
+func (e *Editor) marksAt() mark {
 	if e.typingSet {
 		return e.typing
 	}
 	p, o := e.locate(min(e.caret, e.anchor))
+	marks := e.paras[p].marks
 	if o > 0 {
-		return e.paras[p].marks[o-1]
+		// Text typed at the end of a link is not part of it.
+		m := marks[o-1]
+		if m.link() != 0 && (o == len(marks) || marks[o].link() != m.link()) {
+			m = m.unlinked()
+		}
+		return m.typed()
 	}
-	if o < len(e.paras[p].marks) {
-		return e.paras[p].marks[o] &^ Code
+	if o < len(marks) {
+		return marks[o].unlinked().typed() &^ mark(Code)
 	}
 	return 0
 }
 
 // replace puts text, with marks, in place of the runes between start and
-// end. Newlines in text start new paragraphs of the first one's kind.
-func (e *Editor) replace(start, end int, txt string, marks Inline) {
+// end. Newlines in text start new paragraphs of the first one's kind; in
+// a table's cell they are spaces. The cells of a table that is selected
+// in part stay, without their text; one selected from end to end goes.
+func (e *Editor) replace(start, end int, txt string, marks mark) {
 	e.init()
 	if start > end {
 		start, end = end, start
@@ -282,30 +327,61 @@ func (e *Editor) replace(start, end int, txt string, marks Inline) {
 	pb, ob := e.locate(end)
 	first := e.paras[pa]
 	last := e.paras[pb]
-	pieces := strings.Split(strings.ReplaceAll(txt, "\r\n", "\n"), "\n")
+	var aTo, bFrom int
+	if pa != pb {
+		whole := func(from, to int) bool {
+			return (pa < from || pa == from && oa == 0) && (pb >= to || pb == to-1 && ob == len(last.text))
+		}
+		if first.block == TableCell {
+			var from int
+			if from, aTo = e.tableAt(pa); whole(from, aTo) {
+				first, oa = para{}, 0
+			}
+		}
+		if last.block == TableCell {
+			var to int
+			if bFrom, to = e.tableAt(pb); whole(bFrom, to) {
+				last, ob = para{}, 0
+			}
+		}
+	}
+	// Cells keep the two ends apart.
+	apart := pa != pb && (first.block == TableCell || last.block == TableCell)
+	txt = strings.ReplaceAll(txt, "\r", "")
+	if first.block == TableCell {
+		txt = strings.ReplaceAll(txt, "\n", " ")
+	}
+	pieces := strings.Split(txt, "\n")
 	var out []para
 	for i, piece := range pieces {
-		var p para
-		p.block = first.block
+		p := para{block: first.block, cell: first.cell}
 		if i == 0 {
 			p.text = append(p.text, first.text[:oa]...)
 			p.marks = append(p.marks, first.marks[:oa]...)
 		}
 		for _, r := range piece {
-			if r == '\r' {
-				continue
-			}
 			p.text = append(p.text, r)
 			p.marks = append(p.marks, marks)
 		}
-		if i == len(pieces)-1 {
+		if i == len(pieces)-1 && !apart {
 			p.text = append(p.text, last.text[ob:]...)
 			p.marks = append(p.marks, last.marks[ob:]...)
 		}
 		out = append(out, p)
 	}
+	if apart {
+		for i := pa + 1; i < pb; i++ {
+			if c := &e.paras[i]; c.block == TableCell && (first.block == TableCell && i < aTo || last.block == TableCell && i >= bFrom) {
+				out = append(out, para{block: TableCell, cell: c.cell})
+			}
+		}
+		out = append(out, para{
+			text: slices.Clone(last.text[ob:]), marks: slices.Clone(last.marks[ob:]),
+			block: last.block, cell: last.cell,
+		})
+	}
 	e.splice(pa, pb+1, out...)
-	n := utf8.RuneCountInString(strings.ReplaceAll(txt, "\r", ""))
+	n := utf8.RuneCountInString(txt)
 	e.caret, e.anchor = start+n, start+n
 	e.edited()
 }
@@ -324,10 +400,10 @@ func (e *Editor) Insert(txt string) {
 func (e *Editor) Styles() Inline {
 	start, end := e.Selection()
 	if start == end {
-		return e.marksAt()
+		return e.marksAt().inline()
 	}
 	all := Bold | Italic | Underline | Strike | Code
-	e.each(start, end, func(p *para, i int) { all &= p.marks[i] })
+	e.each(start, end, func(p *para, i int) { all &= p.marks[i].inline() })
 	return all
 }
 
@@ -359,31 +435,19 @@ func (e *Editor) ToggleStyle(s Inline) {
 	if start == end {
 		e.typing = e.marksAt()
 		if on {
-			e.typing |= s
+			e.typing |= mark(s)
 		} else {
-			e.typing &^= s
+			e.typing &^= mark(s)
 		}
 		e.typingSet = true
 		return
 	}
-	e.record("")
-	// The paragraphs get styles of their own before they change: undo
-	// steps and the layout keep the old ones.
-	pa, _ := e.locate(start)
-	pb, _ := e.locate(end)
-	ps := slices.Clone(e.paras[pa : pb+1])
-	for i := range ps {
-		ps[i].marks = slices.Clone(ps[i].marks)
-	}
-	e.splice(pa, pb+1, ps...)
-	e.each(start, end, func(p *para, i int) {
+	e.restyle(start, end, func(m mark) mark {
 		if on {
-			p.marks[i] |= s
-		} else {
-			p.marks[i] &^= s
+			return m | mark(s)
 		}
+		return m &^ mark(s)
 	})
-	e.edited()
 }
 
 // BlockAt returns the kind of the caret's paragraph.
@@ -399,9 +463,14 @@ func (e *Editor) SetBlock(b Block) {
 	start, end := e.Selection()
 	pa, _ := e.locate(start)
 	pb, _ := e.locate(end)
-	all := true
+	all, any := true, false
 	for i := pa; i <= pb; i++ {
-		all = all && e.paras[i].block == b
+		if e.paras[i].block != TableCell {
+			any, all = true, all && e.paras[i].block == b
+		}
+	}
+	if !any || b >= TableCell {
+		return
 	}
 	if all {
 		b = Paragraph
@@ -414,7 +483,9 @@ func (e *Editor) SetBlock(b Block) {
 func (e *Editor) setBlock(i, j int, b Block) {
 	ps := slices.Clone(e.paras[i:j])
 	for k := range ps {
-		ps[k].block = b
+		if ps[k].block != TableCell {
+			ps[k].block = b
+		}
 	}
 	e.splice(i, j, ps...)
 	e.edited()
@@ -423,6 +494,8 @@ func (e *Editor) setBlock(i, j int, b Block) {
 // SetText replaces the text with plain paragraphs.
 func (e *Editor) SetText(s string) {
 	e.undo, e.redo = nil, nil
+	e.urls, e.urlIndex = nil, nil
+	e.pics, e.picIndex = nil, nil
 	e.paras = []para{{}}
 	e.replace(0, 0, s, 0)
 	e.caret, e.anchor = 0, 0
@@ -430,18 +503,21 @@ func (e *Editor) SetText(s string) {
 }
 
 // Markdown returns the text as Markdown: "#" headings, "-" and "1."
-// lists, ">" quotes, **bold**, *italic*, <u>underlined</u>, ~~struck~~
-// and `code`. SetMarkdown reads it back unchanged.
+// lists, ">" quotes, **bold**, *italic*, <u>underlined</u>, ~~struck~~,
+// `code`, [links](https://example.com) and ![pictures](name.png).
+// SetMarkdown reads it back unchanged.
 func (e *Editor) Markdown() string {
 	e.init()
 	var b strings.Builder
 	num := 0
 	for i, p := range e.paras {
-		if i > 0 {
+		inRow := p.block == TableCell && !p.cell.starts()
+		if i > 0 && !(inRow && p.cell.col > 0) {
 			b.WriteByte('\n')
-			// A blank line between paragraphs, not between list items.
+			// A blank line between paragraphs, not between list items
+			// or a table's rows.
 			prev := e.paras[i-1].block
-			if !(isList(prev) && prev == p.block) {
+			if !(isList(prev) && prev == p.block) && !inRow {
 				b.WriteByte('\n')
 			}
 		}
@@ -470,22 +546,63 @@ func (e *Editor) Markdown() string {
 			b.WriteByte('\\')
 			continue
 		}
-		var open []Inline
-		for j, r := range p.text {
-			m := p.marks[j]
-			open = transition(&b, open, m)
-			if strings.ContainsRune(specials, r) || j == 0 && startsBlock(p.text) {
-				b.WriteByte('\\')
-			}
-			b.WriteRune(r)
+		if p.block != TableCell {
+			e.writeInline(&b, p)
+			continue
 		}
-		transition(&b, open, 0)
+		if p.cell.col == 0 {
+			b.WriteByte('|')
+		}
+		var c strings.Builder
+		e.writeInline(&c, p)
+		b.WriteString(" " + escapePipes(c.String()) + " |")
+		if p.cell.head && p.cell.col == p.cell.cols-1 {
+			b.WriteString("\n|" + strings.Repeat(" --- |", int(p.cell.cols)))
+		}
 	}
 	return b.String()
 }
 
+// writeInline writes a paragraph's text with its inline markers.
+func (e *Editor) writeInline(b *strings.Builder, p para) {
+	var open []Inline
+	link := mark(0) // the link open, as a mark without styles
+	closeLink := func() {
+		open = transition(b, open, 0)
+		if link != 0 {
+			b.WriteString("](" + escapeURL(e.url(link)) + ")")
+		}
+	}
+	for j, r := range p.text {
+		m := p.marks[j]
+		if l := m & linkMask; l != link {
+			closeLink()
+			if link = l; link != 0 {
+				b.WriteByte('[')
+			}
+		}
+		inline := m.inline()
+		if m.pic() != 0 {
+			inline &^= Code // a style of letters; "`" would hide "!["
+		}
+		open = transition(b, open, inline)
+		if m.pic() != 0 {
+			pic := e.picture(m)
+			b.WriteString("![" + altReplacer.Replace(pic.Alt) + "](" + escapeURL(pic.Src) + ")")
+			continue
+		}
+		// A "!" before a link would make it a picture.
+		bang := r == '!' && j+1 < len(p.text) && p.marks[j+1]&linkMask != 0 && p.marks[j+1]&linkMask != link
+		if bang || strings.ContainsRune(specials, r) || r == ']' && link != 0 || j == 0 && startsBlock(p.text) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(r)
+	}
+	closeLink()
+}
+
 // specials are the characters Markdown writes after a backslash.
-const specials = "\\*~`<"
+const specials = "\\*~`<["
 
 func isList(b Block) bool { return b == Bullet || b == Numbered }
 
@@ -496,7 +613,7 @@ func startsBlock(t []rune) bool {
 		return false
 	}
 	switch t[0] {
-	case '#', '-', '>', '+':
+	case '#', '-', '>', '+', '|':
 		return true
 	}
 	i := 0
@@ -557,9 +674,19 @@ func transition(b *strings.Builder, open []Inline, m Inline) []Inline {
 // Other Markdown reads as plain text, apart from these markers.
 func (e *Editor) SetMarkdown(md string) {
 	e.paras = e.paras[:0]
+	e.urls, e.urlIndex = nil, nil
+	e.pics, e.picIndex = nil, nil
 	md = strings.ReplaceAll(md, "\r\n", "\n")
 	prevBlank := true
-	for _, line := range strings.Split(md, "\n") {
+	lines := strings.Split(md, "\n")
+	for i := 0; i < len(lines); i++ {
+		line := lines[i]
+		if cells, n := e.parseTable(lines[i:]); n > 0 {
+			e.paras = append(e.paras, cells...)
+			i += n - 1
+			prevBlank = false
+			continue
+		}
 		if line == "" {
 			prevBlank = true
 			continue
@@ -588,7 +715,7 @@ func (e *Editor) SetMarkdown(md string) {
 				block, rest = Numbered, line[i+2:]
 			}
 		}
-		p := parseInline(rest)
+		p := e.parseInline(rest)
 		p.block = block
 		// A line right after a paragraph, not a list item, continues it.
 		if !prevBlank && block == Paragraph && len(e.paras) > 0 && e.paras[len(e.paras)-1].block == Paragraph {
@@ -612,44 +739,63 @@ func (e *Editor) SetMarkdown(md string) {
 }
 
 // parseInline reads a line's inline markers; each marker toggles its
-// style, and a backslash makes the next character plain.
-func parseInline(s string) para {
+// style, a backslash makes the next character plain,
+// "[text](address)" is a link and "![text](name)" a picture.
+func (e *Editor) parseInline(s string) para {
 	var p para
-	var m Inline
+	var m, link mark
+	textEnd, linkEnd := -1, 0
 	for i := 0; i < len(s); {
 		switch {
+		case i == textEnd:
+			i, textEnd, link = linkEnd, -1, 0
+			continue
+		case s[i] == '[' && link == 0 && m&mark(Code) == 0:
+			if end, u, next, ok := markdownLink(s, i, false); ok {
+				textEnd, linkEnd, link = end, next, e.linkTo(u)
+				i++
+				continue
+			}
+		case strings.HasPrefix(s[i:], "![") && m&mark(Code) == 0:
+			if end, u, next, ok := markdownLink(s, i+1, true); ok {
+				if pic, ok := newPicture(u, unescapeAlt(s[i+2:end])); ok {
+					p.text, p.marks = append(p.text, pictureRune), append(p.marks, m|link|e.picTo(pic))
+					i = next
+					continue
+				}
+			}
 		case s[i] == '\\' && i+1 < len(s):
 			r, n := utf8.DecodeRuneInString(s[i+1:])
-			p.text, p.marks = append(p.text, r), append(p.marks, m)
+			p.text, p.marks = append(p.text, r), append(p.marks, m|link)
 			i += 1 + n
 			continue
 		case strings.HasPrefix(s[i:], "**"):
-			m ^= Bold
+			m ^= mark(Bold)
 			i += 2
 			continue
 		case s[i] == '*':
-			m ^= Italic
+			m ^= mark(Italic)
 			i++
 			continue
 		case strings.HasPrefix(s[i:], "~~"):
-			m ^= Strike
+			m ^= mark(Strike)
 			i += 2
 			continue
 		case s[i] == '`':
-			m ^= Code
+			m ^= mark(Code)
 			i++
 			continue
 		case strings.HasPrefix(s[i:], "<u>"):
-			m |= Underline
+			m |= mark(Underline)
 			i += 3
 			continue
 		case strings.HasPrefix(s[i:], "</u>"):
-			m &^= Underline
+			m &^= mark(Underline)
 			i += 4
 			continue
 		}
 		r, n := utf8.DecodeRuneInString(s[i:])
-		p.text, p.marks = append(p.text, r), append(p.marks, m)
+		p.text, p.marks = append(p.text, r), append(p.marks, m|link)
 		i += n
 	}
 	return p

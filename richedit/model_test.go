@@ -43,7 +43,7 @@ func TestMarkdownRoundTrip(t *testing.T) {
 	p := e.paras[1]
 	style := func(word string) Inline {
 		i := strings.Index(string(p.text), word)
-		return p.marks[len([]rune(string(p.text)[:i]))]
+		return p.marks[len([]rune(string(p.text)[:i]))].inline()
 	}
 	for word, m := range map[string]Inline{"oven": Bold, "hot": Italic, "morning": Underline, "not": Strike, "oven.log": Code, "ran": 0} {
 		if got := style(word); got != m {
@@ -145,7 +145,7 @@ func TestMarkdownEdgeCases(t *testing.T) {
 	md = e.Markdown()
 	r.SetMarkdown(md)
 	for i, want := range []Inline{Bold | Italic, Bold | Italic, Italic} {
-		if got := r.paras[0].marks[i]; got != want {
+		if got := r.paras[0].marks[i].inline(); got != want {
 			t.Errorf("rune %d: styles %b, want %b (markdown %q)", i, got, want, md)
 		}
 	}

@@ -177,7 +177,7 @@ func (w *window) edit(r *rand.Rand) string {
 		return fmt.Sprint("making block ", b)
 	default:
 		html := []string{"<b>bold</b>", "<h1>top</h1><ul><li>a</li><li>b</li></ul>", "<p>one</p><p></p>"}[r.IntN(3)]
-		e.insertParas(parseHTML(html))
+		e.insertParas(e.parseHTML(html))
 		w.frame()
 		return fmt.Sprintf("pasting %q", html)
 	}

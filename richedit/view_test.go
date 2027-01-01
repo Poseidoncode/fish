@@ -35,6 +35,7 @@ type window struct {
 	again  bool // the last frame asked for another at once
 
 	disabled bool
+	open     func(string) // EditorStyle.OpenLink
 }
 
 func newWindow(ed *Editor, size image.Point) *window {
@@ -58,7 +59,9 @@ func (w *window) frame() {
 	if w.disabled {
 		gtx = gtx.Disabled()
 	}
-	RichEditor(w.th, w.ed, "Notes").Layout(gtx)
+	st := RichEditor(w.th, w.ed, "Notes")
+	st.OpenLink = w.open
+	st.Layout(gtx)
 	w.router.Frame(&w.ops)
 	at, ok := w.router.WakeupTime()
 	w.again = ok && !at.After(w.now)
@@ -137,11 +140,18 @@ func (w *window) check(t *testing.T, did string) {
 	if len(v.paras) != len(e.paras) {
 		t.Fatalf("after %s: a view of %d paragraphs, the text has %d", did, len(v.paras), len(e.paras))
 	}
-	y, num := 0, int32(0)
+	// The cells of a row are side by side: they share its top and span.
+	y, top, span, num := 0, 0, 0, int32(0)
 	for i := range v.paras {
 		p, pv := &e.paras[i], &v.paras[i]
-		if i > 0 {
-			y += v.gap(e.paras[i-1].block, p.block)
+		if p.cell.col == 0 {
+			if i > 0 {
+				y = top + span + v.gap(sourceOf(&e.paras[i-1]), sourceOf(p))
+			}
+			top, span = y, 0
+			for j := i; j < len(v.paras) && (j == i || e.paras[j].cell.col > 0); j++ {
+				span = max(span, v.paras[j].height)
+			}
 		}
 		if num++; p.block != Numbered {
 			num = 0
@@ -149,11 +159,11 @@ func (w *window) check(t *testing.T, did string) {
 		if !pv.current(p) {
 			t.Fatalf("after %s: the view of paragraph %d is for another text", did, i)
 		}
-		if pv.top != y || pv.num != num {
-			t.Fatalf("after %s: paragraph %d is at %d with number %d, want %d and %d", did, i, pv.top, pv.num, y, num)
+		if pv.top != top || pv.span != span || pv.num != num {
+			t.Fatalf("after %s: paragraph %d is at %d, %d high, with number %d, want %d, %d and %d", did, i, pv.top, pv.span, pv.num, top, span, num)
 		}
-		y += pv.height
 	}
+	y = top + span
 	if v.height != y {
 		t.Fatalf("after %s: the text is %d high, want %d", did, v.height, y)
 	}

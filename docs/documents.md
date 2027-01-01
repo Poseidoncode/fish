@@ -29,8 +29,9 @@ screen readers. Columns aren't sortable.
 
 ## The rich text editor
 
-Package `richedit` edits paragraphs, headings, lists and quotes, with
-bold, italic, underlined, struck-through and code text. The text reads
+Package `richedit` edits paragraphs, headings, lists, quotes and tables, with
+bold, italic, underlined, struck-through and code text, links and
+pictures. The text reads
 and writes as Markdown, so it can be stored in a file or a database as
 plain text:
 
@@ -55,8 +56,17 @@ The toolbar and the editor are separate widgets:
 Ctrl or Cmd with B, I and U style the selection, or the next typed text
 without one; Enter on an empty list item ends the list. Input methods
 for Chinese, Japanese and Korean work, and lines wrap between their
-characters. Not yet: text written right to left, pictures, tables and
-links.
+characters. Ctrl or Cmd with a click opens a link. The editor loads no
+pictures itself: `Editor.Pictures` names those in the text and
+`Editor.SetPicture` gives it the image. A paragraph whose first letter of
+a direction reads right to left, as in Hebrew or Arabic, is set from the
+right, and the Left arrow goes onward in it.
+
+A table's first row is its header, its columns are equally wide and a
+cell holds one paragraph. Tab and Shift Tab move between cells, and Tab
+in the last one adds a row. `Editor.InsertTable`, `InsertRow`,
+`InsertColumn`, `DeleteRow`, `DeleteColumn` and `DeleteTable` change its
+shape; the toolbar has buttons for all but the last.
 
 The editor lays out only what is in and near the view, so a long text
 opens and scrolls like a short one: with 100,000 paragraphs on an Apple

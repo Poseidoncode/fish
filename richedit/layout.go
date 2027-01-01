@@ -29,7 +29,8 @@ import (
 // run is a stretch of a paragraph in one style, shaped as one line.
 type run struct {
 	start, end int // rune offsets in the paragraph
-	marks      Inline
+	marks      mark
+	level      uint8 // odd if it reads right to left
 	glyphs     []text.Glyph
 	first      []int // the rune offset each glyph's cluster starts at
 	ascent     int
@@ -37,6 +38,13 @@ type run struct {
 	// slant draws the run leaning, for italic text in a font without an
 	// italic face.
 	slant bool
+
+	// A picture's run has one rune: box is its size, img what it looks
+	// like. Without img its glyphs say what it is, drop pixels above the
+	// bottom of the box.
+	box  image.Point
+	img  paint.ImageOp
+	drop int
 }
 
 // seg is the part of a run on one line.
@@ -45,6 +53,8 @@ type seg struct {
 	g0, g1     int // glyphs of the run
 	start, end int // rune offsets
 	x, w       int // pixels from the line's start
+	at, adv    fixed.Int26_6
+	level      uint8
 }
 
 type line struct {
@@ -61,6 +71,11 @@ type paraLayout struct {
 	adv    []fixed.Int26_6 // each rune's advance
 	lines  []line
 	indent int
+	// rtl reports that the paragraph reads right to left: its lines end
+	// at the right edge, width pixels from the left, and its marker is
+	// beyond that.
+	rtl   bool
+	width int
 	// marker is the list marker, shaped when it is first drawn, and
 	// markerNum the number it shows.
 	marker    []text.Glyph
@@ -73,13 +88,14 @@ type paraLayout struct {
 // the slices' memory from being used for other text.
 type source struct {
 	text  *rune
-	marks *Inline
+	marks *mark
 	n     int
 	block Block
+	cell  cell
 }
 
 func sourceOf(p *para) source {
-	s := source{n: len(p.text), block: p.block}
+	s := source{n: len(p.text), block: p.block, cell: p.cell}
 	if s.n > 0 {
 		s.text, s.marks = &p.text[0], &p.marks[0]
 	}
@@ -90,9 +106,12 @@ func sourceOf(p *para) source {
 type paraView struct {
 	top    int // within the document
 	height int // an estimate while lay is nil
-	lay    *paraLayout
-	src    source
-	num    int32 // the item's number in a numbered list
+	// span is the height the paragraph takes: that of its row in a
+	// table, else its own.
+	span int
+	lay  *paraLayout
+	src  source
+	num  int32 // the item's number in a numbered list
 	// valid reports that height and lay are for src and the view's key. An
 	// invalid view's lay is only memory to use again.
 	valid bool
@@ -142,8 +161,10 @@ type view struct {
 	// version is the text's version the view is for, once synced is set.
 	version int
 	synced  bool
-	key     layoutKey
-	blocks  [Quote + 1]blockStyle
+	// stale reports that a picture changed since the layout.
+	stale  bool
+	key    layoutKey
+	blocks [TableCell + 1]blockStyle
 	// italics and metrics keep what the shaper said about its fonts.
 	italics map[font.Font]bool
 	metrics map[metricKey][2]int
@@ -207,7 +228,7 @@ func isCJK(r rune) bool {
 
 func canBreakAfter(t []rune, i int) bool {
 	r := t[i]
-	if r == ' ' || r == '\t' || r == '-' {
+	if r == ' ' || r == '\t' || r == '-' || r == pictureRune || i+1 < len(t) && t[i+1] == pictureRune {
 		return true
 	}
 	return isCJK(r) || i+1 < len(t) && isCJK(t[i+1])
@@ -218,7 +239,7 @@ func canBreakAfter(t []rune, i int) bool {
 func (e *Editor) layout(gtx layout.Context, th *fish.Theme, width int) {
 	v := &e.view
 	k := layoutKey{width: width, px: gtx.Metric, theme: th, shaper: th.Shaper, face: th.Face, types: th.Type, locale: gtx.Locale}
-	if k == v.key {
+	if k == v.key && !v.stale {
 		e.sync()
 		return
 	}
@@ -228,12 +249,12 @@ func (e *Editor) layout(gtx layout.Context, th *fish.Theme, width int) {
 	top, into, of := -1, 0, 1
 	if v.synced && v.version == e.version && v.scrollY > 0 {
 		top = v.at(v.scrollY)
-		into, of = v.scrollY-v.paras[top].top, max(1, v.paras[top].height)
+		into, of = v.scrollY-v.paras[top].top, max(1, v.paras[top].span)
 	}
 	if k.shaper != v.key.shaper {
 		v.italics, v.metrics = map[font.Font]bool{}, map[metricKey][2]int{}
 	}
-	v.key = k
+	v.key, v.stale = k, false
 	v.styleBlocks()
 	for i := range v.paras {
 		v.paras[i].valid = false
@@ -245,9 +266,9 @@ func (e *Editor) layout(gtx layout.Context, th *fish.Theme, width int) {
 		v.flow()
 		pv := &v.paras[top]
 		if into < of {
-			into = into * pv.height / of
+			into = into * pv.span / of
 		} else { // in the space below it, which doesn't grow with it
-			into += pv.height - of
+			into += pv.span - of
 		}
 		v.scrollY = pv.top + into
 	}
@@ -308,7 +329,7 @@ func (e *Editor) sync() {
 		// The first one is where the text was edited. With its real height,
 		// what is below it in the view is in its place.
 		if stale > eager && i > from {
-			pv.lay, pv.height = nil, v.estimate(p)
+			pv.lay, pv.height = nil, e.estimate(p)
 			continue
 		}
 		if pv.lay == nil {
@@ -381,9 +402,17 @@ func (e *Editor) reuseViews() (from, to int) {
 // estimate returns about how high a paragraph will be, without shaping
 // its text: a Chinese, Japanese or Korean character is as wide as the
 // type is high, and others on average a little more than half of that.
-func (v *view) estimate(p *para) int {
+func (e *Editor) estimate(p *para) int {
+	v := &e.view
 	b := &v.blocks[p.block]
 	width := max(1, v.key.width-b.indent)
+	padY := 0
+	if p.block == TableCell {
+		x0, x1 := v.column(p.cell)
+		var padX int
+		padX, padY = v.cellPad()
+		width = max(1, x1-x0-2*padX)
+	}
 	lines := 1
 	if len(p.text)*b.em > width {
 		w := 0
@@ -396,7 +425,18 @@ func (v *view) estimate(p *para) int {
 		}
 		lines = max(1, (w*b.em/20+width-1)/width)
 	}
-	return lines * max(b.minH, b.asc+b.desc)
+	h := lines*max(b.minH, b.asc+b.desc) + 2*padY
+	if len(e.pixels) > 0 {
+		for _, m := range p.marks {
+			if m.pic() == 0 {
+				continue
+			}
+			if img, ok := e.pixels[e.picture(m).Src]; ok && img.Size() != (image.Point{}) {
+				h += pictureSize(img.Size(), v.key.px, width).Y
+			}
+		}
+	}
+	return h
 }
 
 // laid returns paragraph i laid out. Its height may not be the estimate:
@@ -414,30 +454,42 @@ func (e *Editor) laid(i int) *paraLayout {
 	return pv.lay
 }
 
-// gap returns the space between a paragraph of kind a and one of kind b
-// below it.
-func (v *view) gap(a, b Block) int {
+// gap returns the space between paragraph a and paragraph b below it.
+func (v *view) gap(a, b source) int {
+	// A table's rows touch.
+	if a.cell.cols > 0 && b.cell.cols > 0 && !b.cell.starts() {
+		return 0
+	}
 	g := v.key.px.Dp(8)
-	if isList(a) && isList(b) {
+	if isList(a.block) && isList(b.block) {
 		g = v.key.px.Dp(2)
 	}
-	return g + v.blocks[b].above
+	return g + v.blocks[b.block].above
 }
 
 // flow puts the paragraphs below one another again, from the first that
 // may have to move.
 func (v *view) flow() {
 	n := len(v.paras)
-	for i := v.dirty; i < n; i++ {
-		y := 0
-		if i > 0 {
-			prev := &v.paras[i-1]
-			y = prev.top + prev.height + v.gap(prev.src.block, v.paras[i].src.block)
+	if v.dirty < n {
+		// A row of a table at a time: its cells are side by side.
+		for i := v.rowStart(v.dirty); i < n; {
+			y := 0
+			if i > 0 {
+				prev := &v.paras[i-1]
+				y = prev.top + prev.span + v.gap(prev.src, v.paras[i].src)
+			}
+			j, h := i+1, v.paras[i].height
+			for ; j < n && v.paras[j].src.cell.col > 0; j++ {
+				h = max(h, v.paras[j].height)
+			}
+			for ; i < j; i++ {
+				v.paras[i].top, v.paras[i].span = y, h
+			}
 		}
-		v.paras[i].top = y
 	}
 	v.dirty = n
-	v.height = v.paras[n-1].top + v.paras[n-1].height
+	v.height = v.paras[n-1].top + v.paras[n-1].span
 }
 
 // hold is flow with the view scrolled along with paragraph i, which thus
@@ -465,11 +517,11 @@ func (e *Editor) around(pi, h int) {
 	e.laid(pi)
 	for i, y := pi-1, 0; i >= 0 && y < h; i-- {
 		e.laid(i)
-		y += v.paras[i].height
+		y += v.rowHeight(i)
 	}
 	for i, y := pi+1, 0; i < len(v.paras) && y < h; i++ {
 		e.laid(i)
-		y += v.paras[i].height
+		y += v.rowHeight(i)
 	}
 	v.steady()
 }
@@ -480,9 +532,18 @@ func (e *Editor) fill(h int) {
 	v := &e.view
 	for i, y := 0, 0; i < len(v.paras) && y < h; i++ {
 		e.laid(i)
-		y += v.paras[i].height
+		y += v.rowHeight(i)
 	}
 	v.steady()
+}
+
+// rowHeight is what paragraph i adds to the height of those before it:
+// the cells of a row are side by side, so only the first counts.
+func (v *view) rowHeight(i int) int {
+	if v.paras[i].src.cell.col > 0 {
+		return 0
+	}
+	return v.paras[i].height
 }
 
 // settle keeps the view, h pixels high, inside the text, and lays out
@@ -493,11 +554,11 @@ func (e *Editor) settle(h int) {
 	for {
 		v.steady()
 		v.scrollY = max(0, min(v.scrollY, v.height-h))
-		first := v.at(v.scrollY)
+		first := v.rowStart(v.at(v.scrollY))
 		// What was on the screen before is laid out already; the rest
 		// makes room around it.
 		still := -1
-		for i := v.at(v.scrollY - h); i < len(v.paras) && v.paras[i].top <= v.scrollY+2*h; i++ {
+		for i := v.rowStart(v.at(v.scrollY - h)); i < len(v.paras) && v.paras[i].top <= v.scrollY+2*h; i++ {
 			if v.paras[i].lay == nil {
 				e.laid(i)
 			} else if still < 0 && i >= first {
@@ -518,7 +579,24 @@ func (e *Editor) settle(h int) {
 func (e *Editor) layoutPara(p *para, l *paraLayout) int {
 	v := &e.view
 	b := &v.blocks[p.block]
-	l.indent = b.indent
+	levels, base := bidiLevels(p.text)
+	l.indent, l.rtl, l.width = b.indent, base == 1, max(1, v.key.width-b.indent)
+	if l.rtl {
+		l.indent = 0
+	}
+	padY := 0
+	if p.block == TableCell {
+		x0, x1 := v.column(p.cell)
+		var padX int
+		padX, padY = v.cellPad()
+		l.indent, l.width = x0+padX, max(1, x1-x0-2*padX)
+	}
+	level := func(i int) uint8 {
+		if levels == nil {
+			return 0
+		}
+		return levels[i]
+	}
 	l.marker = l.marker[:0]
 	// Runs of one style, shaped.
 	l.runs = l.runs[:0]
@@ -527,15 +605,22 @@ func (e *Editor) layoutPara(p *para, l *paraLayout) int {
 	}
 	l.adv = l.adv[:len(p.text)]
 	for start := 0; start < len(p.text); {
+		if p.marks[start].pic() != 0 {
+			r := e.shapePicture(p, start, l.width, l.adv)
+			r.level = level(start)
+			l.runs = append(l.runs, r)
+			start++
+			continue
+		}
 		end := start + 1
-		for end < len(p.text) && p.marks[end] == p.marks[start] {
+		for end < len(p.text) && p.marks[end] == p.marks[start] && level(end) == level(start) {
 			end++
 		}
-		l.runs = append(l.runs, v.shape(p, start, end, l.adv))
+		l.runs = append(l.runs, v.shape(p, start, end, level(start), l.adv))
 		start = end
 	}
 	// Lines, broken at spaces and around Chinese, Japanese and Korean.
-	maxW := fixed.I(max(1, v.key.width-b.indent))
+	maxW := fixed.I(l.width)
 	l.lines = l.lines[:0]
 	start, x, lastBreak := 0, fixed.Int26_6(0), -1
 	for i := 0; i < len(p.text); i++ {
@@ -562,28 +647,54 @@ func (e *Editor) layoutPara(p *para, l *paraLayout) int {
 	}
 	l.lines = append(l.lines, line{start: start, end: len(p.text)})
 	// Each line's segments and height.
-	y, r0 := 0, 0
+	y, r0 := padY, 0
+	var order []int
 	for li := range l.lines {
 		ln := &l.lines[li]
 		for r0 < len(l.runs) && l.runs[r0].end <= ln.start {
 			r0++
 		}
-		var sx fixed.Int26_6
+		// Spaces at a line's end follow the paragraph's direction.
+		spaces := ln.end
+		for levels != nil && spaces > ln.start && (p.text[spaces-1] == ' ' || p.text[spaces-1] == '\t') {
+			spaces--
+		}
+		var total fixed.Int26_6
 		for ri := r0; ri < len(l.runs) && l.runs[ri].start < ln.end; ri++ {
 			r := &l.runs[ri]
 			s, en := max(ln.start, r.start), min(ln.end, r.end)
-			g0, _ := slices.BinarySearch(r.first, s)
-			g1, _ := slices.BinarySearch(r.first, en)
-			if g0 == g1 {
-				g0, g1 = 0, 0
+			for s < en {
+				to, lv := en, r.level
+				if s >= spaces {
+					lv = base
+				} else if spaces < en {
+					to = spaces
+				}
+				g0, _ := slices.BinarySearch(r.first, s)
+				g1, _ := slices.BinarySearch(r.first, to)
+				if g0 == g1 {
+					g0, g1 = 0, 0
+				}
+				var w fixed.Int26_6
+				for j := s; j < to; j++ {
+					w += l.adv[j]
+				}
+				ln.segs = append(ln.segs, seg{run: ri, g0: g0, g1: g1, start: s, end: to, adv: w, level: lv})
+				total += w
+				s = to
 			}
-			var w fixed.Int26_6
-			for j := s; j < en; j++ {
-				w += l.adv[j]
-			}
-			ln.segs = append(ln.segs, seg{run: ri, g0: g0, g1: g1, start: s, end: en, x: sx.Round(), w: w.Round()})
 			ln.ascent, ln.descent = max(ln.ascent, r.ascent), max(ln.descent, r.descent)
-			sx += w
+		}
+		var sx fixed.Int26_6
+		if l.rtl {
+			sx = maxW - total
+		}
+		order = slices.Grow(order[:0], len(ln.segs))[:len(ln.segs)]
+		visualOrder(order, func(i int) uint8 { return ln.segs[i].level })
+		for _, i := range order {
+			s := &ln.segs[i]
+			s.at, s.x, s.w = sx, sx.Round(), s.adv.Round()
+			sx += s.adv
 		}
 		if len(ln.segs) == 0 {
 			ln.ascent, ln.descent = b.asc, b.desc
@@ -593,18 +704,82 @@ func (e *Editor) layoutPara(p *para, l *paraLayout) int {
 		ln.baseline = y + (ln.height-ln.ascent-ln.descent)/2 + ln.ascent
 		y += ln.height
 	}
-	return y
+	return y + padY
+}
+
+// runes calls f with each rune of line li: where its left edge is, from
+// the text's left, how wide it is and which way it reads.
+func (l *paraLayout) runes(li int, f func(j int, left, w fixed.Int26_6, rtl bool)) {
+	for _, s := range l.lines[li].segs {
+		rtl := s.level&1 != 0
+		x := s.at
+		if rtl {
+			x += s.adv
+		}
+		for j := s.start; j < s.end; j++ {
+			w := l.adv[j]
+			if rtl {
+				x -= w
+				f(j, x, w, true)
+			} else {
+				f(j, x, w, false)
+				x += w
+			}
+		}
+	}
+}
+
+// caretX returns where the caret stands on line li before the rune at off:
+// at the side of it that is read first, or after the line's last rune.
+func (l *paraLayout) caretX(li, off int) fixed.Int26_6 {
+	ln := &l.lines[li]
+	var x fixed.Int26_6
+	if l.rtl {
+		x = fixed.I(l.width)
+	}
+	l.runes(li, func(j int, left, w fixed.Int26_6, rtl bool) {
+		switch {
+		case j == off && rtl:
+			x = left + w
+		case j == off:
+			x = left
+		case j == ln.end-1 && off >= ln.end && rtl:
+			x = left
+		case j == ln.end-1 && off >= ln.end:
+			x = left + w
+		}
+	})
+	return x
+}
+
+// lineEnd returns the last offset of line li. A wrapped line's caret can't
+// sit after its last rune; that is the next line's start.
+func (l *paraLayout) lineEnd(li int) int {
+	ln := &l.lines[li]
+	if li < len(l.lines)-1 && ln.end > ln.start {
+		return ln.end - 1
+	}
+	return ln.end
 }
 
 // shape shapes runes start to end of p as one line, and stores each
-// rune's advance in adv.
-func (v *view) shape(p *para, start, end int, adv []fixed.Int26_6) run {
+// rune's advance in adv. The runes are all of one level.
+func (v *view) shape(p *para, start, end int, level uint8, adv []fixed.Int26_6) run {
 	k := &v.key
 	m := p.marks[start]
-	f, size, _ := spec(k.theme, p.block, m)
-	r := run{start: start, end: end, marks: m, slant: m&Italic != 0 && !v.hasItalic(f)}
+	style := m.inline()
+	if p.cell.head {
+		style |= Bold
+	}
+	f, size, _ := spec(k.theme, p.block, style)
+	loc := k.locale
+	loc.Direction = system.LTR
+	if level&1 != 0 {
+		loc.Direction = system.RTL
+	}
+	r := run{start: start, end: end, marks: m, level: level, slant: m.inline()&Italic != 0 && !v.hasItalic(f)}
 	k.shaper.LayoutString(text.Parameters{
-		Font: f, PxPerEm: fixed.I(k.px.Sp(size)), MaxWidth: 1 << 28, Locale: k.locale, DisableSpaceTrim: true,
+		Font: f, PxPerEm: fixed.I(k.px.Sp(size)), MaxWidth: 1 << 28, Locale: loc, DisableSpaceTrim: true,
 	}, string(p.text[start:end]))
 	off := start
 	pending := 0
@@ -737,11 +912,7 @@ func (e *Editor) caretAt(pos int) (x, top, height, baseline int) {
 	pv := &e.view.paras[pi]
 	l := pv.lay
 	ln := &l.lines[li]
-	var w fixed.Int26_6
-	for j := ln.start; j < off && j < len(l.adv); j++ {
-		w += l.adv[j]
-	}
-	return l.indent + w.Round(), pv.top + ln.top, ln.height, pv.top + ln.baseline
+	return l.indent + l.caretX(li, off).Round(), pv.top + ln.top, ln.height, pv.top + ln.baseline
 }
 
 // lineOf returns the line holding an offset: the line it starts, or the
@@ -751,22 +922,39 @@ func (l *paraLayout) lineOf(off int) int {
 	return sort.Search(last, func(i int) bool { return off < l.lines[i].end })
 }
 
-// hit returns the position nearest a point, measured from the top left
-// of the text in view.
-func (e *Editor) hit(pt image.Point) int {
+// paraAt returns the paragraph under a point, measured from the top left
+// of the text in view, laid out, and the point's height within it.
+func (e *Editor) paraAt(pt image.Point) (int, int) {
 	e.sync()
 	v := &e.view
 	v.steady()
-	pi := v.at(pt.Y + v.scrollY)
-	for v.paras[pi].lay == nil {
-		// With its real height the point may be in another paragraph.
-		e.laid(pi)
-		v.steady()
-		pi = v.at(pt.Y + v.scrollY)
+	for {
+		pi := v.rowStart(v.at(pt.Y + v.scrollY))
+		// A table's row has its height once all its cells are laid out.
+		end, unknown := pi+1, v.paras[pi].lay == nil
+		for ; end < len(v.paras) && v.paras[end].src.cell.col > 0; end++ {
+			unknown = unknown || v.paras[end].lay == nil
+		}
+		if unknown {
+			// With its real height the point may be in another paragraph.
+			for i := pi; i < end; i++ {
+				e.laid(i)
+			}
+			v.steady()
+			continue
+		}
+		if v.paras[pi].src.block == TableCell {
+			pi += v.columnAt(pt.X, end-pi)
+		}
+		return pi, pt.Y + v.scrollY - v.paras[pi].top
 	}
-	pv := &v.paras[pi]
-	l := pv.lay
-	y := pt.Y + v.scrollY - pv.top
+}
+
+// hit returns the position nearest a point, measured from the top left
+// of the text in view.
+func (e *Editor) hit(pt image.Point) int {
+	pi, y := e.paraAt(pt)
+	l := e.view.paras[pi].lay
 	last := len(l.lines) - 1
 	li := sort.Search(last, func(i int) bool { return y < l.lines[i].top+l.lines[i].height })
 	return e.position(pi, l.offsetAt(li, pt.X-l.indent))
@@ -774,22 +962,25 @@ func (e *Editor) hit(pt image.Point) int {
 
 // offsetAt returns the offset on a line nearest x.
 func (l *paraLayout) offsetAt(li, x int) int {
-	ln := &l.lines[li]
-	end := ln.end
-	// A wrapped line's caret can't sit after its last rune; that is the
-	// next line's start.
-	if li < len(l.lines)-1 && end > ln.start {
-		end--
-	}
-	var at fixed.Int26_6
 	fx := fixed.I(x)
-	for j := ln.start; j < end; j++ {
-		if fx < at+l.adv[j]/2 {
-			return j
+	off, best := l.lines[li].start, fixed.Int26_6(-1)
+	l.runes(li, func(j int, left, w fixed.Int26_6, rtl bool) {
+		var d fixed.Int26_6
+		switch {
+		case fx < left:
+			d = left - fx
+		case fx >= left+w:
+			d = fx - left - w + 1
 		}
-		at += l.adv[j]
-	}
-	return end
+		if best >= 0 && d >= best {
+			return
+		}
+		best, off = d, j
+		if first := fx < left+w/2; first == rtl {
+			off = j + 1
+		}
+	})
+	return min(off, l.lineEnd(li))
 }
 
 // draw paints the text in view, the selection and the caret. What it
@@ -802,7 +993,7 @@ func (e *Editor) draw(gtx layout.Context, th *fish.Theme, size image.Point, show
 	if start != end {
 		selStart, selEnd = start, end
 	}
-	first := v.at(v.scrollY)
+	first := v.rowStart(v.at(v.scrollY))
 	pos := e.position(first, 0)
 	for pi := first; pi < len(v.paras); pi++ {
 		pv := &v.paras[pi]
@@ -820,6 +1011,8 @@ func (e *Editor) draw(gtx layout.Context, th *fish.Theme, size image.Point, show
 		x, top, h, _ := e.caretAt(e.caret)
 		top -= v.scrollY
 		w := max(1, gtx.Dp(1.5))
+		// At the right edge, where right-to-left lines start.
+		x = max(0, min(x, v.key.width-w))
 		paint.FillShape(gtx.Ops, sc.Primary.Base, clip.Rect{Min: image.Pt(x, top), Max: image.Pt(x+w, top+h)}.Op())
 	}
 }
@@ -830,11 +1023,27 @@ func (e *Editor) drawPara(gtx layout.Context, th *fish.Theme, pi, y0, y1, pos, s
 	sc := &th.Scheme
 	pv := &e.view.paras[pi]
 	pl := pv.lay
+	if pv.src.block == TableCell {
+		e.drawCell(gtx, th, pi, pv.span)
+	}
+	// A right-to-left paragraph has its bar and marker on the right.
 	if pv.src.block == Quote {
-		paint.FillShape(gtx.Ops, sc.BorderStrong, clip.Rect{Max: image.Pt(gtx.Dp(3), pv.height)}.Op())
+		bar := image.Rect(0, 0, gtx.Dp(3), pv.height)
+		if pl.rtl {
+			bar = bar.Add(image.Pt(e.view.key.width-bar.Dx(), 0))
+		}
+		paint.FillShape(gtx.Ops, sc.BorderStrong, clip.Rect(bar).Op())
 	}
 	if m := e.view.markerOf(pv); len(m) > 0 {
-		drawGlyphs(gtx, th, m, image.Pt(gtx.Dp(6), pl.lines[0].baseline), sc.TextMuted)
+		x := gtx.Dp(6)
+		if pl.rtl {
+			var w fixed.Int26_6
+			for _, g := range m {
+				w += g.Advance
+			}
+			x = e.view.key.width - x - w.Ceil()
+		}
+		drawGlyphs(gtx, th, m, image.Pt(x, pl.lines[0].baseline), sc.TextMuted)
 	}
 	for li := range pl.lines {
 		l := &pl.lines[li]
@@ -848,50 +1057,97 @@ func (e *Editor) drawPara(gtx layout.Context, th *fish.Theme, pi, y0, y1, pos, s
 			// A selected paragraph end shows as a little space.
 			endsPara := li == len(pl.lines)-1 && selEnd-pos > l.end
 			if a < b || endsPara && selStart-pos <= l.end {
-				var x0, x1 fixed.Int26_6
-				for j := l.start; j < a; j++ {
-					x0 += pl.adv[j]
-				}
-				x1 = x0
-				for j := a; j < b; j++ {
-					x1 += pl.adv[j]
-				}
-				r := image.Rect(pl.indent+x0.Round(), l.top, pl.indent+x1.Round(), l.top+l.height)
-				if endsPara {
-					r.Max.X += gtx.Dp(6)
-				}
-				paint.FillShape(gtx.Ops, fish.WithAlpha(sc.Primary.Base, 0.25), clip.Rect(r).Op())
+				e.drawSelection(gtx, th, pl, li, a, b, endsPara)
 			}
 		}
 		for _, s := range l.segs {
 			r := &pl.runs[s.run]
 			x := pl.indent + s.x
+			if r.marks.pic() != 0 {
+				drawPicture(gtx, th, r, x, l.baseline)
+				if i := pos + s.start; selStart >= 0 && selStart <= i && i < selEnd {
+					paint.FillShape(gtx.Ops, fish.WithAlpha(sc.Primary.Base, 0.25), clip.Rect(image.Rect(x, l.baseline-r.box.Y, x+s.w, l.baseline)).Op())
+				}
+				continue
+			}
 			col := sc.Text
-			if r.marks&Code != 0 {
+			if r.marks.link() != 0 {
+				col = sc.Primary.Base
+			}
+			if r.marks.inline()&Code != 0 {
 				pad := gtx.Dp(2)
 				rr := clip.UniformRRect(image.Rect(x-pad, l.baseline-r.ascent-pad/2, x+s.w+pad, l.baseline+r.descent+pad/2), gtx.Dp(3))
 				paint.FillShape(gtx.Ops, sc.SurfaceSunken, rr.Op(gtx.Ops))
 			}
 			if s.g1 > s.g0 {
+				gs := r.glyphs[s.g0:s.g1]
+				// Glyphs are drawn from the first one's place, which in
+				// right-to-left text is the right end of them.
+				at := image.Pt(x, l.baseline)
+				if r.level&1 != 0 {
+					left := gs[0].X
+					for _, g := range gs {
+						left = min(left, g.X)
+					}
+					at.X += (gs[0].X - left).Round()
+				}
 				if r.slant {
 					o := f32.Pt(float32(x), float32(l.baseline))
 					t := op.Affine(f32.AffineId().Shear(o, -0.2, 0)).Push(gtx.Ops)
-					drawGlyphs(gtx, th, r.glyphs[s.g0:s.g1], image.Pt(x, l.baseline), col)
+					drawGlyphs(gtx, th, gs, at, col)
 					t.Pop()
 				} else {
-					drawGlyphs(gtx, th, r.glyphs[s.g0:s.g1], image.Pt(x, l.baseline), col)
+					drawGlyphs(gtx, th, gs, at, col)
 				}
 			}
 			thick := max(1, gtx.Dp(1))
-			if r.marks&Underline != 0 {
+			if r.marks.inline()&Underline != 0 || r.marks.link() != 0 {
 				y := l.baseline + max(thick, r.descent/3)
 				paint.FillShape(gtx.Ops, col, clip.Rect{Min: image.Pt(x, y), Max: image.Pt(x+s.w, y+thick)}.Op())
 			}
-			if r.marks&Strike != 0 {
+			if r.marks.inline()&Strike != 0 {
 				y := l.baseline - r.ascent*3/10
 				paint.FillShape(gtx.Ops, col, clip.Rect{Min: image.Pt(x, y), Max: image.Pt(x+s.w, y+thick)}.Op())
 			}
 		}
+	}
+}
+
+// drawSelection fills what is behind runes a to b of line li. In text of
+// both directions they may not be next to each other.
+func (e *Editor) drawSelection(gtx layout.Context, th *fish.Theme, pl *paraLayout, li, a, b int, endsPara bool) {
+	l := &pl.lines[li]
+	type span struct{ x0, x1 fixed.Int26_6 }
+	var spans []span
+	pl.runes(li, func(j int, left, w fixed.Int26_6, _ bool) {
+		if j >= a && j < b {
+			spans = append(spans, span{left, left + w})
+		}
+	})
+	slices.SortFunc(spans, func(p, q span) int { return int(p.x0 - q.x0) })
+	n := 0
+	for _, s := range spans {
+		if n > 0 && s.x0 <= spans[n-1].x1 {
+			spans[n-1].x1 = max(spans[n-1].x1, s.x1)
+			continue
+		}
+		spans[n] = s
+		n++
+	}
+	spans = spans[:n]
+	if len(spans) == 0 {
+		x := pl.caretX(li, a)
+		spans = append(spans, span{x, x})
+	}
+	for i, s := range spans {
+		r := image.Rect(pl.indent+s.x0.Round(), l.top, pl.indent+s.x1.Round(), l.top+l.height)
+		if endsPara && pl.rtl && i == 0 {
+			r.Min.X -= gtx.Dp(6)
+		}
+		if endsPara && !pl.rtl && i == len(spans)-1 {
+			r.Max.X += gtx.Dp(6)
+		}
+		paint.FillShape(gtx.Ops, fish.WithAlpha(th.Scheme.Primary.Base, 0.25), clip.Rect(r).Op())
 	}
 }
 

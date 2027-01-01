@@ -9,6 +9,28 @@ Needs `github.com/Poseidoncode/loaves v0.3.7`.
   clipboard carries HTML, pictures and other types on X11 with cgo,
   Wayland and the web. A window whose view is destroyed with events still
   pending no longer hangs or opens a second window.
+- `richedit` has tables: Markdown pipe tables and `<table>` on the
+  clipboard, a toolbar button, `Editor.InsertTable`, `InsertRow`,
+  `InsertColumn`, `DeleteRow`, `DeleteColumn`, `DeleteTable` and
+  `InTable`. Tab goes from cell to cell and adds a row after the last one.
+  Text that already reads as a table is now one. There is a new paragraph
+  kind, `TableCell`, and the toolbar wraps in a narrow window.
+- `richedit` sets right-to-left text: a paragraph that begins in Hebrew
+  or Arabic stands at the right, with its list marker or quote bar there
+  too, words of both directions and of different styles come in the order
+  of the Unicode bidirectional algorithm, and Left goes onward in it.
+- `richedit` has pictures: Markdown `![text](name)` and `<img>` on the
+  clipboard, `Editor.InsertPicture`, `Pictures` and `SetPicture`. The
+  editor never loads one; the program gives it the image. A paste names
+  only web addresses, or pictures the editor showed before. Markdown that
+  already reads as a picture is now one.
+- `richedit` has links: Markdown `[text](address)`, `<a href>` in the
+  HTML it reads and writes on the clipboard, `Editor.SetLink` and
+  `LinkAt`, and Ctrl or Cmd with a click opens one
+  (`EditorStyle.OpenLink`, by default `fish.OpenURL`). Only http, https,
+  mailto and tel addresses are opened or exchanged with other programs.
+  Text that already reads as a link is now one, and `Editor.Markdown`
+  writes `[` as `\[`.
 - `go.work` says `go 1.26.0`, as the modules it lists need; with 1.25.0
   the workspace would not load. CI also vets `raster` with
   `GOEXPERIMENT=simd` for darwin, linux, windows, 386, wasm and android.

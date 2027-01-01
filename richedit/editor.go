@@ -5,6 +5,7 @@ package richedit
 import (
 	"image"
 	"io"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -35,6 +36,8 @@ type input struct {
 	drifted  time.Time   // when drift last moved the text
 	origin   image.Point // the text's origin in the editor's area
 	filters  []event.Filter
+	inTable  []event.Filter // filters, and Tab
+	open     func(string)   // EditorStyle.OpenLink
 }
 
 // EditorStyle draws an Editor in a bordered box.
@@ -46,7 +49,11 @@ type EditorStyle struct {
 	Hint string
 	// MinHeight is the box's least height; zero means 120 dp.
 	MinHeight unit.Dp
-	th        *fish.Theme
+	// OpenLink opens the link clicked with Ctrl, or Cmd on macOS. Only
+	// http, https, mailto and tel addresses reach it. Nil means
+	// fish.OpenURL.
+	OpenLink func(url string)
+	th       *fish.Theme
 }
 
 // RichEditor returns an editor for e, named label for screen readers.
@@ -57,10 +64,20 @@ func RichEditor(th *fish.Theme, e *Editor, label string) EditorStyle {
 // filters returns the editor's key filters, made once: putting them in
 // interfaces every frame would allocate.
 func (e *Editor) filters() []event.Filter {
-	if e.input.filters != nil {
-		return e.input.filters
+	if e.input.filters == nil {
+		e.input.filters = e.keyFilters()
+		// Tab is the editor's only in a table; elsewhere it moves the
+		// focus on.
+		e.input.inTable = append(slices.Clip(e.input.filters), key.Filter{Focus: e, Name: key.NameTab, Optional: key.ModShift})
 	}
-	e.input.filters = []event.Filter{
+	if e.InTable() {
+		return e.input.inTable
+	}
+	return e.input.filters
+}
+
+func (e *Editor) keyFilters() []event.Filter {
+	return []event.Filter{
 		key.FocusFilter{Target: e},
 		transfer.TargetFilter{Target: e, Type: "application/text"},
 		transfer.TargetFilter{Target: e, Type: "text/html"},
@@ -87,7 +104,6 @@ func (e *Editor) filters() []event.Filter {
 		key.Filter{Focus: e, Name: key.NameDownArrow, Optional: key.ModShift},
 		key.Filter{Focus: e, Name: key.NameEscape},
 	}
-	return e.input.filters
 }
 
 // Layout draws the editor across the available width.
@@ -97,6 +113,7 @@ func (s EditorStyle) Layout(gtx layout.Context) layout.Dimensions {
 	e := s.State
 	e.init()
 	in := &e.input
+	in.open = s.OpenLink
 	pad := gtx.Dp(12)
 	w := gtx.Constraints.Max.X
 	textW := max(1, w-2*pad)
@@ -212,6 +229,12 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		}
 		gtx.Execute(key.FocusCmd{Tag: e})
 		gtx.Execute(key.SoftKeyboardCmd{Show: true})
+		if ev.Modifiers.Contain(key.ModShortcut) && ev.NumClicks == 1 {
+			if u := e.linkUnder(inView(layoutFPt(ev.Position))); safeURL(u) {
+				e.openLink(u)
+				continue
+			}
+		}
 		pos := e.hit(inView(layoutFPt(ev.Position)))
 		switch {
 		case ev.NumClicks == 2:
@@ -249,9 +272,9 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 		in.mouse = inView(p.Position)
 		e.selectTo(in.mouse)
 	}
-	filters := e.filters()
 	for {
-		ev, ok := gtx.Event(filters...)
+		// A key may take the caret into a table, and Tab with it.
+		ev, ok := gtx.Event(e.filters()...)
 		if !ok {
 			break
 		}
@@ -295,7 +318,7 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 			}
 			if ev.Type == "text/html" {
 				// Styled text wins; without any, ask for plain text.
-				if ps := parseHTML(string(b)); len(ps) > 0 {
+				if ps := e.parseHTML(string(b)); len(ps) > 0 {
 					e.insertParas(ps)
 				} else {
 					gtx.Execute(clipboard.ReadCmd{Tag: e})
@@ -305,6 +328,15 @@ func (e *Editor) events(gtx layout.Context, th *fish.Theme) {
 			e.Insert(string(b))
 		}
 	}
+}
+
+func (e *Editor) openLink(u string) {
+	if e.input.open != nil {
+		e.input.open(u)
+		return
+	}
+	// A browser that won't start leaves the text as it was.
+	_ = fish.OpenURL(u)
 }
 
 // selectTo moves the caret's end of the selection to pt, a point in the
@@ -359,7 +391,20 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		}
 	}
 	vertical := false
-	switch k.Name {
+	name := k.Name
+	if name == key.NameLeftArrow || name == key.NameRightArrow {
+		// In a paragraph that reads right to left, left is onward.
+		e.sync()
+		pi, _ := e.locate(e.caret)
+		if _, base := bidiLevels(e.paras[pi].text); base == 1 {
+			if name == key.NameLeftArrow {
+				name = key.NameRightArrow
+			} else {
+				name = key.NameLeftArrow
+			}
+		}
+	}
+	switch name {
 	case "A":
 		e.SetCaret(e.Len(), 0)
 	case "B":
@@ -381,7 +426,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		if start == end {
 			break
 		}
-		gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(e.textRange(start, end)))})
+		gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(e.plain(start, end, true)))})
 		gtx.Execute(clipboard.WriteCmd{Type: "text/html", Data: io.NopCloser(strings.NewReader(e.htmlRange(start, end)))})
 		if k.Name == "X" {
 			e.record("")
@@ -391,6 +436,8 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 		gtx.Execute(clipboard.ReadCmd{Tag: e, Type: "text/html"})
 	case key.NameReturn, key.NameEnter:
 		e.enter()
+	case key.NameTab:
+		e.tab(shift)
 	case key.NameDeleteBackward, key.NameDeleteForward:
 		v.scrollToCaret = true // even when there is nothing to delete
 		start, end := e.Selection()
@@ -399,10 +446,13 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 			pi, off := e.locate(start)
 			// Backspace at the start of a list item or quote makes it a
 			// plain paragraph first.
-			if back && off == 0 && e.paras[pi].block != Paragraph {
+			if b := e.paras[pi].block; back && off == 0 && b != Paragraph && b != TableCell {
 				e.record("")
 				e.setBlock(pi, pi+1, Paragraph)
 				return
+			}
+			if e.tableDelete(back, pi, off) {
+				break
 			}
 			switch {
 			case back && word:
@@ -453,7 +503,7 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 			move(e.Len())
 		} else {
 			pi, _, li := e.lineAt(e.caret)
-			move(e.position(pi, e.laid(pi).offsetAt(li, 1<<24)))
+			move(e.position(pi, e.laid(pi).lineEnd(li)))
 		}
 	case key.NameUpArrow, key.NameDownArrow, key.NamePageUp, key.NamePageDown:
 		vertical = true
@@ -486,16 +536,17 @@ func (e *Editor) command(gtx layout.Context, k key.Event) {
 func (e *Editor) lineFrom(by int) int {
 	pi, _, li := e.lineAt(e.caret)
 	li += by
-	if li < 0 {
-		if pi--; pi < 0 {
+	if li < 0 || li >= len(e.laid(pi).lines) {
+		switch pi = e.neighbor(pi, by, e.view.desiredX); {
+		case pi < 0:
 			return 0
-		}
-		li = len(e.laid(pi).lines) - 1
-	} else if li == len(e.laid(pi).lines) {
-		if pi++; pi == len(e.paras) {
+		case pi >= len(e.paras):
 			return e.Len()
 		}
 		li = 0
+		if by < 0 {
+			li = len(e.laid(pi).lines) - 1
+		}
 	}
 	l := e.laid(pi)
 	return e.position(pi, l.offsetAt(li, e.view.desiredX-l.indent))
@@ -521,10 +572,14 @@ func (e *Editor) pageFrom(by int) int {
 	return e.hit(image.Pt(v.desiredX, top+dy-v.scrollY))
 }
 
-// enter starts a new paragraph at the caret. On an empty list item or
+// enter starts a new paragraph at the caret; in a table see cellEnter. On an empty list item or
 // quote it ends the list instead; after a heading the new paragraph is
 // plain.
 func (e *Editor) enter() {
+	if e.InTable() {
+		e.cellEnter()
+		return
+	}
 	start, end := e.Selection()
 	pi, off := e.locate(start)
 	p := e.paras[pi]

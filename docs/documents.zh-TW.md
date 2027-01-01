@@ -20,7 +20,7 @@
 
 ## 富文字編輯器
 
-`richedit` 套件可以編輯段落、標題、清單和引言，以及粗體、斜體、底線、刪除線和程式碼文字。內容以 Markdown 讀寫，可以當純文字存進檔案或資料庫：
+`richedit` 套件可以編輯段落、標題、清單、引言和表格，以及粗體、斜體、底線、刪除線和程式碼文字，還有連結和圖片。內容以 Markdown 讀寫，可以當純文字存進檔案或資料庫：
 
 ```go
 	u.editor.SetMarkdown(n.Value.(*note).Markdown)
@@ -40,7 +40,9 @@
 				return richedit.RichEditor(th, &u.editor, "Note").Layout(gtx)
 ```
 
-Ctrl 或 Cmd 加 B、I、U 會套用到選取的文字；沒有選取時套用到接下來輸入的文字。在空的清單項目按 Enter 會結束清單。中文、日文、韓文輸入法都能用，換行也會在這些字之間斷開。還不支援：由右到左的文字、圖片、表格和連結。
+Ctrl 或 Cmd 加 B、I、U 會套用到選取的文字；沒有選取時套用到接下來輸入的文字。在空的清單項目按 Enter 會結束清單。中文、日文、韓文輸入法都能用，換行也會在這些字之間斷開。Ctrl 或 Cmd 加點擊會開啟連結。編輯器不會自己載入圖片：`Editor.Pictures` 列出文字裡的圖片名稱，`Editor.SetPicture` 把影像交給它。第一個有方向的字母由右到左的段落（例如希伯來文、阿拉伯文）會靠右排版，在其中按左鍵是往後走。
+
+表格的第一列是表頭，各欄一樣寬，每一格是一個段落。Tab 和 Shift Tab 在格子間移動，在最後一格按 Tab 會加一列。`Editor.InsertTable`、`InsertRow`、`InsertColumn`、`DeleteRow`、`DeleteColumn` 和 `DeleteTable` 用來改變表格；工具列有前五項的按鈕。
 
 編輯器只排版看得見和附近的部分，所以長文件開啟和捲動都和短文件一樣順：在 Apple M1 上，十萬個段落開啟約 10 毫秒，輸入一個字約 1 毫秒。
 
