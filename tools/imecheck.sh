@@ -82,16 +82,26 @@ check() {
 	rm -f "$tmp/out.txt"
 	"$bin" -out "$tmp/out.txt" -field "$field" >/dev/null 2>&1 &
 	local pid=$!
+	local wid=
+	for _ in $(seq 1 100); do
+		wid=$(xdotool search --name imecheck | head -1)
+		[ -n "$wid" ] && break
+		sleep 0.2
+	done
 	sleep 2
-	local wid
-	wid=$(xdotool search --name imecheck | head -1)
 	xdotool windowactivate --sync "$wid" >/dev/null 2>&1
 	xdotool windowfocus --sync "$wid" >/dev/null 2>&1
 	sleep 0.5
 	if [ "$im" = fcitx ]; then
 		# Fcitx5 keeps a state per window: turn the engine on in this one.
-		fcitx5-remote -o
-		fcitx5-remote -s "$engine"
+		# It does nothing while the window has not reached Fcitx5, which
+		# takes longer on a busy machine, so ask until the engine is on.
+		for _ in $(seq 1 50); do
+			fcitx5-remote -o
+			fcitx5-remote -s "$engine"
+			[ "$(fcitx5-remote -n)" = "$engine" ] && break
+			sleep 0.2
+		done
 		sleep 0.5
 	fi
 	for k in "$@"; do xdotool key --delay 80 "$k"; sleep 0.15; done
