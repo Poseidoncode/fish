@@ -11,11 +11,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -338,54 +338,33 @@ func unzip(src, dir string) error {
 		return err
 	}
 	defer zr.Close()
-	root, err := filepath.Abs(dir)
+	// Every write goes through root, which refuses a path that leaves
+	// dir however it gets there: by "..", by a link, or by a name that
+	// the file system takes for a link's, as a Mac does without regard
+	// to case.
+	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return err
 	}
-	inside := func(p string) bool {
-		rel, err := filepath.Rel(root, p)
-		return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
-	}
-	// links are the zip's symbolic links, by cleaned slash path. A link
-	// may not lead through another one, since only then does checking
-	// its target on paper tell where it really leads; and links are
-	// made after every file, so no file is written through one.
-	links := map[string]bool{}
-	for _, f := range zr.File {
-		if f.Mode()&os.ModeSymlink != 0 {
-			links[path.Clean(f.Name)] = true
-		}
-	}
-	throughLink := func(name string) bool {
-		for d := path.Dir(path.Clean(name)); d != "." && d != "/"; d = path.Dir(d) {
-			if links[d] {
-				return true
-			}
-		}
-		return false
-	}
-	var later []*zip.File
+	defer root.Close()
+	var links []*zip.File
 	for _, f := range zr.File {
 		name := filepath.FromSlash(f.Name)
-		if filepath.IsAbs(name) || strings.Contains(f.Name, `\`) {
-			return fmt.Errorf("update: unsafe name in zip: %q", f.Name)
-		}
-		dst := filepath.Join(root, name)
-		if !inside(dst) || throughLink(f.Name) {
+		if !filepath.IsLocal(name) || strings.Contains(f.Name, `\`) {
 			return fmt.Errorf("update: unsafe name in zip: %q", f.Name)
 		}
 		mode := f.Mode()
 		switch {
 		case mode.IsDir():
-			if err := os.MkdirAll(dst, 0o755); err != nil {
+			if err := root.MkdirAll(name, 0o755); err != nil {
 				return err
 			}
 			continue
 		case mode&os.ModeSymlink != 0:
-			later = append(later, f)
+			links = append(links, f)
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 			return err
 		}
 		rc, err := f.Open()
@@ -396,7 +375,7 @@ func unzip(src, dir string) error {
 		if mode&0o111 != 0 {
 			perm = 0o755
 		}
-		out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
+		out, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
 		if err != nil {
 			rc.Close()
 			return err
@@ -410,8 +389,9 @@ func unzip(src, dir string) error {
 			return err
 		}
 	}
-	for _, f := range later {
-		dst := filepath.Join(root, filepath.FromSlash(f.Name))
+	// Links are made after every file, so no file is written through one.
+	for _, f := range links {
+		name := filepath.FromSlash(f.Name)
 		rc, err := f.Open()
 		if err != nil {
 			return err
@@ -422,42 +402,25 @@ func unzip(src, dir string) error {
 			return err
 		}
 		l := string(link)
-		if filepath.IsAbs(l) || strings.Contains(l, `\`) || !inside(filepath.Join(filepath.Dir(dst), l)) || linkHops(path.Dir(path.Clean(f.Name)), l, links) {
+		if filepath.IsAbs(l) || strings.Contains(l, `\`) || !filepath.IsLocal(filepath.Join(filepath.Dir(name), l)) {
 			return fmt.Errorf("update: link in zip leads outside: %q -> %q", f.Name, l)
 		}
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 			return err
 		}
-		if err := os.Symlink(l, dst); err != nil {
+		if err := root.Symlink(l, name); err != nil {
 			return err
+		}
+	}
+	// A link can lead through other links, as those of a framework do,
+	// so where it goes is only known once all of them are there.
+	for _, f := range links {
+		_, err := root.Stat(filepath.FromSlash(f.Name))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("update: link in zip leads outside: %q: %w", f.Name, err)
 		}
 	}
 	return nil
-}
-
-// linkHops reports whether a link in folder dir with target l goes
-// through another link of the zip on its way, other than as its last
-// step.
-func linkHops(dir, l string, links map[string]bool) bool {
-	cur := dir
-	parts := strings.Split(l, "/")
-	for i, c := range parts {
-		switch c {
-		case "", ".":
-			continue
-		case "..":
-			if links[cur] {
-				return true
-			}
-			cur = path.Dir(cur)
-		default:
-			cur = path.Join(cur, c)
-			if links[cur] && i < len(parts)-1 {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // Relaunch starts the program again with the same arguments. Call it

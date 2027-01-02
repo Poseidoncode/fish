@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 )
@@ -295,6 +296,8 @@ func TestUnzipRefusesEscapes(t *testing.T) {
 		// the first: d is the folder itself, so d/.. is its parent.
 		"link chain":        {{"d", "->."}, {"e", "->d/.."}, {"e/evil", "x"}},
 		"file through link": {{"d", "->."}, {"e", "->d/.."}},
+		"link through link": {{"d/", ""}, {"d/L", "->.."}, {"d/m", "->L/.."}},
+		"under a link":      {{"d", "->."}, {"d/d/e", "->../x"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -310,6 +313,51 @@ func TestUnzipRefusesEscapes(t *testing.T) {
 				t.Error("accepted")
 			}
 		})
+	}
+}
+
+// A Mac's file system takes "l" for the link "L", so the links below lead
+// out of the folder there. Where case matters they only lead nowhere.
+func TestUnzipLinkNamesInOtherCase(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symbolic links need privileges on Windows")
+	}
+	dir := t.TempDir()
+	zp := filepath.Join(dir, "z.zip")
+	os.WriteFile(zp, makeZip(t, [][2]string{{"d/", ""}, {"d/L", "->.."}, {"d/m", "->l/.."}}), 0o644)
+	out := filepath.Join(dir, "out")
+	os.Mkdir(out, 0o755)
+	if err := unzip(zp, out); err != nil {
+		return // refused
+	}
+	real, err := filepath.EvalSymlinks(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if to, err := filepath.EvalSymlinks(filepath.Join(out, "d", "m")); err == nil && !strings.HasPrefix(to+string(filepath.Separator), real+string(filepath.Separator)) {
+		t.Errorf("accepted a link to %s, outside %s", to, real)
+	}
+}
+
+// The links of a macOS framework lead through one another.
+func TestUnzipFramework(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symbolic links need privileges on Windows")
+	}
+	dir := t.TempDir()
+	zp := filepath.Join(dir, "z.zip")
+	os.WriteFile(zp, makeZip(t, [][2]string{
+		{"F.framework/F", "->Versions/Current/F"},
+		{"F.framework/Versions/A/F", "binary"},
+		{"F.framework/Versions/Current", "->A"},
+	}), 0o644)
+	out := filepath.Join(dir, "out")
+	os.Mkdir(out, 0o755)
+	if err := unzip(zp, out); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(out, "F.framework", "F")); string(b) != "binary" {
+		t.Errorf("read %q through the links: %v", b, err)
 	}
 }
 
