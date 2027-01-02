@@ -180,8 +180,8 @@ func TestUndoSharesParagraphs(t *testing.T) {
 	}
 }
 
-// BenchmarkTypingLongText types a letter into a text of 4,000 paragraphs
-// and draws a frame. Only the paragraph typed into is laid out again, so
+// BenchmarkTypingLongText types into a text of 4,000 paragraphs and draws
+// a frame. Only the paragraph typed into is laid out again, so
 // the time hardly grows with the text; it used to lay out all of them.
 func BenchmarkTypingLongText(b *testing.B) {
 	var e Editor
@@ -191,11 +191,14 @@ func BenchmarkTypingLongText(b *testing.B) {
 	w := fishtest.New(b, func(gtx layout.Context) layout.Dimensions {
 		return RichEditor(th, &e, "Notes").Layout(gtx)
 	}, fishtest.Theme(th), fishtest.Size(1000, 800))
+	e.replace(e.caret, e.caret, "000000", e.marksAt())
 	w.Frames(2)
-	for b.Loop() {
+	for i := 0; b.Loop(); i++ {
 		e.record("type")
 		e.lastEdit = "type"
-		e.replace(e.caret, e.caret, "x", e.marksAt())
+		// Rewriting what was typed last keeps the paragraph the same
+		// length, and gives the shaper a text it has not seen.
+		e.replace(e.caret-6, e.caret, fmt.Sprintf("%06d", i%1_000_000), e.marksAt())
 		w.Frame()
 	}
 }

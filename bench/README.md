@@ -7,7 +7,7 @@
 | `BenchmarkGalleryFrame/<page>` | One steady frame of each gallery page at 2040×1350, boundaries caching what did not change | No worse than the previous release |
 | `BenchmarkGalleryFrameLive/<page>` | The same with every section laid out live | No worse than the previous release |
 | `BenchmarkDataTableScroll` | A 100,000-row `DataTable`, scrolled 3 rows per frame | Under 16.7 ms per frame (60 Hz) |
-| `BenchmarkEditorKeystroke/lines=N` | One character typed into a multi-line `TextField` of 2,000 and 20,000 lines, then a frame | Measured on stock Gio and on the fork |
+| `BenchmarkEditorKeystroke/lines=N` | The six characters typed last in a multi-line `TextField` of 2,000 and 20,000 lines rewritten, then a frame. Results up to v1.0-rc made the line longer every time, so they do not compare | Measured on stock Gio and on the fork |
 
 The `charts` package has its own benchmarks, run with
 `go test -run '^$' -bench . -benchmem ./charts`:
@@ -65,7 +65,7 @@ see the growth when one of them gets slower:
 | `BenchmarkManyTabs` (`./dock`) | A group of 500 tabs |
 | `BenchmarkFindAll` (`./fishtest`) | The names of 1,600 buttons found by role |
 | `BenchmarkParseLarge`, `BenchmarkLargeScreenFrame` (`studio`) | A screen of 3,000 widgets read, and drawn in Studio |
-| `BenchmarkTypingLongText` (`./richedit`) | A letter typed into a text of 4,000 paragraphs, and a frame |
+| `BenchmarkTypingLongText` (`./richedit`) | The six characters typed last in a text of 4,000 paragraphs rewritten, and a frame |
 | `BenchmarkI18nCheck` (`cmd/fish`) | `fish i18n check` on 2,000 and 16,000 messages |
 | `BenchmarkSemanticFocusable` (fork, `io/input`) | The focusable nodes of 1,000 and 10,000 buttons |
 

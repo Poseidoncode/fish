@@ -7,6 +7,7 @@ import (
 	"github.com/Poseidoncode/loaves/io/pointer"
 	"github.com/Poseidoncode/loaves/op/clip"
 	"image"
+	"slices"
 	"sort"
 
 	"github.com/Poseidoncode/loaves/io/key"
@@ -33,6 +34,7 @@ type Table struct {
 	headers  []widget.Clickable
 	rows     map[int]*widget.Clickable
 	order    []int
+	spare    []int // the order before, reused by sortAppended
 	sortedBy [2]int
 	rowCount int
 	changed  bool
@@ -169,7 +171,9 @@ func (s TableStyle) sortAppended() bool {
 		add = append(add, i)
 	}
 	sort.SliceStable(add, func(i, j int) bool { return s.less(add[i], add[j]) })
-	merged := make([]int, 0, s.Rows)
+	// The orders take turns in two slices, so a table that grows in
+	// every frame doesn't allocate a new one each time.
+	merged := slices.Grow(t.spare[:0], s.Rows)
 	i := 0
 	for _, r := range add {
 		// After the old rows equal to r: they come first, as their rows
@@ -181,12 +185,14 @@ func (s TableStyle) sortAppended() bool {
 	}
 	merged = append(merged, old[i:]...)
 	for k := 1; k < len(merged); k++ {
-		a, b := merged[k-1], merged[k]
-		if s.less(b, a) || !s.less(a, b) && a > b {
+		// Rows that are in data order may be equal; others must be in
+		// order by value.
+		if a, b := merged[k-1], merged[k]; a < b && s.less(b, a) || a > b && !s.less(a, b) {
+			t.spare = merged
 			return false
 		}
 	}
-	t.order = merged
+	t.order, t.spare = merged, old
 	return true
 }
 

@@ -148,6 +148,7 @@ func BenchmarkEditorKeystroke(b *testing.B) {
 			}
 			e.SetText(sb.String())
 			e.SetCaret(len(sb.String())/2, len(sb.String())/2)
+			e.Insert("000000")
 			w := func(gtx layout.Context) layout.Dimensions {
 				return fish.TextField(th, &e, "Notes", "").Layout(gtx)
 			}
@@ -158,7 +159,11 @@ func BenchmarkEditorKeystroke(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				e.Insert("x")
+				// Rewrite what was typed last: the line doesn't grow
+				// with the number of iterations, and the shaper has
+				// not seen the new one, as when typing.
+				e.Delete(-6)
+				e.Insert(fmt.Sprintf("%06d", i%1_000_000))
 				f.frame(w)
 			}
 		})

@@ -8,6 +8,8 @@ Needs `github.com/Poseidoncode/loaves v0.3.7`.
   of the new app on a Mac, where names that differ only in case are one.
   Only a zip signed with your key could have. It also accepts the links
   of a macOS framework, which it refused.
+- A sorted `DataTable` that gets rows in every frame, as a live log does,
+  no longer allocates a new order each time.
 - A finger held on text selects the word there and shows two handles to
   drag and a bar with Cut, Copy, Paste and Select all, in `richedit`,
   text fields, number fields and selectable text. A password offers no
