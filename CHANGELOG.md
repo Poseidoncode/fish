@@ -2,8 +2,12 @@
 
 ## Unreleased
 
-Needs `github.com/Poseidoncode/loaves v0.3.7`.
+Needs `github.com/Poseidoncode/loaves v0.3.8` and
+`github.com/Poseidoncode/typesetting v0.3.9`.
 
+- Text is shaped with next to no allocations, and a font whose lookups
+  call each other without end no longer crashes the program (typesetting
+  v0.3.9). A line's glyph outlines are allocated once (Loaves v0.3.8).
 - `fishapp/update` no longer lets an update zip make a link that leads out
   of the new app on a Mac, where names that differ only in case are one.
   Only a zip signed with your key could have. It also accepts the links

@@ -4,13 +4,13 @@ go 1.26.0
 
 require (
 	github.com/Poseidoncode/fish v1.2.0
-	github.com/Poseidoncode/loaves v0.3.7
+	github.com/Poseidoncode/loaves v0.3.8
 )
 
 require (
 	gioui.org/shader v1.0.9 // indirect
 	git.wow.st/gmp/jni v0.0.0-20210610011705-34026c7e22d0 // indirect
-	github.com/Poseidoncode/typesetting v0.3.8 // indirect
+	github.com/Poseidoncode/typesetting v0.3.9 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
